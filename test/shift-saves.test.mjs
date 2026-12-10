@@ -1,0 +1,44 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readDesk,writeDesk,packSave,unpackSave,slotFor,slotState,oldShiftKey,libraryKey,sameShift} from '../dist/shift-saves.mjs';
+import {playable} from '../dist/viral-runs.mjs';
+import {resolve} from '../dist/engine.mjs';
+import {dailySeed,fridaySeed} from '../dist/challenge.mjs';
+const storage=()=>{const rows=new Map();return {getItem:k=>rows.get(k)??null,setItem:(k,v)=>rows.set(k,v)}};
+const run=(mode='full',seed='00000000005B')=>playable({mode,seed,rules:2});
+test('migrates the old result and keeps the original record available',()=>{
+ const store=storage(), prior=resolve(run(),'careful');
+ const raw=JSON.stringify(packSave({run:prior,phase:'result'}));
+ store.setItem(oldShiftKey,raw);
+ const desk=readDesk(store);assert.equal(desk.active,'full');
+ assert.deepEqual(desk.slots.get('full').run.entries,prior.entries);
+ writeDesk(store,desk.slots,desk.active);assert.equal(store.getItem(oldShiftKey),raw);
+ assert.equal(readDesk(store).slots.get('full').phase,'result');
+});
+test('regular, Daily, and Friday slots survive switching and reload independently',()=>{
+ const store=storage(), d1=new Date('2026-12-10T00:00:00Z'), d2=new Date('2026-12-11T00:00:00Z');
+ const full={run:run(),phase:'ticket',move:'bold',help:true};
+ const daily={run:resolve(run('daily',dailySeed(d1)),'careful'),phase:'result'};
+ const friday={run:run('friday',fridaySeed(d1)),phase:'ticket',move:'handoff'};
+ const newDaily={run:run('daily',dailySeed(d2)),phase:'ticket'};
+ const entries=[full,daily,friday,newDaily];
+ const desk=new Map(entries.map(e=>[slotFor(e.run),e]));
+ writeDesk(store,desk,slotFor(friday.run));
+ const after=readDesk(store);
+ assert.equal(after.active,slotFor(friday.run));assert.equal(after.slots.size,4);
+ assert.equal(after.slots.get('full').move,'bold');assert.ok(after.slots.get('full').help);
+ assert.deepEqual(after.slots.get(slotFor(daily.run)).run.entries,daily.run.entries);
+ assert.equal(after.slots.get(slotFor(friday.run)).move,'handoff');
+ assert.ok(!sameShift(full.run,run('daily',full.run.seed)));
+ assert.ok(!sameShift(daily.run,newDaily.run));assert.ok(sameShift(full.run,run()));
+});
+test('review status tracks acknowledged results; invalid sibling does not poison a save',()=>{
+ const store=storage();
+ let r=run('friday');
+ while(r.entries.length<r.deck.length&&!r.ended)r=resolve(r,'careful');
+ assert.equal(slotState({run:r,phase:'result'}),'resume');
+ assert.equal(slotState({run:r,phase:'ticket'}),'review');
+ const row=packSave({run:r,phase:'ticket',move:'forged'});
+ store.setItem(libraryKey,JSON.stringify({active:slotFor(r),shifts:[null,{seed:'bad'},row]}));
+ const after=readDesk(store);assert.equal(after.slots.size,1);assert.equal(unpackSave(row).move,null);
+});

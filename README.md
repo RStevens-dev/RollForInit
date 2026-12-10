@@ -4,9 +4,9 @@ A solo office RPG inspired by [Earlio’s office-printer d20](https://www.tiktok
 
 The game deals ten different incidents from a bank of **100 authored problems**. You can work the process, try a quick fix, or hand off cleanly. Roll an animated d20 to resolve each response. You get two calls to your shift lead for +3. The performance review is where you see points, trust, heat, and roll calculations. Three natural 1s end a new shift early unless a natural 20 clears the warnings first. A natural 20 also earns an extra call to Dev.
 
-A shift code reproduces its ticket order, dice, and rules. New codes start with `P2-`; older 12-character codes retain their original rules. Your choices still change outcomes. The browser saves your current shift after each roll; no databases, accounts, or server-side game state are needed. Reduced-motion preferences skip the tumbling animation.
+A shift code reproduces its ticket order, dice, and rules. New codes start with `P2-`; older 12-character codes retain their original rules. Your choices still change outcomes. The browser saves your choices and results on this device. The game does not need a database or server-side saves. Reduced-motion preferences skip the tumbling animation.
 
-The service desk leads with the Printer Trial for new players, the saved ticket or roll result for returning players, and a suggested next assignment after a review. These views use the existing browser save; playing a different assignment still requires confirmation if it would replace work in progress.
+The service desk leads with the Printer Trial for new players, the saved ticket or roll result for returning players, and a suggested next assignment after a review. Full Shift, Daily Shift, and Friday at 4:57 save separately. Switch between them without losing your place. The desk shows unfinished shifts and lets you reopen today’s or this week’s review rather than replaying it by accident. Replacing unfinished work of the same type still asks first. Older saves carry forward automatically.
 
 ## Run it locally
 
@@ -20,7 +20,7 @@ Open `http://localhost:8000`. Run rule and content checks with `node --test`.
 - `dist/engine.mjs`: seeded shuffle, dice, scoring, and review.
 - `dist/game.mjs`: guided flow, animated roll, browser save, and review UI.
 - `dist/index.html` and `dist/style.css`: responsive service desk, including the sidebar, dashboard, and incident records.
-- `dist/desk-status.mjs`: progress display derived from the existing shift state.
+- `dist/desk-status.mjs` and `dist/shift-saves.mjs`: progress, separate local saves, and migration from the original save.
 
 The `dist/` folder can be served by any static web host.
 

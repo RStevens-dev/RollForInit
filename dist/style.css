@@ -306,3 +306,41 @@ body { padding-bottom: 3.75rem }
 .test-banner { margin-bottom: .65rem; padding: .4rem .6rem; border-left: 2px solid var(--accent); background: var(--panel); color: var(--muted); font-size: .85rem }
 .test-banner strong { color: var(--text) }
 .test-mode body { padding-bottom: min(18rem,65dvh) }
+
+/* Play surface: decisions stay next to their ticket; the die has its own rail. */
+.dispatch-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.dispatch-grid:has([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.assignment p { min-height: 2.7em; }
+.other-saves { margin-top: 1rem }
+.other-saves h2 { font-size: 1.05rem; margin-bottom: .5rem }
+.other-saves button { margin: 0 .4rem .4rem 0 }
+.briefing { grid-template-areas: "headline tray" "detail tray" "actions tray"; grid-template-rows: auto auto 1fr; row-gap: .45rem }
+.ticket-actions { grid-area: actions; min-width: 0 }
+.brief-copy { margin: 0; max-width: 62ch }
+.ticket-actions .choice-title { margin: .75rem 0 .5rem }
+.ticket-actions .action-bar { margin-top: .75rem }
+.ticket-actions .shift-choice { position: relative; padding-left: 2.1rem }
+.ticket-actions .shift-choice::before {
+ content: ""; width: .88rem; height: .88rem; box-sizing: border-box; border: 1px solid var(--muted);
+ border-radius: 50%; position: absolute; inset-inline-start: .68rem; top: .73rem;
+}
+.ticket-actions .shift-choice[aria-pressed=true]::before { border: .24rem solid var(--accent); background: var(--bg) }
+.lead-note { margin-top: 1rem; padding-top: .7rem; border-top: 1px solid var(--line); font-size: .875rem; color: var(--muted) }
+.lead-note p { margin: .5rem 0 .1rem; max-width: 62ch }
+.review-label { display: flex; align-items: center; gap: .55rem; margin-bottom: .75rem }
+.review-label .review-stamp { margin: 0 }
+@media (max-width: 740px) {
+ .dispatch-grid,.dispatch-grid:has([hidden]) { grid-template-columns: minmax(0,1fr); }
+ .assignment p { min-height: 0; }
+ .briefing { grid-template-areas: "headline tray" "detail detail" "actions actions"; grid-template-rows: auto auto auto }
+ .briefing .dice-viewport { min-height: 3rem }
+}
+.shift-mode { color: var(--muted); font-size: .86rem }
+.lane-actions { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap }
+body:has(#run:not([hidden])) .top-progress { display: none; }
+@media (max-width: 420px) {
+ .shift-head { align-items: baseline; }
+ .shift-position { gap: .1rem .4rem; }
+ .shift-tools { gap: .15rem; }
+ .shift-tools button { padding-inline: .3rem; }
+}

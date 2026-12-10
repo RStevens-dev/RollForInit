@@ -1,4 +1,4 @@
-// The overview is a view of the existing saved shift, not a second progress store.
+// Project the saved shift into the desk’s visible progress.
 export function shiftOverview(run) {
  if(!run)return {processed:0,total:10,remaining:10,state:'Not started'};
  const processed=run.entries.length,total=run.deck.length;
@@ -16,8 +16,8 @@ export function deskFocus(run,phase='ticket'){
  return 'after-shift';
 }
 
-export function nextAssignment(run,{dailyCode}={}){
- if(!run||run.config?.mode==='trial')return 'full';
- if(run.config?.mode==='daily'&&run.seed===dailyCode)return 'friday';
- return 'daily';
+export function nextAssignment(run,{dailyStarted=false,fridayStarted=false}={}){
+ if(!run||run.config.mode==='trial')return 'full';
+ if(!dailyStarted)return 'daily';
+ return fridayStarted?'full':'friday';
 }

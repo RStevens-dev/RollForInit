@@ -1,4 +1,5 @@
 import {currentRules,formattedShiftCode} from './probation.mjs?v=next-shift-1';
+import {slotState} from './shift-saves.mjs?v=return-desk-1';
 import {deskFocus} from './desk-status.mjs?v=next-shift-1';
 import {printerBrief,printerChoice} from './printer-trial.mjs';
 import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=next-shift-1';
@@ -17,8 +18,15 @@ const urlFor=c=>new URL('./challenge/',import.meta.url).href+encodeChallenge(c);
 const receiptRun=(c,moves)=>restoreRun({seed:c.seed,config:c,moves});
 const short=c=>c.title??(c.mode==='pack'?packs.find(x=>x.id===c.pack)?.title:modeName(c.mode));
 const signed=n=>(n>0?'+':'')+n;
-export function initVirality({show,start,getRun,getPhase=()=>'ticket',isTesting=()=>false,getTheme}){
- let inbound=null, roster=[], actor='You', ranking='points', polls=new Map();
+export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>'ticket',isTesting=()=>false,getTheme}){
+ let actor='You', ranking='points';
+ const sessions=new WeakMap();
+ function session(run){
+  // resolve() returns a new run object on each roll, but the config is stable.
+  let value=sessions.get(run.config);
+  if(!value){value={inbound:null,roster:[],polls:new Map()};sessions.set(run.config,value);}
+  return value;
+ }
  const chooser=(names)=>names.map((x,i)=>'<option value="'+esc(x.id)+'" '+(!i?'selected':'')+'>'+esc(x.title)+'</option>').join('');
  const opt=[...bank].sort((a,b)=>a.desk.localeCompare(b.desk)||a.title.localeCompare(b.title));
  function status(message){const el=$('shareStatus');if(el)el.textContent=message;}
@@ -28,11 +36,11 @@ export function initVirality({show,start,getRun,getPhase=()=>'ticket',isTesting=
   if(r.method==='share'||r.method==='copy'){status(r.method==='share'?'Shared.':'Copied to your clipboard.');}
   if(r.method==='manual'){const out=$('manualShare');if(out){out.closest('details').open=true;out.value=url;out.focus();out.select();}status('Select and copy the link.');}
  }
- function begin(config={rules:currentRules},opponent=null){
-  const r=playable(config);inbound=opponent;roster=[];polls=new Map();start(r);
+ function begin(config={rules:currentRules},opponent=null,{restart=false}={}){
+  start(playable(config),{restart,after:r=>{if(opponent)session(r).inbound=opponent;}});
  }
  function actualRivals(run){
-  const rows=[];
+  const rows=[],{inbound,roster}=session(run);
   function add(name,moves){
    if(!moves)return;
    try{const r=receiptRun(run.config,moves);if(done(r)&&!rows.some(x=>x.name===name&&JSON.stringify(movesOf(x.run))===JSON.stringify(moves)))rows.push({name,run:r});}catch{}
@@ -49,31 +57,24 @@ export function initVirality({show,start,getRun,getPhase=()=>'ticket',isTesting=
   $('manualShare').value=urlFor(c);
   $('shareNow').onclick=()=>send({text:msg,url:urlFor(c)});
  }
- function intro(c){
+ function intro(c,{direct=false}={}){
   let run;try{run=playable(c);}catch{show('Challenge unavailable','<p>This link names tickets that are not in this version of the game.</p>');return;}
   const t=ticketById.get(run.deck[0]);
   let hasReceipt=false;
   if(Array.isArray(c.moves)){try{hasReceipt=done(receiptRun(c,c.moves));}catch{}}
 
   if(c.scene!==undefined){poll(c,run);return;}
-  show(short(c)??'Challenge','<p>'+esc(c.intro??(hasReceipt?(c.name||'A challenger')+' finished this shift. Play the same tickets, then compare your reviews.':'Same tickets. Same rolls. What would you do differently?'))+'</p><div class="logrow"><strong>'+esc(t.title)+'</strong><p>'+esc(c.mode==='trial'?printerBrief:t.brief)+'</p></div><div class="end-actions"><button class="primary" id="takeChallenge">'+(run.deck.length===1?'Play this ticket':'Accept this shift')+'</button>'+(hasReceipt?'<button id="importReceipt">Add receipt to current shift</button>':'')+'</div><p id="shareStatus" role="status"></p>');
-  $('takeChallenge').onclick=()=>{const prior=getRun();
-   if(deskFocus(prior,getPhase())==='resume'){
-    if(same(prior,run)){
-     inbound=c;$('modal').close();start(prior,getPhase());return;
-    }
-    show('Replace the current shift?','<p>Your current shift is saved here. Starting this assignment replaces the saved ticket or result.</p><div class="end-actions"><button id="replaceShift" class="primary">Replace save and play</button><button id="keepShift">Keep my current shift</button></div>');
-    $('replaceShift').onclick=()=>{$('modal').close();begin(c,c);};
-    $('keepShift').onclick=()=>$('modal').close();
-    return;
-   }
-   $('modal').close();begin(c,c);};
+  const prior=findSaved(run);
+  if(direct&&prior){begin(c,c);return;}
+  const cta=prior?(slotState(prior)==='review'?'View saved review':'Resume saved shift'):run.deck.length===1?'Play this ticket':'Accept this shift';
+  show(short(c)??'Challenge','<p>'+esc(c.intro??(hasReceipt?(c.name||'A challenger')+' finished this shift. Play the same tickets, then compare your reviews.':'Same tickets. Same rolls. What would you do differently?'))+'</p><div class="logrow"><strong>'+esc(t.title)+'</strong><p>'+esc(c.mode==='trial'?printerBrief:t.brief)+'</p></div><div class="end-actions"><button class="primary" id="takeChallenge">'+cta+'</button>'+(hasReceipt?'<button id="importReceipt">Add receipt to current shift</button>':'')+'</div><p id="shareStatus" role="status"></p>');
+  $('takeChallenge').onclick=()=>begin(c,c);
   if($('importReceipt'))$('importReceipt').onclick=()=>addReceipt(c,getRun());
  }
  function addReceipt(c,r){
   try{
    if(!r||!same(r,playable(c))||!done(receiptRun(c,c.moves)))throw Error();
-   roster=[...roster,{name:c.name||'Challenger',moves:c.moves}].slice(-6);$('modal').close();compare(r);
+   const state=session(r);state.roster=[...state.roster,{name:c.name||'Challenger',moves:c.moves}].slice(-6);$('modal').close();compare(r);
   }catch{status('This receipt is incomplete or belongs to another shift.');}
  }
  function poll(c,run){
@@ -94,7 +95,7 @@ export function initVirality({show,start,getRun,getPhase=()=>'ticket',isTesting=
  function addPoll(c,r){
   try{
    if(!r||!same(r,playable(c))||!ticketById.has(r.deck[c.scene]))throw Error();
-   const k=c.ballot??encodeChallenge(c);polls.set(k,{scene:c.scene,vote:c.vote});
+   const {polls}=session(r),k=c.ballot??encodeChallenge(c);polls.set(k,{scene:c.scene,vote:c.vote});
    const count=approaches.map(a=>[a.name,[...polls.values()].filter(x=>x.scene===c.scene&&x.vote===a.id).length]);
    show('Votes opened in this session','<p>'+esc(ticketById.get(r.deck[c.scene]).title)+'</p>'+count.map(([n,v])=>'<p>'+esc(n)+': <strong>'+v+'</strong></p>').join('')+'<p>Only the reply links opened here are counted.</p><button id="moreVotes">Open another reply link</button>');
    $('moreVotes').onclick=()=>importLink();
@@ -162,13 +163,11 @@ export function initVirality({show,start,getRun,getPhase=()=>'ticket',isTesting=
    $('buildPlay').onclick=()=>intro(c);
   };
  }
- $('trial').onclick=()=>{
-  const c={mode:'trial',rules:currentRules,seed:makeSeed()}, active=getRun();
-  if(deskFocus(active,getPhase())==='resume'){intro(c);return;}
-  begin(c);
- };
- $('daily').onclick=()=>intro({mode:'daily',rules:currentRules,seed:dailySeed(),title:'The Daily Shift'});
- $('friday').onclick=()=>intro({mode:'friday',rules:currentRules,seed:fridaySeed(),title:'Friday at 4:57',intro:'Three tickets between you and the weekend. The route resets each Friday UTC.'});
+ $('trial').onclick=()=>begin({mode:'trial',rules:currentRules,seed:makeSeed()},null,{restart:true});
+ function startScheduled(action){
+  if(action==='daily')begin({mode:'daily',rules:currentRules,seed:dailySeed(),title:'The Daily Shift'});
+  else if(action==='friday')begin({mode:'friday',rules:currentRules,seed:fridaySeed(),title:'Friday at 4:57',intro:'Three tickets between you and the weekend.'});
+ }
  $('create').onclick=deckBuilder;$('import').onclick=()=>importLink();
  $('shareTrial').onclick=()=>{
   show('Share the Printer Trial','<p>One printer. One choice. One roll.</p><button id="shareNow" class="primary">Share trial link</button>'+cleanLink());
@@ -177,13 +176,13 @@ export function initVirality({show,start,getRun,getPhase=()=>'ticket',isTesting=
  function acceptDirect(){
   if(isTesting())return;
   const c=decodeChallenge(location.hash);
-  if(c){intro(c);return;}
-  if(location.pathname.includes('/trial')){intro({mode:'trial',rules:currentRules,seed:makeSeed()});return;}
+  if(c){intro(c,{direct:true});return;}
+  if(location.pathname.includes('/trial')){const savedTrial=getTrial();if(slotState(savedTrial)==='resume'){start(savedTrial.run);return;}intro({mode:'trial',rules:currentRules,seed:makeSeed()});return;}
   if(location.hash.startsWith('#c='))show('Challenge link unavailable','<p>The link is incomplete or not recognized. Try the Printer Trial instead.</p>');
  }
  window.addEventListener('hashchange',acceptDirect);
  acceptDirect();
- return {sharePanel,compare,startFull:()=>begin(),startCode:config=>begin(config),handleResume:()=>{inbound=null;roster=[];polls=new Map();},copyTrial:()=>send({text:'Try the one-roll Printer Trial.',url:trialLink}),spectator(){
+ return {sharePanel,compare,startScheduled,startFull:()=>begin(),startCode:config=>begin(config),copyTrial:()=>send({text:'Try the one-roll Printer Trial.',url:trialLink}),spectator(){
   const on=document.documentElement.classList.toggle('spectator');
   document.querySelectorAll('[data-act="spectator"]').forEach(x=>x.setAttribute('aria-pressed',String(on)));
  }};

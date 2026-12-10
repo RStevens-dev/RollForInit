@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#15191F"><meta name="description" content="A guided ten-ticket office RPG with an animated d20 and 100 written incidents."><meta property="og:title" content="Roll For Init: The Office Dungeon"><meta property="og:description" content="Your first IT shift, decided by a d20. Start with one impossible printer or clock in for all ten tickets."><meta property="og:image" content="https://roll-for-init.sonotfake.chatgpt.site/share.png"><meta name="twitter:card" content="summary_large_image"><title>Roll For Init · The Office Dungeon</title><link rel="stylesheet" href="./style.css?v=next-shift-1"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#15191F"><meta name="description" content="A guided ten-ticket office RPG with an animated d20 and 100 written incidents."><meta property="og:title" content="Roll For Init: The Office Dungeon"><meta property="og:description" content="Your first IT shift, decided by a d20. Start with one impossible printer or clock in for all ten tickets."><meta property="og:image" content="https://roll-for-init.sonotfake.chatgpt.site/share.png"><meta name="twitter:card" content="summary_large_image"><title>Roll For Init · The Office Dungeon</title><link rel="stylesheet" href="./style.css?v=return-desk-1"></head>
 <body>
 <a href="#play" class="skip">Skip to game</a>
 <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -28,8 +28,8 @@
       <div class="nav-group"><div class="nav-label">Workspace</div>
         <button id="overviewNav" type="button" class="nav-item" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-overview"/></svg>Overview</button>
         <button id="ticketsNav" type="button" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg>Service tickets</button>
-        <button type="button" class="nav-item" data-desk-section="dailyAssignment"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Daily Shift</button>
-        <button type="button" class="nav-item" data-desk-section="fridayAssignment"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Friday special</button>
+        <button type="button" class="nav-item" data-queue="daily"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Daily Shift</button>
+        <button type="button" class="nav-item" data-queue="friday"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Friday special</button>
         <button id="logbook" type="button" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-log"/></svg>Shift log</button>
       </div>
       <div class="nav-group"><div class="nav-label">Support</div>
@@ -64,13 +64,15 @@
         </section>
         <div id="deskWarning"></div>
       </article>
-      <section class="assignments" aria-labelledby="assignmentsTitle"><h2 id="assignmentsTitle">The assignment board</h2>
+      <section class="assignments" aria-labelledby="assignmentsTitle"><h2 id="assignmentsTitle">Choose a shift</h2>
         <div class="dispatch-grid">
-          <article id="dailyAssignment" class="desk-panel assignment" tabindex="-1"><span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Daily queue</span><h3>Daily Shift</h3><p>Same 10 tickets and dice for everyone. New every day.</p><button id="daily">Open today’s shift</button></article>
-          <article id="fridayAssignment" class="desk-panel assignment" tabindex="-1"><span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Weekly escalation</span><h3>Friday at 4:57</h3><p>Three tickets between you and the weekend. Changes each Friday.</p><button id="friday">Open Friday special</button></article>
+          <article id="fullAssignment" class="desk-panel assignment" hidden><span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg> Open queue</span><h3>Full Shift</h3><p id="fullStatus"></p><div class="lane-actions"><button id="full">Start a Full Shift</button><button id="anotherFull" hidden>New Full Shift</button></div></article>
+          <article id="dailyAssignment" class="desk-panel assignment" tabindex="-1"><span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Daily queue</span><h3>Daily Shift</h3><p id="dailyStatus">Ten shared tickets. A new queue every day.</p><button id="daily">Open today’s shift</button></article>
+          <article id="fridayAssignment" class="desk-panel assignment" tabindex="-1"><span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Weekly escalation</span><h3>Friday at 4:57</h3><p id="fridayStatus">Three quick tickets. A new queue each Friday.</p><button id="friday">Open Friday special</button></article>
         </div>
       </section>
-      <details class="desk-drawer"><summary><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg> Challenges and shift codes <svg class="icon disclosure-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="end-actions"><button id="queueFull" hidden>Start a new full shift</button><button id="practice" hidden>Replay the Printer Trial</button><button id="create">Build a three-ticket shift</button><button id="replay">Enter a shift code</button><button id="import">Open a challenge or result link</button><button id="shareTrial">Share the Printer Trial</button></div></details>
+      <div id="otherSaves" class="other-saves" hidden></div>
+      <details class="desk-drawer"><summary><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg> More ways to play <svg class="icon disclosure-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="end-actions"><button id="queueFull" hidden>Start a new full shift</button><button id="practice" hidden>Replay the Printer Trial</button><button id="create">Build a three-ticket shift</button><button id="replay">Enter a shift code</button><button id="import">Open a challenge or result link</button><button id="shareTrial">Share the Printer Trial</button></div></details>
     </section>
     <section id="run" class="run" aria-label="Service tickets" hidden></section>
   </main>
@@ -87,5 +89,5 @@
   <label class="test-toggle"><input id="testToggle" type="checkbox" aria-controls="testPanel"> Test rolls</label>
 </aside>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle" tabindex="-1"></h2><button id="closeModal" aria-label="Close dialog" type="button">×</button></div><div id="modalBody"></div></dialog><div class="sr-only" id="announcement" role="status"></div>
-<script type="module" src="./game.mjs?v=next-shift-1"></script>
+<script type="module" src="./game.mjs?v=return-desk-1"></script>
 </body></html>

@@ -1,0 +1,44 @@
+import {deskFocus} from './desk-status.mjs';
+import {movesOf,restoreRun} from './viral-runs.mjs';
+
+export const libraryKey='roll-for-init.desk.v1';
+export const oldShiftKey='roll-for-init.shift.v2';
+export function slotFor(run){
+ const {mode,rules}=run.config;
+ if(mode==='daily'||mode==='friday')return mode+':'+run.seed+':'+(rules??1);
+ return mode;
+}
+export function sameShift(a,b){
+ return !!a&&!!b&&a.config.mode===b.config.mode&&a.seed===b.seed&&a.config.rules===b.config.rules&&
+  a.deck.length===b.deck.length&&a.deck.every((id,i)=>b.deck[i]===id);
+}
+export function slotState(saved){
+ return !saved?'new':deskFocus(saved.run,saved.phase)==='resume'?'resume':'review';
+}
+export function packSave({run,phase,move=null,help=false}){
+ return {seed:run.seed,config:run.config,moves:movesOf(run),phase,move,help};
+}
+export function unpackSave(data){
+ const run=restoreRun(data);
+ const phase=data.phase==='result'&&run.entries.length?'result':'ticket';
+ return {run,phase,move:phase==='ticket'&&['careful','bold','handoff'].includes(data.move)?data.move:null,
+  help:phase==='ticket'&&run.help>0&&data.help===true};
+}
+export function readDesk(storage){
+ const slots=new Map();
+ let data;
+ try{data=JSON.parse(storage.getItem(libraryKey));}catch{}
+ for(const row of Array.isArray(data?.shifts)?data.shifts:[]){
+  try{const save=unpackSave(row); slots.set(slotFor(save.run),save);}catch{}
+ }
+ if(!slots.size){
+  try{const prior=JSON.parse(storage.getItem(oldShiftKey));if(prior){const save=unpackSave(prior);slots.set(slotFor(save.run),save);}}catch{}
+ }
+ return {slots,active:slots.has(data?.active)?data.active:[...slots.keys()].at(-1)};
+}
+export function writeDesk(storage,slots,active){
+ // Keep all unfinished assignments and twelve recently visited completed ones.
+ const complete=[...slots].filter(([key,save])=>key!==active&&slotState(save)==='review');
+ for(const [key] of complete.slice(0,Math.max(0,complete.length-12)))slots.delete(key);
+ storage.setItem(libraryKey,JSON.stringify({active,shifts:[...slots.values()].map(packSave)}));
+}
