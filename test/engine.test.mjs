@@ -74,3 +74,17 @@ test('lightweight renderer can face the camera with any of the 20 numbered faces
   assert.ok(Math.abs(x)<1e-8&&Math.abs(y)<1e-8&&Math.abs(z-1)<1e-8);
  }
 });
+
+
+test('the settled d20 uses upright triangles and standard opposite numbering', async()=>{
+ const {faces,settledDie}=await import('../dist/portable-d20.mjs');
+ for(let i=0;i<20;i++){
+  const normal=faces[i].normal;
+  assert.ok(normal.every((v,j)=>Math.abs(v+faces[19-i].normal[j])<1e-8));
+  const projected=settledDie(i+1,50,50,22);
+  const top=projected.at(-1);
+  assert.equal(top.number,i+1);
+  assert.ok(top.screen[2][1]<top.screen[0][1]);
+  assert.ok(projected.every(f=>f.screen.length===3 && f.screen.flat().every(Number.isFinite)));
+ }
+});

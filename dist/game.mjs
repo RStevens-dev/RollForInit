@@ -2,9 +2,9 @@ import {printerBrief,printerLead,printerChoice,rollMath} from './printer-trial.m
 import {initVirality} from './viral-ui.mjs';
 import {done,modeName,restoreRun,resultFor} from './viral-runs.mjs';
 import {award} from './viral-content.mjs';
-import {themes,getTheme} from './themes.mjs';
+import {themes,getTheme} from './themes.mjs?v=hero-d20-1';
 import {parkDice,preloadDice,rendererMode,tumble} from './dice.mjs?v=mobile-dice-1';
-import {portableRoll} from './portable-d20.mjs';
+import {portableRoll} from './portable-d20.mjs?v=hero-d20-1';
 import {approaches,beats,currentTicket,resolve,validSeed} from './engine.mjs';
 const $=id=>document.getElementById(id), box=$('run'), board=$('board'), modal=$('modal');
 const key='roll-for-init.shift.v2';
@@ -18,12 +18,22 @@ function mode(){
  touch:(navigator.maxTouchPoints??0)>0||matchMedia('(pointer: coarse)').matches,lightweight});
 }
 try{theme=getTheme(localStorage.getItem('roll-for-init.theme.v1'));}catch{}
+const heroDie=$('heroDie');
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+function paintHeroDie(animate=false){
+ if(!heroDie?.clientWidth)return;
+ heroDie.replaceChildren();
+ delete heroDie.dataset.renderer;
+ try{portableRoll(heroDie,20,theme,{hero:true,travel:.30,duration:animate&&!motionPreference.matches?1000:0});}catch{}
+}
 function paintTheme(){
  document.documentElement.dataset.theme=theme.id;
  document.querySelector('meta[name=theme-color]')?.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
  $('theme').setAttribute('aria-label','Theme: '+theme.name);
 }
 paintTheme();
+requestAnimationFrame(()=>paintHeroDie(true));
+motionPreference.addEventListener?.('change',()=>paintHeroDie());
 $('theme').onclick=()=>{
  show('Choose a look','<div class="theme-list">'+themes.map(t=>'<button class="theme-card" data-theme-id="'+t.id+'" aria-pressed="'+(t.id===theme.id)+'" style="--swatch:'+t.swatch+';--mini-die:'+t.background+';--mini-ink:'+t.foreground+'"><span class="theme-mini" aria-hidden="true">20</span><span><strong>'+t.name+'</strong><small>'+t.desc+'</small></span></button>').join('')+'</div><label class="roll-preference"><input type="checkbox" id="lightRoll" '+(lightweight?'checked':'')+'> Use lightweight dice on all devices</label>');
 };
@@ -33,7 +43,7 @@ $('modalBody').addEventListener('click',e=>{
  if(!option)return;
  theme=getTheme(option.dataset.themeId);
  try{localStorage.setItem('roll-for-init.theme.v1',theme.id);}catch{}
- paintTheme();render();modal.close();
+ paintTheme();paintHeroDie();render();modal.close();
  $('announcement').textContent=theme.name+' theme selected.';
 });
 try{const data=JSON.parse(localStorage.getItem(key));if(data){saved={run:restoreRun(data),phase:data.phase==='result'&&data.moves.length?'result':'ticket'};}}catch{}
@@ -46,7 +56,7 @@ function controls(){ $('resume').hidden=!saved;$('resume').textContent=saved&&do
 controls();
 function focusHeading(){box.querySelector('h2')?.focus({preventScroll:true});box.scrollIntoView({block:'start'});}
 function enter(next,nextPhase='ticket'){if(mode()==='physics')preloadDice();run=next;phase=nextPhase;move=null;help=false;shown=true;board.hidden=true;box.hidden=false;save();render();focusHeading();}
-function home(){parkDice();box.hidden=true;board.hidden=false;shown=false;controls();window.scrollTo(0,0);$('resume').focus({preventScroll:true});}
+function home(){parkDice();box.hidden=true;board.hidden=false;shown=false;paintHeroDie();controls();window.scrollTo(0,0);$('resume').focus({preventScroll:true});}
 function show(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;if(!modal.open)modal.showModal();}
 $('closeModal').onclick=()=>modal.close();
 $('start').onclick=()=>startRequest(false);

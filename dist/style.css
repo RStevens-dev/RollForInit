@@ -1,11 +1,11 @@
 :root {
   color-scheme: dark;
-  --bg: #242620; --panel: #2c2e27; --card: #33352d; --line: #515348;
-  --text: #f0eadb; --muted: #bbbbae; --accent: #e3ad83; --ink: #292016;
-  --focus: #f4c89f; --pressed: #474033; --good: #aacaac; --warning: #efba91;
-  --tray: #34443b; --tray-edge: #607064; --rim: #242e28;
+  --bg: #242632; --panel: #2c2e3c; --card: #343646; --line: #545766;
+  --text: #f0eced; --muted: #c0bcc7; --accent: #e3ad83; --ink: #292016;
+  --focus: #f4c89f; --pressed: #494052; --good: #aacaac; --warning: #efba91;
+  --tray: #424760; --tray-edge: #666e89; --rim: #2c3042;
   --die-front: #ead9ad; --die-top: #f4e6c2; --die-side: #cfb888; --die-edge: #bfa16d; --die-text: #23251e;
-  --illustration: #323831; --illustration-line: #657268;
+  --illustration: #373b4c; --illustration-line: #696f86;
   --radius: .65rem;
   --sans: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -78,8 +78,10 @@ h1,h2 { font-family: var(--serif); font-weight: normal; letter-spacing: -.035em 
 .hero-copy p { font-size: clamp(1.05rem,2vw,1.2rem); color: var(--muted); max-width: 36ch }
 .eyebrow, .tag { font-size: .82rem; font-weight: 700; letter-spacing: .075em; text-transform: uppercase; color: var(--muted) }
 .status-dot { display: inline-block; width: .55em; height: .55em; border-radius: 50%; background: var(--good); margin-right: .55rem; vertical-align: .12em }
-.art { overflow: hidden; background: var(--illustration); border: 1px solid var(--line); border-radius: var(--radius) }
+.art { position: relative; overflow: hidden; background: var(--illustration); border: 1px solid var(--line); border-radius: var(--radius) }
 .art svg { display: block; width: 100%; height: auto }
+.hero-die { position: absolute; left: 28%; top: 58%; width: 52%; height: 38%; pointer-events: none }
+.art:has(.hero-die[data-renderer="portable"]) .hero-die-fallback { visibility: hidden }
 .board { display: grid; gap: 1.25rem }
 .board-head { display: grid; grid-template-columns: 1fr auto; gap: 1rem 2rem; align-items: center; padding: clamp(1rem,3vw,1.65rem); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius) }
 h2 { font-size: clamp(1.8rem,4vw,3.1rem); line-height: 1.12 }
