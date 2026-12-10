@@ -17,7 +17,8 @@ Open `http://localhost:8000`. Run rule and content checks with `node --test`.
 - `dist/shift-bank.mjs`: incident bank, grouped by desk.
 - `dist/engine.mjs`: seeded shuffle, dice, scoring, and review.
 - `dist/game.mjs`: guided flow, animated roll, browser save, and review UI.
-- `dist/index.html` and `dist/style.css`: responsive layout and artwork.
+- `dist/index.html` and `dist/style.css`: responsive service desk, including the sidebar, dashboard, and incident records.
+- `dist/desk-status.mjs`: progress display derived from the existing shift state.
 
 The `dist/` folder can be served by any static web host.
 

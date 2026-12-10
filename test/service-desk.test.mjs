@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {shiftOverview,progressSegments} from '../dist/desk-status.mjs';
+import {playable,restoreRun} from '../dist/viral-runs.mjs';
+
+test('service desk progress follows the real deck and replays an existing save',()=>{
+ assert.deepEqual(shiftOverview(),{processed:0,total:10,remaining:10,state:'Not started'});
+ for(const [mode,total] of [['full',10],['daily',10],['friday',3],['trial',1]]){
+  const config={mode,seed:'ABCDEF123456'},run=playable(config);
+  assert.equal(run.deck.length,total);
+  const saved=restoreRun({seed:run.seed,config:run.config,moves:[{id:'careful',assist:false}]});
+  assert.deepEqual(shiftOverview(saved),{processed:1,total,remaining:total-1,state:total===1?'Complete':'In progress'});
+  const segments=progressSegments(1,total);
+  assert.equal(segments.length,total);
+  assert.equal(segments[0],'done');
+  assert.equal(segments.filter(s=>s==='current').length,total>1?1:0);
+ }
+});
+
+test('all entry URLs expose the same service-desk controls without duplicate IDs',()=>{
+ const files=['index.html','trial/index.html','challenge/index.html'];
+ const required=['menuToggle','sidebar','overviewNav','ticketsNav','count','deskProgress','start','resume','trial','daily','friday','logbook','how','theme','create','replay','import','shareTrial','modal','announcement'];
+ for(const file of files){
+  const html=readFileSync(new URL('../dist/'+file,import.meta.url),'utf8');
+  const ids=Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length,file);
+  for(const id of required)assert.ok(ids.includes(id),file+' '+id);
+  assert.match(html,/<details class="desk-drawer"><summary>/);
+  assert.match(html,/<dialog id="modal" aria-labelledby="modalTitle">/);
+  assert.match(html,/<script type="module" src="(?:\.\/|\.\.\/)game\.mjs\?/);
+ }
+});
+
+const toLum=hex=>{
+ const rgb=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255);
+ return rgb.map((v,i)=>(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)*[.2126,.7152,.0722][i]).reduce((a,b)=>a+b,0);
+};
+const ratio=(a,b)=>{
+ const v=[toLum(a),toLum(b)].sort((a,b)=>a-b);
+ return (v[1]+.05)/(v[0]+.05);
+};
+test('critical dashboard text and controls meet the contrast targets in all themes',()=>{
+ const css=readFileSync(new URL('../dist/style.css',import.meta.url),'utf8');
+ const palette=s=>Object.fromEntries(Array.from(s.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6});/gi),x=>x.slice(1,3)));
+ const root=palette(css.match(/:root\s*\{([^}]*)\}/)[1]);
+ const names=['night','helpdesk','amber','red','blueprint'];
+ for(const name of names){
+  const p={...root,...(name==='night'?{}:palette(css.match(new RegExp(':root\\[data-theme="'+name+'"\\]\\s*\\{([^}]*)\\}'))[1]))};
+  for(const [fg,bg,minimum] of [['text','bg',4.5],['text','card',4.5],['muted','sidebar',4.5],['muted','panel',4.5],['muted','card',4.5],['ink','accent',4.5],['accent','bg',4.5],['control','panel',3],['focus','panel',3],['good','card',3],['warning','card',3],['critical','card',3]]){
+   assert.ok(ratio(p[fg],p[bg])>=minimum,`${name}: ${fg}/${bg} ${ratio(p[fg],p[bg]).toFixed(2)} < ${minimum}`);
+  }
+ }
+});
