@@ -26,11 +26,9 @@ The `dist/` folder can be served by any static web host.
 
 ## Dice and themes
 
-The game calculates each face from the shift code before rendering it. The tray passes that face to the pinned, self-hosted Dice Box ThreeJS bundle using forced-result notation. A missing, mismatched or slow 3D result falls back to the game's authoritative number; reduced-motion players skip the roll. The visual theme is saved separately from the shift.
+The game saves the roll before the die moves. The result ticket runs a short 3D tumble into a numbered landing and a stamped outcome. A natural 1 earns a crooked HR stamp; a natural 20 wipes away pending marks and files a clean record. The same numbered mesh renders on desktop and phone without WebGL. All five color themes style the dice and the tray.
 
-Five themes apply to the entire interface, including the tray, die body, edges, and numerals. See `dist/themes.mjs` for the color/material definitions. The Dice Box ThreeJS 0.0.12 browser bundle and the applicable Dice Box, Three.js and cannon-es notices are in `dist/vendor/`.
-
-Rolls are saved and shown before animation starts. Touch devices use a lightweight Canvas 2D projection of the themed, numbered 3D die; desktop can still use the physics tray. Select **Use lightweight dice on all devices** in the Theme menu to opt into the lighter renderer. Reduced motion and rendering errors leave the written result and Next button available.
+You can read the result and take the next ticket without waiting. **Skip roll animation** in Preferences (or your system’s reduced-motion setting) shows the filed result immediately. **Use simpler dice graphics** reduces detail without turning off the roll. Older source distributions used Dice Box; its bundled third-party notices are retained in `dist/vendor/`.
 
 ## Trials and sharing
 
