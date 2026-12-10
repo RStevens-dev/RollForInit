@@ -20,6 +20,7 @@ function mode(){
 try{theme=getTheme(localStorage.getItem('roll-for-init.theme.v1'));}catch{}
 function paintTheme(){
  document.documentElement.dataset.theme=theme.id;
+ document.querySelector('meta[name=theme-color]')?.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
  $('theme').setAttribute('aria-label','Theme: '+theme.name);
 }
 paintTheme();
@@ -66,11 +67,11 @@ function stats(){return '<div class="meters" aria-label="Shift scores"><span>POI
 function log(r){return r.entries.length?r.entries.map((e,i)=>'<div class="logrow"><strong>'+(i+1)+'. '+esc(e.title)+'</strong><p>'+esc(e.action)+' · '+esc(e.label)+' · D20 '+e.face+' + '+e.bonus+' = '+e.total+' vs '+e.target+'</p></div>').join(''):'<p>No resolved tickets yet.</p>';}
 $('logbook').onclick=()=>{const r=run??saved?.run;show('Shift log',r?'<p>Shift code <strong>'+r.seed+'</strong></p>'+log(r):'<p>Clock in to start your incident record.</p>');};
 function die(face='?'){
- return '<div class="dice-tray" role="img" aria-label="'+(face==='?'?'D20 ready':'D20 rolled '+face)+'"><div class="dice-viewport"><svg class="die3" viewBox="0 0 140 147" aria-hidden="true"><path class="die-edge" d="M70 5 126 34 135 100 70 141 5 100 14 34Z"/><path class="die-top" d="M70 5 40 49 14 34ZM70 5 100 49 126 34Z"/><path class="die-side" d="M14 34 40 49 5 100ZM126 34 100 49 135 100ZM5 100 40 49 70 112 70 141ZM135 100 100 49 70 112 70 141Z"/><path class="die-front" d="M70 5 40 49 100 49ZM40 49 70 112 100 49Z"/><path d="M70 5 40 49 5 100M70 5l30 44 35 51M14 34l26 15 30 63 30-63 26-15M40 49h60M5 100l65 12 65-12m-65 12v29" stroke="#121918" stroke-opacity=".35" stroke-width="1.3" fill="none"/><text x="70" y="81" text-anchor="middle">'+face+'</text></svg></div><div class="die-caption">'+(face==='?'?'D20 READY':'D20 · '+face)+'</div></div>';
+ return '<div class="dice-tray" role="img" aria-label="'+(face==='?'?'D20 ready':'D20 rolled '+face)+'"><div class="dice-viewport"><svg class="die3" viewBox="0 0 140 147" aria-hidden="true"><path class="die-edge" d="M70 5 126 34 135 100 70 141 5 100 14 34Z"/><path class="die-top" d="M70 5 40 49 14 34ZM70 5 100 49 126 34Z"/><path class="die-side" d="M14 34 40 49 5 100ZM126 34 100 49 135 100ZM5 100 40 49 70 112 70 141ZM135 100 100 49 70 112 70 141Z"/><path class="die-front" d="M70 5 40 49 100 49ZM40 49 70 112 100 49Z"/><path d="M70 5 40 49 5 100M70 5l30 44 35 51M14 34l26 15 30 63 30-63 26-15M40 49h60M5 100l65 12 65-12m-65 12v29" stroke="#121918" stroke-opacity=".35" stroke-width="1.3" fill="none"/><text x="70" y="81" text-anchor="middle">'+face+'</text></svg></div><div class="die-caption">'+(face==='?'?'Ready to roll':'d20 · '+face)+'</div></div>';
 }
 function progress(){
  const n=run.entries.length,total=run.deck.length;
- return '<div class="shift-head"><span class="eyebrow">SHIFT '+run.seed+' / '+n+' OF '+total+' RESOLVED</span><span class="shift-tools"><button data-act="spectator" aria-pressed="'+document.documentElement.classList.contains('spectator')+'">Stream view</button><button data-act="desk">Back to desk</button></span></div><div class="shift-progress" role="progressbar" aria-label="Tickets resolved" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+n+'">'+Array.from({length:total},(_,i)=>'<span class="'+(i<n?'done':i===n?'current':'')+'"></span>').join('')+'</div>';
+ return '<div class="shift-head"><span class="shift-position"><strong>'+n+' of '+total+' resolved</strong><code>'+run.seed+'</code></span><span class="shift-tools"><button data-act="spectator" aria-pressed="'+document.documentElement.classList.contains('spectator')+'">Stream view</button><button data-act="desk">Back to desk</button></span></div><div class="shift-progress" role="progressbar" aria-label="Tickets resolved" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+n+'">'+Array.from({length:total},(_,i)=>'<span class="'+(i<n?'done':i===n?'current':'')+'"></span>').join('')+'</div>';
 }
 function render(){
  if(!shown||!run)return;
@@ -78,7 +79,7 @@ function render(){
  const top=progress();
  if(phase==='result'){
   const e=run.entries.at(-1);
-  box.innerHTML=top+'<div class="card roll-result"><div class="stage"><div class="verdict"><span class="tag">TICKET '+run.entries.length+' OF '+run.deck.length+' · RESULT</span><h2 tabindex="-1">Rolled '+e.face+' · '+esc(e.label)+'</h2><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p><p class="score-note">You chose: '+esc(e.action)+'</p><div class="result '+(!e.points?'bad':'')+'"><small>'+rollMath(e)+'</small><strong>+'+e.points+' points · +'+e.trust+' trust · +'+e.heat+' heat</strong></div><div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.deck.length===10?'Read my probation review':'Read my shift review'):'Take the next ticket')+'</button><button data-act="ticketShare">Share this ticket</button></div></div>'+die(e.face)+'</div>'+stats()+'</div>';return;
+  box.innerHTML=top+'<div class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1">Rolled '+e.face+' · '+esc(e.label.charAt(0)+e.label.slice(1).toLowerCase())+'</h2></div>'+die(e.face)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p><p class="score-note">You chose: '+esc(e.action)+'</p><div class="result '+(!e.points?'bad':'good')+'"><small>'+rollMath(e)+'</small><strong>+'+e.points+' points · +'+e.trust+' trust · +'+e.heat+' heat</strong></div><div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.deck.length===10?'Read my probation review':'Read my shift review'):'Take the next ticket')+'</button><button data-act="ticketShare">Share this ticket</button></div></div></div>'+stats()+'</div>';return;
  }
  if(done(run)){
   const v=resultFor(run);
@@ -88,7 +89,7 @@ function render(){
  const t=currentTicket(run),index=run.entries.length,[beat,line]=beats[index];
  const printer=run.config?.mode==='trial';
  const lead=printer?printerLead:run.config?.intro&&index===0?run.config.intro:line;
- box.innerHTML=top+'<aside class="huddle"><strong>DEV · '+(run.deck.length===10?beat:modeName(run.config?.mode).toUpperCase())+'</strong>'+esc(lead)+'</aside><div class="card"><div class="stage"><div><span class="tag">TICKET '+(index+1)+' OF '+run.deck.length+' / '+esc(t.desk.toUpperCase())+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2><p>'+esc(printer?printerBrief:t.brief)+'</p></div>'+die()+'</div>'+stats()+'<div class="eyebrow">CHOOSE YOUR RESPONSE</div><div class="shift-choices">'+approaches.map(a=>{
+ box.innerHTML=top+'<aside class="huddle"><strong>DEV · '+(run.deck.length===10?beat:modeName(run.config?.mode).toUpperCase())+'</strong>'+esc(lead)+'</aside><div class="card"><div class="stage briefing"><div class="brief-heading"><span class="tag">Ticket '+(index+1)+' of '+run.deck.length+' / '+esc(t.desk)+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<p class="brief-copy">'+esc(printer?printerBrief:t.brief)+'</p></div>'+stats()+'<h3 class="choice-title">What do you do?</h3><div class="shift-choices">'+approaches.map(a=>{
  const c=printer?printerChoice(a.id):null;
  const action=c?.action??(a.id==='careful'?t.safe:a.id==='bold'?t.bold:'Hand off to '+t.lead);
  return '<button class="shift-choice" data-move="'+a.id+'" aria-pressed="'+(move===a.id)+'">'+
@@ -122,7 +123,8 @@ function playRoll(){
  phase='result';save();render();
  const verdict=box.querySelector('.verdict h2');
  verdict?.focus({preventScroll:true});
- box.querySelector('.roll-result')?.scrollIntoView({block:'start'});
+ if(verdict && (verdict.getBoundingClientRect().top<12 || verdict.getBoundingClientRect().bottom>window.innerHeight))
+  box.querySelector('.roll-result')?.scrollIntoView({block:'start',behavior:'instant'});
  $('announcement').textContent='Rolled '+entry.face+'. '+entry.label+'.';
  const slot=box.querySelector('.dice-viewport'),selected=theme,renderer=mode();
  if(renderer==='static'||!slot)return;
