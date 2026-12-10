@@ -2,7 +2,7 @@
 
 A solo office RPG inspired by [Earlio’s office-printer d20](https://www.tiktok.com/@earlioessen/video/7717426151261490463). Clock in, take ten incoming tickets, and earn a permanent badge (or don’t).
 
-The game deals ten different incidents from a bank of **100 authored problems**. You can work the process, try a quick fix, or hand off cleanly. Roll an animated d20 to resolve each response. You get two calls to your shift lead for +3. The performance review is where you see points, trust, heat, and roll calculations. Three natural 1s end a new shift early unless a natural 20 clears the warnings first. A natural 20 also earns an extra call to Dev.
+The game deals ten different incidents from a bank of **100 authored problems**. You can work the process, try a quick fix, or hand off cleanly. Roll an animated d20 to resolve each response. You get two calls to your shift lead for +3. The progress bar counts attempts; the separate closed count tracks fixes. A failed or handed-off ticket stays open in the shift log, and the queue moves on. The performance review is where you see points, trust, heat, and roll calculations. Three natural 1s end a new shift early unless a natural 20 clears the warnings first. A natural 20 also earns an extra call to Dev.
 
 A shift code reproduces its ticket order, dice, and rules. New codes start with `P2-`; older 12-character codes retain their original rules. Your choices still change outcomes. The browser saves your choices and results on this device. The game does not need a database or server-side saves. Reduced-motion preferences skip the tumbling animation.
 

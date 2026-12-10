@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import {shiftOverview,progressSegments,deskFocus,nextAssignment} from '../dist/desk-status.mjs';
+import {shiftOverview,progressSegments,deskFocus,nextAssignment,ticketDisposition} from '../dist/desk-status.mjs';
 import {playable,restoreRun} from '../dist/viral-runs.mjs';
 
 test('service desk progress follows the real deck and replays an existing save',()=>{
- assert.deepEqual(shiftOverview(),{processed:0,total:10,remaining:10,state:'Not started'});
+ assert.deepEqual(shiftOverview(),{attempted:0,closed:0,total:10,remaining:10,state:'Not started'});
  for(const [mode,total] of [['full',10],['daily',10],['friday',3],['trial',1]]){
   const config={mode,seed:'ABCDEF123456'},run=playable(config);
   assert.equal(run.deck.length,total);
   const saved=restoreRun({seed:run.seed,config:run.config,moves:[{id:'careful',assist:false}]});
-  assert.deepEqual(shiftOverview(saved),{processed:1,total,remaining:total-1,state:total===1?'Complete':'In progress'});
+  assert.deepEqual(shiftOverview(saved),{attempted:1,closed:Number(saved.entries[0].closed),total,remaining:total-1,state:total===1?'Complete':'In progress'});
   const segments=progressSegments(1,total);
   assert.equal(segments.length,total);
   assert.equal(segments[0],'done');
@@ -20,7 +20,7 @@ test('service desk progress follows the real deck and replays an existing save',
 
 test('all entry URLs expose the same service-desk controls without duplicate IDs',()=>{
  const files=['index.html','trial/index.html','challenge/index.html'];
- const required=['menuToggle','sidebar','overviewNav','ticketsNav','count','deskProgress','start','resume','suggested','practice','queueFull','full','anotherFull','otherSaves','trial','daily','friday','logbook','how','theme','create','replay','import','shareTrial','modal','announcement'];
+ const required=['menuToggle','sidebar','overviewNav','ticketsNav','count','metricClosed','deskProgress','start','resume','suggested','practice','queueFull','full','anotherFull','otherSaves','trial','daily','friday','logbook','how','theme','create','replay','import','shareTrial','modal','announcement'];
  for(const file of files){
   const html=readFileSync(new URL('../dist/'+file,import.meta.url),'utf8');
   const ids=Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
@@ -71,4 +71,20 @@ test('the assignment recommendation avoids immediately repeating today’s Daily
  assert.equal(nextAssignment(daily),'daily');
  assert.equal(nextAssignment(full),'daily');
  assert.equal(nextAssignment(full,{dailyStarted:true,fridayStarted:true}),'full');
+});
+
+test('failed and handed-off tickets advance attempts without adding a closed ticket',async()=>{
+ const {resolveTestRoll}=await import('../dist/engine.mjs');
+ let run=playable({seed:'00000000005B',rules:2});
+ run=resolveTestRoll(run,'careful',false,1);
+ assert.equal(ticketDisposition(run.entries.at(-1)),'Still open · left for follow-up');
+ assert.equal(shiftOverview(run).attempted,1);
+ assert.equal(shiftOverview(run).closed,0);
+ run=resolveTestRoll(run,'handoff',false,20);
+ assert.equal(ticketDisposition(run.entries.at(-1)),'Still open · handed off to a new owner');
+ assert.deepEqual(shiftOverview(run),{attempted:2,closed:0,total:10,remaining:8,state:'In progress'});
+ run=resolveTestRoll(run,'careful',false,20);
+ assert.equal(ticketDisposition(run.entries.at(-1)),'Ticket closed');
+ assert.equal(shiftOverview(run).attempted,3);
+ assert.equal(shiftOverview(run).closed,1);
 });

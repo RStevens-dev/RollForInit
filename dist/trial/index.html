@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#15191F"><meta name="description" content="A guided ten-ticket office RPG with an animated d20 and 100 written incidents."><meta property="og:title" content="Roll For Init: Printer Trial"><meta property="og:description" content="Finance needs one page. You get one d20."><meta property="og:image" content="https://roll-for-init.sonotfake.chatgpt.site/trial/share.png"><meta name="twitter:card" content="summary_large_image"><title>Roll For Init · Printer Trial</title><link rel="stylesheet" href="../style.css?v=stamp-1"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#15191F"><meta name="description" content="A guided ten-ticket office RPG with an animated d20 and 100 written incidents."><meta property="og:title" content="Roll For Init: Printer Trial"><meta property="og:description" content="Finance needs one page. You get one d20."><meta property="og:image" content="https://roll-for-init.sonotfake.chatgpt.site/trial/share.png"><meta name="twitter:card" content="summary_large_image"><title>Roll For Init · Printer Trial</title><link rel="stylesheet" href="../style.css?v=queue-counts-1"></head>
 <body>
 <a href="#play" class="skip">Skip to game</a>
 <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -20,7 +20,7 @@
   <header class="topbar">
     <button type="button" id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="sidebar"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg> Menu</button>
     <div class="breadcrumb"><span>Service desk</span><span aria-hidden="true">/</span><strong id="currentView">Overview</strong></div>
-    <div class="top-progress">Shift <output id="count" aria-label="Tickets processed over total">0/10</output></div>
+    <div class="top-progress">Shift <output id="count" aria-label="Tickets attempted over total">0/10</output></div>
   </header>
   <aside class="sidebar" id="sidebar">
     <div class="brand"><svg class="brand-die" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 37 12v20L20 42 3 32V12Z"/><path d="M3 12h34L20 42Z" fill="none"/><text x="20" y="25">20</text></svg><span><strong>Roll For Init</strong><small>IT Service Desk</small></span></div>
@@ -56,11 +56,10 @@
         <div class="end-actions focus-actions"><button class="primary" id="trial">Try the Printer Trial <span>1 min</span></button><button id="start">Start full shift</button><button id="resume" class="primary" hidden>Resume shift</button><button id="suggested" class="primary" hidden>Start next shift</button></div>
         <section class="focus-progress" id="overviewStatus" aria-label="Saved shift progress" hidden>
           <dl class="metrics">
-            <div><dt>Processed</dt><dd id="metricDone">0</dd></div>
+            <div><dt>Attempted</dt><dd id="metricDone">0 of 10</dd></div><div><dt>Closed</dt><dd id="metricClosed">0</dd></div>
             <div><dt>Remaining</dt><dd id="metricRemaining">10</dd></div>
-            <div><dt>Shift status</dt><dd class="metric-state" id="metricState">Not started</dd></div>
           </dl>
-          <div class="status-progress"><span id="metricMode">Full Shift</span><div class="shift-progress" id="deskProgress" role="progressbar" aria-label="Tickets processed" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div></div>
+          <div class="status-progress"><span class="mode-and-state"><span id="metricMode">Full Shift</span> · <span id="metricState">Not started</span></span><div class="shift-progress" id="deskProgress" role="progressbar" aria-label="Tickets attempted" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div></div>
         </section>
         <div id="deskWarning"></div>
       </article>
@@ -89,5 +88,5 @@
   <label class="test-toggle"><input id="testToggle" type="checkbox" aria-controls="testPanel"> Test rolls</label>
 </aside>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle" tabindex="-1"></h2><button id="closeModal" aria-label="Close dialog" type="button">×</button></div><div id="modalBody"></div></dialog><div class="sr-only" id="announcement" role="status"></div>
-<script type="module" src="../game.mjs?v=stamp-1"></script>
+<script type="module" src="../game.mjs?v=queue-counts-1"></script>
 </body></html>

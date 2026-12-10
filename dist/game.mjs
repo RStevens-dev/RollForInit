@@ -5,7 +5,7 @@ import {award} from './viral-content.mjs';
 import {themes,getTheme} from './themes.mjs?v=hero-d20-1';
 import {portableRoll,settledDie} from './portable-d20.mjs?v=stamp-1';
 import {rollCue,priorWarnings} from './roll-stage.mjs?v=stamp-1';
-import {shiftOverview,progressSegments,deskFocus,nextAssignment} from './desk-status.mjs?v=return-desk-1';
+import {shiftOverview,progressSegments,deskFocus,nextAssignment,ticketDisposition} from './desk-status.mjs?v=queue-counts-1';
 import {currentRules,probationLimit,formattedShiftCode,readShiftCode} from './probation.mjs?v=next-shift-1';
 import {dailySeed,fridaySeed} from './challenge.mjs?v=next-shift-1';
 import {approaches,beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=next-shift-1';
@@ -64,15 +64,17 @@ narrow.addEventListener?.('change',()=>closeMenu(narrow.matches&&sidebar.contain
 function updateCount(){
  const r=run??saved?.run,s=shiftOverview(r);
  $('count').parentElement.hidden=!r;
- $('count').value=s.processed+'/'+s.total;
- $('metricDone').textContent=s.processed;
+ $('count').value=s.attempted+'/'+s.total;
+ $('metricDone').textContent=s.attempted+' of '+s.total;
+ $('metricClosed').textContent=s.closed;
  $('metricRemaining').textContent=s.remaining;
  $('metricState').textContent=s.state;
  $('metricMode').textContent=modeName(r?.config?.mode??'full');
  const bar=$('deskProgress');
  bar.setAttribute('aria-valuemax',s.total);
- bar.setAttribute('aria-valuenow',s.processed);
- bar.innerHTML=progressSegments(s.processed,s.total).map(c=>'<span class="'+c+'"></span>').join('');
+ bar.setAttribute('aria-valuenow',s.attempted);
+ bar.setAttribute('aria-valuetext',s.attempted+' of '+s.total+' attempted; '+s.closed+' closed');
+ bar.innerHTML=progressSegments(s.attempted,s.total).map(c=>'<span class="'+c+'"></span>').join('');
 }
 function save(){
  if(testSession){updateCount();return;}
@@ -106,7 +108,7 @@ function updateAssignments(fresh){
   const key=laneKey(action),entry=slots.get(key),state=slotState(entry);
   mainKeys.add(key);
   if(action==='full'){$('fullAssignment').hidden=fresh;$('anotherFull').hidden=state!=='review';}
-  $(action+'Status').textContent=state==='new'?lane.body:state==='review'?(action==='daily'?'Today’s review is filed.':action==='friday'?'This week’s review is filed.':'Your last review is filed.'):modeName(entry.run.config.mode)+' saved · '+entry.run.entries.length+' of '+entry.run.deck.length+' processed';
+  $(action+'Status').textContent=state==='new'?lane.body:state==='review'?(action==='daily'?'Today’s review is filed.':action==='friday'?'This week’s review is filed.':'Your last review is filed.'):modeName(entry.run.config.mode)+' saved · '+entry.run.entries.length+' of '+entry.run.deck.length+' attempted';
   $(action).textContent=state==='resume'?'Resume '+lane.name:state==='review'?'View '+lane.name+' review':lane.cta;
  }
  const list=$('otherSaves');
@@ -116,7 +118,7 @@ function updateAssignments(fresh){
   const heading=document.createElement('h2');heading.textContent='Other unfinished shifts';list.append(heading);
   for(const [,entry] of extras){
    const b=document.createElement('button');
-   b.textContent='Resume '+(entry.run.config.title||modeName(entry.run.config.mode))+' ('+entry.run.entries.length+' of '+entry.run.deck.length+' processed)';
+   b.textContent='Resume '+(entry.run.config.title||modeName(entry.run.config.mode))+' ('+entry.run.entries.length+' of '+entry.run.deck.length+' attempted)';
    b.onclick=()=>resume(entry);list.append(b);
   }
  }
@@ -139,7 +141,7 @@ function controls(){
   $('focusLabel').textContent=atResult?(end?'Final roll recorded':'Result ready'):'Next in your queue';
   $('trialTitle').textContent=atResult?entry.title:ticket.title;
   $('focusMeta').textContent=modeName(r.config?.mode)+' · Ticket '+(atResult?r.entries.length:r.entries.length+1)+' of '+r.deck.length+(ticket?' · '+ticket.desk:'');
-  $('focusCopy').textContent=atResult?'Rolled '+entry.face+' · '+sentence(entry.label)+'.':r.config?.mode==='trial'?printerBrief:ticket.brief;
+  $('focusCopy').textContent=atResult?'Rolled '+entry.face+' · '+ticketDisposition(entry)+'.':r.config?.mode==='trial'?printerBrief:ticket.brief;
   $('resume').textContent=atResult?(end?'Read shift review':'Resume at last result'):'Resume shift';
  }else if(r){
   const n=recommendation(r),review=resultFor(r);
@@ -260,7 +262,7 @@ function acceptAssignment(next,{restart=false,after=()=>{}}={}){
 }
 $('how').onclick=()=>show('Knowledge base','<p>Pick a response, then roll the d20. The response changes your odds. A natural 1 always fails and a natural 20 always succeeds at the chosen action.</p><p>Dev takes you off the queue at three natural 1s without a natural 20 to clear them. A natural 20 clears all warnings and earns an extra call to Dev. A call improves your odds if you use it before rolling.</p><p>Points, trust, heat and roll math are filed in your performance review. This browser saves each assignment separately, including your selected response before you roll. Older shift codes keep their original rules.</p>');
 function stats(){return '<div class="meters" aria-label="Shift scores"><span>Points <b>'+run.points+'</b></span><span>Trust <b>'+run.trust+'</b></span><span>Heat <b>'+run.heat+'</b></span></div>';}
-function log(r,detailed=false){return r.entries.length?r.entries.map((e,i)=>'<div class="logrow"><strong>'+(i+1)+'. '+esc(e.title)+'</strong><p>'+esc(e.action)+' · '+esc(sentence(e.label))+' · '+(detailed?esc(rollMath(e)):'Rolled '+e.face)+'</p></div>').join(''):'<p>No tickets processed yet.</p>';}
+function log(r,detailed=false){return r.entries.length?r.entries.map((e,i)=>'<div class="logrow"><strong>'+(i+1)+'. '+esc(e.title)+'</strong><p>'+esc(e.action)+' · '+esc(ticketDisposition(e))+' · '+(detailed?esc(rollMath(e)):'Rolled '+e.face)+'</p></div>').join(''):'<p>No tickets attempted yet.</p>';}
 $('logbook').onclick=()=>{const r=run??saved?.run;show('Shift log',r?'<p>Shift code <code>'+formattedShiftCode(r)+'</code></p>'+log(r,deskFocus(r,saved?.phase)==='after-shift'):'<p>Clock in to start your incident record.</p>');};
 function icon(name){return '<svg class="icon" aria-hidden="true"><use href="#i-'+name+'"/></svg>';}
 function die(face='?',framed=false){
@@ -292,15 +294,13 @@ function warning(r){
 }
 function effectText(entry){
  const remarks=[];
- if(entry.closed)remarks.push('Ticket closed');
- else if(entry.label==='CLEAN HANDOFF')remarks.push('Clean handoff');
  if(entry.trust>0)remarks.push('Earned trust');
  if(entry.heat>0)remarks.push('Raised heat');
  return remarks.join(' · ');
 }
 function progress(){
- const n=run.entries.length,total=run.deck.length;
- return (testSession?'<div class="test-banner"><strong>Test shift</strong> · Rolls here don’t affect your saved game.</div>':'')+'<div class="shift-head"><span class="shift-position"><strong>'+n+' of '+total+' processed</strong><span class="shift-mode">'+esc(modeName(run.config.mode))+'</span></span><span class="shift-tools"><button data-act="spectator" aria-pressed="'+document.documentElement.classList.contains('spectator')+'">Stream view</button><button data-act="desk">'+(testSession?'Exit test mode':'Back to desk')+'</button></span></div><div class="shift-progress" role="progressbar" aria-label="Tickets processed" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+n+'">'+progressSegments(n,total).map(c=>'<span class="'+c+'"></span>').join('')+'</div>'+warning(run);
+ const {attempted:n,total,closed}=shiftOverview(run);
+ return (testSession?'<div class="test-banner"><strong>Test shift</strong> · Rolls here don’t affect your saved game.</div>':'')+'<div class="shift-head"><span class="shift-position"><strong>'+n+' of '+total+' attempted · '+closed+' closed</strong><span class="shift-mode">'+esc(modeName(run.config.mode))+'</span></span><span class="shift-tools"><button data-act="spectator" aria-pressed="'+document.documentElement.classList.contains('spectator')+'">Stream view</button><button data-act="desk">'+(testSession?'Exit test mode':'Back to desk')+'</button></span></div><div class="shift-progress" role="progressbar" aria-label="Tickets attempted" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+n+'" aria-valuetext="'+n+' of '+total+' attempted; '+closed+' closed">'+progressSegments(n,total).map(c=>'<span class="'+c+'"></span>').join('')+'</div>'+warning(run);
 }
 function render(){
  if(!shown||!run)return;
@@ -311,7 +311,7 @@ function render(){
   const filed=run.config?.rules===currentRules,reward=filed&&e.face===20;
   const cue=rollCue(e,{filed,ended:run.ended,priorStrikes:priorWarnings(run.entries)});
   const label=sentence(e.label.replace(/^NATURAL (?:1|20) · /,''));
-  box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p><p class="score-note">You chose: '+esc(e.action)+'</p>'+(note?'<div class="result '+tone+'">'+icon(marker)+'<strong>'+esc(note)+'</strong></div>':'')+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?'Read performance review':'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';return;
+  box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p><p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong>'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?'Read performance review':'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';return;
  }
  if(done(run)){
   const v=resultFor(run),next=recommendation(run);
@@ -363,7 +363,7 @@ function playRoll(){
  verdict?.focus({preventScroll:true});
  if(verdict && (verdict.getBoundingClientRect().top<12 || verdict.getBoundingClientRect().bottom>window.innerHeight))
   box.querySelector('.roll-result')?.scrollIntoView({block:'start',behavior:'instant'});
- $('announcement').textContent='Rolled '+entry.face+'. '+entry.label+'.'+(run.ended?' Shift ended early.':run.config?.rules===currentRules&&entry.face===20?' Warnings cleared and an extra call earned.':run.config?.rules===currentRules&&entry.face===1?' Probation warning.':'');
+ $('announcement').textContent='Rolled '+entry.face+'. '+ticketDisposition(entry)+'.'+(run.ended?' Shift ended early.':run.config?.rules===currentRules&&entry.face===20?' Warnings cleared and an extra call earned.':run.config?.rules===currentRules&&entry.face===1?' Probation warning.':'');
  const stage=box.querySelector('.throw-stage'),slot=stage?.querySelector('.dice-viewport');
  if(reduced||!slot)return;
  const cue=rollCue(entry,{filed:run.config?.rules===currentRules,ended:run.ended,priorStrikes});
