@@ -1,4 +1,5 @@
 import {bank} from './shift-bank.mjs';
+import {extraTickets,payoff} from './viral-content.mjs';
 export {bank};
 export const shiftSize=10;
 export const beats=[
@@ -39,10 +40,17 @@ export function route(seed) {
  return deck.slice(0,shiftSize);
 }
 export const seededFace=(seed,slot)=>1+Math.floor(rng('d20:'+seed.toUpperCase()+':'+slot)()*20);
-export const currentTicket=run=>bank.find(t=>t.id===run.deck[run.entries.length]);
+export const allTickets=Object.freeze([...bank,...extraTickets]);
+const byId=new Map(allTickets.map(t=>[t.id,t]));
+export const currentTicket=run=>byId.get(run.deck[run.entries.length]);
 export function createShift(seed=makeSeed()) {
  if(!validSeed(seed))throw Error('Invalid shift code');
  const code=seed.toUpperCase();return {seed:code,deck:route(code),entries:[],help:2,points:0,trust:0,heat:0};
+}
+export function createVariant(seed,deck){
+ const r=createShift(seed);
+ if(!Array.isArray(deck)||deck.length<1||deck.length>shiftSize||new Set(deck).size!==deck.length||deck.some(id=>!byId.has(id)))throw Error('Invalid ticket deck');
+ return {...r,deck:[...deck],help:Math.min(2,deck.length)};
 }
 export function resolve(run,id,assist=false){
  const move=approaches.find(a=>a.id===id),t=currentTicket(run);
@@ -69,6 +77,7 @@ export function resolve(run,id,assist=false){
  if(face===20)points++;
  const action=id==='careful'?t.safe:id==='bold'?t.bold:'Hand off to '+t.lead;
  const entry={id:t.id,title:t.title,action,approach:id,face,bonus,total,target:t.difficulty,label,summary,points,heat,trust,assist,closed:hit&&id!=='handoff'};
+ entry.summary=payoff(t,face,entry);
  return {...run,help:run.help-Number(assist),points:run.points+points,heat:run.heat+heat,trust:run.trust+trust,entries:[...run.entries,entry]};
 }
 export function review(r){

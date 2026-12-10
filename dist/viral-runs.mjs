@@ -1,0 +1,33 @@
+import {allTickets,createShift,createVariant,resolve,review,route,validSeed,makeSeed} from './engine.mjs';
+import {packs,award} from './viral-content.mjs';
+export const movesOf=r=>r.entries.map(e=>({id:e.approach,assist:e.assist}));
+export const done=r=>r.entries.length===r.deck.length;
+export function playable(config={}){
+ const {seed=makeSeed(),mode='full',pack,tickets,title,intro}=config;
+ if(!validSeed(seed))throw Error('Invalid shift code');
+ if(!['full','trial','daily','friday','custom','pack'].includes(mode))throw Error('Unknown shift');
+ const known=new Set(allTickets.map(t=>t.id));let deck;
+ if(mode==='trial')deck=['d1-1'];
+ else if(mode==='friday')deck=route(seed).slice(0,3);
+ else if(mode==='custom'){
+  if(!tickets||tickets.length!==3||tickets.some(t=>!known.has(t)))throw Error('This custom shift has an unknown ticket');
+  deck=tickets;
+ }else if(mode==='pack'){
+  const row=packs.find(p=>p.id===pack);if(!row)throw Error('Unknown ticket pack');
+  deck=row.ids;
+ }
+ const run=deck?createVariant(seed,deck):createShift(seed);
+ return {...run,config:{mode,seed:run.seed,...(pack?{pack}:{}),...(mode==='custom'?{tickets:[...deck]}:{}),...(title?{title}:{}),...(intro?{intro}:{})}};
+}
+export function restoreRun(data){
+ if(!data||!validSeed(data.seed)||!Array.isArray(data.moves)||data.config&&data.config.seed!==data.seed)throw Error('Invalid shift save');
+ const r=playable(data.config??{seed:data.seed});if(data.moves.length>r.deck.length)throw Error('Invalid shift length');
+ return data.moves.reduce((run,m)=>resolve(run,m.id,m.assist===true),r);
+}
+export function resultFor(run){
+ if(run.deck.length===10)return review(run);
+ const closed=run.entries.filter(e=>e.closed).length, grade=closed>=Math.ceil(run.deck.length/2)?'PASS':run.trust>=run.deck.length*2?'EXTEND':'SHADOW';
+ return {closed,grade,title:grade==='PASS'?'Ticket desk survived':grade==='EXTEND'?'A respectable handoff':'Escalated to Monday',
+  sub:award(run),note:'Dev filed your short-shift report. The records department asks that you never use the phrase “probably fine” again.'};
+}
+export const modeName=mode=>({trial:'Printer Trial',daily:'Daily Shift',friday:'Friday at 4:57',custom:'Custom Shift',pack:'Incident Pack',full:'Full Shift'})[mode]??'Shift';

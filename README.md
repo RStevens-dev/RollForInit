@@ -28,3 +28,12 @@ The game calculates each face from the shift code before rendering it. The tray 
 Five themes apply to the entire interface, including the tray, die body, edges, and numerals. See `dist/themes.mjs` for the color/material definitions. The Dice Box ThreeJS 0.0.12 browser bundle and the applicable Dice Box, Three.js and cannon-es notices are in `dist/vendor/`.
 
 Rolls are saved and shown before animation starts. Touch devices use a lightweight Canvas 2D projection of the themed, numbered 3D die; desktop can still use the physics tray. Select **Use lightweight dice on all devices** in the Theme menu to opt into the lighter renderer. Reduced motion and rendering errors leave the written result and Next button available.
+
+## Trials and sharing
+
+- **Printer Trial** is one decision and one roll. The Daily Shift changes at midnight UTC; Friday at 4:57 is a three-ticket special that changes each Friday UTC.
+- **Same Shift Challenge** links carry the seed and route. Receipt links optionally carry a nickname and move choices, so another player can reconstruct the same score, see where you differed, or add the receipt to a session scoreboard. Copy a scoreboard link to pass on the included, unverified results. There is no automatic score collection.
+- Use **Share this ticket** or **Share my review** for a native share sheet or copyable link and a themed PNG. Ticket clips are vertical, captioned, and exported locally when the browser supports video recording; PNG export is the fallback.
+- **What would you do?** polls are reply links rather than live polls. Open vote replies on the same shift to tally them in the current session. **Stream view** enlarges the roll and hides some navigation for recording.
+- The main shift keeps its original 100 tickets. Four incident packs and a three-ticket challenge builder offer variations. Anonymized incident drafts download as JSON; they are not submitted or published.
+- All sharing features run without a database. URLs are shareable data, not signed records. Game progress stays browser-local as before. Session counters reset when you close or reload the page and are never sent to an analytics service. Entry pages have static social metadata; private publishing may prevent third-party preview crawlers from seeing it.

@@ -1,9 +1,13 @@
+import {initVirality} from './viral-ui.mjs';
+import {done,modeName,restoreRun,resultFor} from './viral-runs.mjs';
+import {award} from './viral-content.mjs';
 import {themes,getTheme} from './themes.mjs';
 import {parkDice,preloadDice,rendererMode,tumble} from './dice.mjs?v=mobile-dice-1';
 import {portableRoll} from './portable-d20.mjs';
-import {approaches,beats,createShift,currentTicket,resolve,review,restore,shiftSize,validSeed} from './engine.mjs';
+import {approaches,beats,currentTicket,resolve,validSeed} from './engine.mjs';
 const $=id=>document.getElementById(id), box=$('run'), board=$('board'), modal=$('modal');
 const key='roll-for-init.shift.v2';
+let viral;
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
 let theme=getTheme(),lightweight=false;
@@ -30,13 +34,13 @@ $('modalBody').addEventListener('click',e=>{
  paintTheme();render();modal.close();
  $('announcement').textContent=theme.name+' theme selected.';
 });
-try{const data=JSON.parse(localStorage.getItem(key));if(data){saved={run:restore(data),phase:data.phase==='result'&&data.moves.length?'result':'ticket'};}}catch{}
-function updateCount(){$('count').textContent=(run?.entries.length??saved?.run.entries.length??0)+'/10';}
+try{const data=JSON.parse(localStorage.getItem(key));if(data){saved={run:restoreRun(data),phase:data.phase==='result'&&data.moves.length?'result':'ticket'};}}catch{}
+function updateCount(){const r=run??saved?.run;$('count').textContent=(r?.entries.length??0)+'/'+(r?.deck.length??10);}
 function save(){
  saved={run,phase};updateCount();
- try{localStorage.setItem(key,JSON.stringify({seed:run.seed,phase,moves:run.entries.map(e=>({id:e.approach,assist:e.assist}))}));}catch{}
+ try{localStorage.setItem(key,JSON.stringify({seed:run.seed,config:run.config,phase,moves:run.entries.map(e=>({id:e.approach,assist:e.assist}))}));}catch{}
 }
-function controls(){ $('resume').hidden=!saved;$('resume').textContent=saved?.run.entries.length===shiftSize?'Open previous shift':'Resume saved shift';updateCount(); }
+function controls(){ $('resume').hidden=!saved;$('resume').textContent=saved&&done(saved.run)?'Open previous shift':'Resume saved shift';updateCount(); }
 controls();
 function focusHeading(){box.querySelector('h2')?.focus({preventScroll:true});box.scrollIntoView({block:'start'});}
 function enter(next,nextPhase='ticket'){if(mode()==='physics')preloadDice();run=next;phase=nextPhase;move=null;help=false;shown=true;board.hidden=true;box.hidden=false;save();render();focusHeading();}
@@ -47,13 +51,13 @@ $('start').onclick=()=>startRequest(false);
 $('resume').onclick=()=>{if(saved)enter(saved.run,saved.phase);};
 $('replay').onclick=()=>startRequest(true);
 function startRequest(code){
- const incomplete=saved&&saved.run.entries.length<10;
- if(!incomplete&&!code)return enter(createShift());
+ const incomplete=saved&&!done(saved.run);
+ if(!incomplete&&!code)return viral.startFull();
  show(code?'Replay a shift':'Start over?', '<p>'+(incomplete?'Starting a different shift replaces the current save. Keep its code if you want to replay the same route.':'Enter a 12-character shift code to get the same tickets and dice.')+'</p><form id="startForm">'+(code?'<label for="seed">Shift code</label><input id="seed" name="seed" required maxlength="12" autocomplete="off" spellcheck="false" placeholder="A1B2C3D4E5F6">':'')+'<div class="action-bar"><button class="primary" type="submit">'+(code?'Clock in with code':'Replace save and clock in')+'</button></div><p id="formError" class="error" role="status"></p></form>');
  $('startForm').onsubmit=e=>{
   e.preventDefault();const seed=code?$('seed').value.trim():undefined;
   if(code&&!validSeed(seed)){$('formError').textContent='Enter 12 letters A–F or digits.';return;}
-  modal.close();enter(createShift(seed));
+  modal.close();if(code)viral.startCode(seed);else viral.startFull();
  };
 }
 $('how').onclick=()=>show('Your first shift','<p>Dev sends you ten tickets, one at a time. Pick a response, then roll the d20. Meet the target after bonuses to succeed. A natural 20 always succeeds; a natural 1 always fails.</p><p class="face-detail">You can call Dev twice per shift for +3. Clean handoffs earn trust but don’t close a ticket. Quick fixes can earn more points and add more heat.</p><p class="face-detail">Your probation review considers points, trust and heat. Your browser saves the shift after every roll. A shift code recreates the route and dice.</p>');
@@ -64,8 +68,8 @@ function die(face='?'){
  return '<div class="dice-tray" role="img" aria-label="'+(face==='?'?'D20 ready':'D20 rolled '+face)+'"><div class="dice-viewport"><svg class="die3" viewBox="0 0 140 147" aria-hidden="true"><path class="die-edge" d="M70 5 126 34 135 100 70 141 5 100 14 34Z"/><path class="die-top" d="M70 5 40 49 14 34ZM70 5 100 49 126 34Z"/><path class="die-side" d="M14 34 40 49 5 100ZM126 34 100 49 135 100ZM5 100 40 49 70 112 70 141ZM135 100 100 49 70 112 70 141Z"/><path class="die-front" d="M70 5 40 49 100 49ZM40 49 70 112 100 49Z"/><path d="M70 5 40 49 5 100M70 5l30 44 35 51M14 34l26 15 30 63 30-63 26-15M40 49h60M5 100l65 12 65-12m-65 12v29" stroke="#121918" stroke-opacity=".35" stroke-width="1.3" fill="none"/><text x="70" y="81" text-anchor="middle">'+face+'</text></svg></div><div class="die-caption">'+(face==='?'?'D20 READY':'D20 · '+face)+'</div></div>';
 }
 function progress(){
- const n=run.entries.length;
- return '<div class="shift-head"><span class="eyebrow">SHIFT '+run.seed+' / '+n+' OF 10 RESOLVED</span><button data-act="desk">Back to desk</button></div><div class="shift-progress" role="progressbar" aria-label="Tickets resolved" aria-valuemin="0" aria-valuemax="10" aria-valuenow="'+n+'">'+Array.from({length:10},(_,i)=>'<span class="'+(i<n?'done':i===n?'current':'')+'"></span>').join('')+'</div>';
+ const n=run.entries.length,total=run.deck.length;
+ return '<div class="shift-head"><span class="eyebrow">SHIFT '+run.seed+' / '+n+' OF '+total+' RESOLVED</span><span class="shift-tools"><button data-act="spectator" aria-pressed="'+document.documentElement.classList.contains('spectator')+'">Stream view</button><button data-act="desk">Back to desk</button></span></div><div class="shift-progress" role="progressbar" aria-label="Tickets resolved" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+n+'">'+Array.from({length:total},(_,i)=>'<span class="'+(i<n?'done':i===n?'current':'')+'"></span>').join('')+'</div>';
 }
 function render(){
  if(!shown||!run)return;
@@ -73,24 +77,30 @@ function render(){
  const top=progress();
  if(phase==='result'){
   const e=run.entries.at(-1);
-  box.innerHTML=top+'<div class="card roll-result"><div class="stage"><div class="verdict"><span class="tag">TICKET '+run.entries.length+' OF 10 · RESULT</span><h2 tabindex="-1">Rolled '+e.face+' · '+esc(e.label)+'</h2><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p><div class="result '+(!e.points?'bad':'')+'"><small>D20 '+e.face+' + '+e.bonus+' = '+e.total+' / TARGET '+e.target+'</small><strong>+'+e.points+' points · +'+e.trust+' trust · +'+e.heat+' heat</strong></div><div class="action-bar"><button data-act="next" class="primary">'+(run.entries.length===10?'Read my probation review':'Take the next ticket')+'</button></div></div>'+die(e.face)+'</div>'+stats()+'</div>';return;
+  box.innerHTML=top+'<div class="card roll-result"><div class="stage"><div class="verdict"><span class="tag">TICKET '+run.entries.length+' OF '+run.deck.length+' · RESULT</span><h2 tabindex="-1">Rolled '+e.face+' · '+esc(e.label)+'</h2><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p><div class="result '+(!e.points?'bad':'')+'"><small>D20 '+e.face+' + '+e.bonus+' = '+e.total+' / TARGET '+e.target+'</small><strong>+'+e.points+' points · +'+e.trust+' trust · +'+e.heat+' heat</strong></div><div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.deck.length===10?'Read my probation review':'Read my shift review'):'Take the next ticket')+'</button><button data-act="ticketShare">Share this ticket</button></div></div>'+die(e.face)+'</div>'+stats()+'</div>';return;
  }
- if(run.entries.length===shiftSize){
-  const v=review(run);
+ if(done(run)){
+  const v=resultFor(run);
   const calls=run.entries.filter(e=>e.assist).length, handoffs=run.entries.filter(e=>e.approach==='handoff').length;
-  box.innerHTML=top+'<div class="card"><div class="review-stamp">'+v.grade+'</div><div class="eyebrow">DEV’S PROBATION REVIEW</div><h2 tabindex="-1">'+v.title+'</h2><p><strong>'+v.sub+'</strong></p><p>'+v.note+'</p>'+stats()+'<div class="result"><strong>'+v.closed+' of 10 tickets closed</strong><p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to your lead · '+run.entries.filter(e=>e.face===20).length+' natural 20s</p></div><div class="action-bar"><button data-act="new" class="primary">Start a new shift</button><button data-act="copy">Copy shift code</button><span id="copyStatus" role="status"></span></div><details class="face-detail"><summary>Open the complete ticket record</summary>'+log(run)+'</details></div>';return;
+  box.innerHTML=top+'<div class="card"><div class="review-stamp">'+v.grade+'</div><div class="eyebrow">'+(run.deck.length===10?'DEV’S PROBATION REVIEW':'DEV’S SHORT-SHIFT REPORT')+'</div><h2 tabindex="-1">'+v.title+'</h2><p><strong>'+v.sub+'</strong></p>'+(run.deck.length===10?'<span class="tag">'+esc(award(run))+'</span>':'')+'<p>'+v.note+'</p>'+stats()+'<div class="result"><strong>'+v.closed+' of '+run.deck.length+' tickets closed</strong><p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to your lead · '+run.entries.filter(e=>e.face===20).length+' natural 20s</p></div><div class="action-bar"><button data-act="reviewShare" class="primary">Share my review</button><button data-act="challenge">Send Same Shift Challenge</button><button data-act="compare">Compare results</button><button data-act="new">Clock in for a full shift</button><button data-act="copy">Copy shift code</button><span id="copyStatus" role="status"></span></div><details class="face-detail"><summary>Open the complete ticket record</summary>'+log(run)+'</details></div>';return;
  }
  const t=currentTicket(run),index=run.entries.length,[beat,line]=beats[index];
- box.innerHTML=top+'<aside class="huddle"><strong>DEV · '+beat+'</strong>'+line+'</aside><div class="card"><div class="stage"><div><span class="tag">TICKET '+(index+1)+' OF 10 / '+esc(t.desk.toUpperCase())+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2><p>'+esc(t.brief)+'</p></div>'+die()+'</div>'+stats()+'<div class="eyebrow">CHOOSE YOUR RESPONSE</div><div class="shift-choices">'+approaches.map(a=>'<button class="shift-choice" data-move="'+a.id+'" aria-pressed="'+(move===a.id)+'"><span class="eyebrow">'+a.name+'</span><strong>'+esc(a.id==='careful'?t.safe:a.id==='bold'?t.bold:'Hand off to '+t.lead)+'</strong><small>'+a.hint+' · +'+a.bonus+'</small></button>').join('')+'</div><div class="action-bar"><button class="primary" data-act="roll" '+(!move?'disabled':'')+'>Roll d20</button><button class="assist" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'>Call Dev +3 ('+run.help+' left)</button><span class="score-note" id="target">Target '+t.difficulty+(move?' · bonus +'+(approaches.find(a=>a.id===move).bonus+(help?3:0)):'')+'</span></div></div>';
+ const lead=run.config?.mode==='trial'?'One page before close. Pick a move and roll.':run.config?.intro&&index===0?run.config.intro:line;
+ box.innerHTML=top+'<aside class="huddle"><strong>DEV · '+(run.deck.length===10?beat:modeName(run.config?.mode).toUpperCase())+'</strong>'+esc(lead)+'</aside><div class="card"><div class="stage"><div><span class="tag">TICKET '+(index+1)+' OF '+run.deck.length+' / '+esc(t.desk.toUpperCase())+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2><p>'+esc(t.brief)+'</p></div>'+die()+'</div>'+stats()+'<div class="eyebrow">CHOOSE YOUR RESPONSE</div><div class="shift-choices">'+approaches.map(a=>'<button class="shift-choice" data-move="'+a.id+'" aria-pressed="'+(move===a.id)+'"><span class="eyebrow">'+a.name+'</span><strong>'+esc(a.id==='careful'?t.safe:a.id==='bold'?t.bold:'Hand off to '+t.lead)+'</strong><small>'+a.hint+' · +'+a.bonus+'</small></button>').join('')+'</div><div class="action-bar"><button class="primary" data-act="roll" '+(!move?'disabled':'')+'>Roll d20</button><button class="assist" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'>Call Dev +3 ('+run.help+' left)</button><span class="score-note" id="target">Target '+t.difficulty+(move?' · bonus +'+(approaches.find(a=>a.id===move).bonus+(help?3:0)):'')+'</span></div></div>';
 }
 box.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.move){move=b.dataset.move;render();box.querySelector('[data-move="'+move+'"]').focus({preventScroll:true});return;}
  switch(b.dataset.act){
  case 'desk':return home();
+ case 'spectator':return viral.spectator();
+ case 'ticketShare':return viral.sharePanel(run,'ticket');
+ case 'reviewShare':return viral.sharePanel(run,'review');
+ case 'challenge':return viral.sharePanel(run,'invite');
+ case 'compare':return viral.compare(run);
  case 'help':help=!help;render();box.querySelector('[data-act="help"]').focus({preventScroll:true});return;
  case 'next':phase='ticket';move=null;help=false;save();render();focusHeading();return;
- case 'new':return enter(createShift());
+ case 'new':return viral.startFull();
  case 'copy':{
    const seed=run.seed;try{await navigator.clipboard.writeText(seed);if($('copyStatus'))$('copyStatus').textContent='Copied '+seed;}
    catch{if($('copyStatus'))$('copyStatus').textContent='Shift code: '+seed;}return;
@@ -101,6 +111,7 @@ box.addEventListener('click',async e=>{
 function playRoll(){
  // Commit and paint the result before handing anything to a visual renderer.
  run=resolve(run,move,help);
+ if(done(run))viral.finish();
  const entry=run.entries.at(-1);
  phase='result';save();render();
  const verdict=box.querySelector('.verdict h2');
@@ -119,3 +130,5 @@ function playRoll(){
   }
  }));
 }
+
+viral=initVirality({show,start:enter,getRun:()=>run??saved?.run,getTheme:()=>theme});
