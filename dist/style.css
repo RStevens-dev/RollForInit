@@ -325,6 +325,9 @@ body { padding-bottom: 3.75rem }
  border-radius: 50%; position: absolute; inset-inline-start: .68rem; top: .73rem;
 }
 .ticket-actions .shift-choice[aria-pressed=true]::before { border: .24rem solid var(--accent); background: var(--bg) }
+.ticket-description { margin: 0 }
+.lead-callback { color: var(--muted); border-inline-start: 2px solid var(--line); padding-inline-start: .8rem; margin: .55rem 0 .15rem; max-width: 58ch }
+.lead-callback strong { color: var(--text) }
 .lead-note { margin-top: 1rem; padding-top: .7rem; border-top: 1px solid var(--line); font-size: .875rem; color: var(--muted) }
 .lead-note p { margin: .5rem 0 .1rem; max-width: 62ch }
 .review-label { display: flex; align-items: center; gap: .55rem; margin-bottom: .75rem }

@@ -1,3 +1,4 @@
+import {trialPitch} from './trial-callbacks.mjs?v=dev-remembers-1';
 // The trial gets its own writing. It does not change the route, roll, or score.
 export const printerBrief='It’s 4:57. Finance needs one signed page. The printer says CYAN. The page is black and white.';
 export const printerLead='Dev: Finance is still upstairs. You’ve got time to try one thing.';
@@ -42,11 +43,9 @@ export function printerOutcome(entry){
 export const rollMath=e=>'Rolled '+e.face+' + '+e.bonus+' = '+e.total+'. Needed '+e.target+'.';
 
 export function trialOffer(entry,{resume=false}={}){
- const opening=entry.id&&entry.id!=='d1-1'?(entry.closed?'You closed the ticket. Dev would love to show you the rest of the property.':
-  entry.label==='CLEAN HANDOFF'?'You found someone to own the ticket. Dev is choosing to call that leadership potential.':
-  'The ticket is still open. Somehow, Dev would still like to show you the rest of the office.'):entry.closed?'Finance got its page. Dev would love to show you the rest of the property.':
+ const opening=trialPitch(entry)??(entry.closed?'Finance got its page. Dev would love to show you the rest of the property.':
   entry.label==='CLEAN HANDOFF'?'Mina has the ticket. Dev is choosing to call that leadership potential.':
-  'The printer is still making demands. Somehow, Dev would still like to show you the rest of the office.';
+  'The printer is still making demands. Somehow, Dev would still like to show you the rest of the office.');
  return {
   opening,
   detail:resume?'Your full shift is right where you left it. The office comes as-is.':'Ten tickets and a shot at a permanent badge. The office comes as-is.',

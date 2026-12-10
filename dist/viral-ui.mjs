@@ -198,7 +198,7 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
  }
  window.addEventListener('hashchange',acceptDirect);
  acceptDirect();
- return {sharePanel,compare,startScheduled,startFull:()=>begin(),startCode:config=>begin(config),trialReplayLink:run=>urlFor(run.config),spectator(){
+ return {sharePanel,compare,startScheduled,startFull:intro=>begin({rules:currentRules,intro}),startCode:config=>begin(config),trialReplayLink:run=>urlFor(run.config),spectator(){
   const on=document.documentElement.classList.toggle('spectator');
   document.querySelectorAll('[data-act="spectator"]').forEach(x=>x.setAttribute('aria-pressed',String(on)));
  }};

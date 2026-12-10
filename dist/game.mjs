@@ -1,6 +1,7 @@
+import {firstFullTrialIntro,openingBrief} from './trial-callbacks.mjs?v=dev-remembers-1';
 import {classicTrialId} from './trial-bank.mjs?v=trial-tickets-1';
-import {printerBrief,printerLead,printerChoice,rollMath,trialOffer} from './printer-trial.mjs?v=trial-tickets-1';
-import {initVirality} from './viral-ui.mjs?v=one-trial-1';
+import {printerBrief,printerLead,printerChoice,rollMath,trialOffer} from './printer-trial.mjs?v=dev-remembers-1';
+import {initVirality} from './viral-ui.mjs?v=dev-remembers-1';
 import {done,modeName,resultFor,playable} from './viral-runs.mjs?v=trial-tickets-1';
 import {award} from './viral-content.mjs';
 import {themes,getTheme} from './themes.mjs?v=hero-d20-1';
@@ -243,7 +244,7 @@ function resume(entry=saved,{review=false}={}){
 $('resume').onclick=()=>resume(saved,{review:!!saved&&done(saved.run)});
 $('replay').onclick=()=>startRequest(true);
 function startRequest(code){
- if(!code)return viral.startFull();
+ if(!code)return viral.startFull(firstFullTrialIntro(slots.get('trial'),slots.get('full')));
  show('Replay a shift','<p>Paste a shift code to get the same tickets, dice and rules.</p><form id="startForm"><label for="seed">Shift code</label><input id="seed" name="seed" required maxlength="15" autocomplete="off" spellcheck="false" placeholder="P2-A1B2C3D4E5F6"><div class="action-bar"><button class="primary" type="submit">Clock in with code</button></div><p id="formError" class="error" role="status"></p></form>');
  $('startForm').onsubmit=e=>{
   e.preventDefault();const config=readShiftCode($('seed').value);
@@ -338,8 +339,9 @@ function render(){
  }
  const t=currentTicket(run),index=run.entries.length,[,line]=beats[index];
  const printer=run.config?.mode==='trial'&&t.id===classicTrialId;
- const lead=printer?printerLead:run.config?.mode==='trial'?'Dev: Read the ticket, pick one response, then roll. If you need me, call before you roll.':run.config?.intro&&index===0?run.config.intro:line;
- box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading"><span class="tag">Ticket '+(index+1)+' of '+run.deck.length+' / '+esc(t.desk)+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<p class="brief-copy">'+esc(printer?printerBrief:t.brief)+'</p><div class="ticket-actions"><h3 class="choice-title">What do you do?</h3><div class="shift-choices">'+approaches.map(a=>{
+ const callback=openingBrief(run);
+ const lead=printer?printerLead:run.config?.mode==='trial'?'Dev: Read the ticket, pick one response, then roll. If you need me, call before you roll.':!callback&&run.config?.intro&&index===0?run.config.intro:line;
+ box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading"><span class="tag">Ticket '+(index+1)+' of '+run.deck.length+' / '+esc(t.desk)+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<div class="brief-copy"><p class="ticket-description">'+esc(printer?printerBrief:t.brief)+'</p>'+(callback?'<p class="lead-callback"><strong>Dev:</strong> '+esc(callback)+'</p>':'')+'</div><div class="ticket-actions"><h3 class="choice-title">What do you do?</h3><div class="shift-choices">'+approaches.map(a=>{
  const c=printer?printerChoice(a.id):null;
  const action=c?.action??(a.id==='careful'?t.safe:a.id==='bold'?t.bold:'Hand off to '+t.lead);
  return '<button class="shift-choice" data-move="'+a.id+'" aria-pressed="'+(move===a.id)+'">'+
