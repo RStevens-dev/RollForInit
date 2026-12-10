@@ -26,7 +26,7 @@ function drawing(input,w,h,ms=null){
   g.globalAlpha=1;g.strokeStyle=ink;g.lineWidth=3;g.strokeRect(28,28,w-56,h-56);
   g.fillStyle=ink;g.fillRect(m,171,w-m*2,2);
   const rolling=elapsed!==null&&elapsed<950,p=elapsed===null?1:Math.min(1,elapsed/950);
-  text('ROLL FOR INIT',m,108,compact?30:38);
+  text('NO EXPERIENCE PREFERRED',m,108,compact?29:38);
   text(compact?'THE D20 INCIDENT REPORT':ch?'CHALLENGE BRIEF':review?'PERSONNEL FILE / PROBATION REVIEW':'HELP DESK / INCIDENT RECEIPT',m,148,compact?21:24);
   const face=ch?'?':rolling?1+Math.floor(elapsed/52)%20:(input.face??'?');
   if(compact){
@@ -42,9 +42,9 @@ function drawing(input,w,h,ms=null){
    g.fillStyle=ink;g.fillRect(m,557,5,128);
    text(ch?'Same tickets. Same dice. Your call.':input.quote,m+28,595,43,'#fff4e0',true,3,w-m*2-32);
    if(review)text(input.score,m,817,26,ink,false,2);
-   text(input.code?'SHIFT '+input.code:'THE OFFICE DUNGEON',m,941,25);
+   text(input.code?'SHIFT '+input.code:'IT SERVICE DESK',m,941,25);
   }
-  text('THE OFFICE DUNGEON / '+t.name.toUpperCase(),m,h-55,compact?19:22);
+  text('IT SERVICE DESK / '+t.name.toUpperCase(),m,h-55,compact?19:22);
  }
  return {c,draw};
 }
@@ -76,11 +76,11 @@ export async function makeClip(input){
   raf=requestAnimationFrame(loop);
  });
 }
-export function saveBlob(blob,filename='roll-for-init.png'){
+export function saveBlob(blob,filename='no-experience-preferred.png'){
  if(blob.type.startsWith('video/'))filename=filename.replace(/\.[^.]+$/,'')+(blob.type.startsWith('video/mp4')?'.mp4':'.webm');
  const href=URL.createObjectURL(blob),a=document.createElement('a');a.href=href;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),60000);return filename;
 }
-export async function shareLink({title='Roll For Init',text='',url='',files=[]}={}){
+export async function shareLink({title='No Experience Preferred',text='',url='',files=[]}={}){
  const copy=[text,url].filter(Boolean).join('\n'),base={title,text,url};
  if(typeof navigator.share==='function'){
   try{const data=files.length&&navigator.canShare?.({...base,files})?{...base,files}:base;await navigator.share(data);return {method:'share',text:copy};}

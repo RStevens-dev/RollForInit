@@ -6,7 +6,7 @@ import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=next-shift-1';
 import {award,packs} from './viral-content.mjs';
 import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs?v=next-shift-1';
 import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=next-shift-1';
-import {canMakeClip,makeCard,makeClip,saveBlob,shareLink} from './share-media.mjs?v=next-shift-1';
+import {canMakeClip,makeCard,makeClip,saveBlob,shareLink} from './share-media.mjs?v=hiring-desk-1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const ticketById=new Map(allTickets.map(x=>[x.id,x]));
@@ -121,7 +121,7 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
   show('Open a challenge or result link','<form id="importForm"><label for="challengeInput">Paste the link (or a copied share message)</label><textarea id="challengeInput" required maxlength="4600"></textarea><button class="primary">Open link</button></form><p id="shareStatus" role="status"></p>');
   $('importForm').onsubmit=e=>{
    e.preventDefault();const c=via($('challengeInput').value);
-   if(!c){status('That doesn’t look like a Roll For Init challenge link.');return;}
+   if(!c){status('That doesn’t look like a No Experience Preferred challenge link.');return;}
    if(c.vote){addPoll(c,getRun());return;}
    if(c.moves&&getRun()){
     try{if(same(getRun(),playable(c))&&done(receiptRun(c,c.moves))){addReceipt(c,getRun());return;}}catch{}
@@ -132,23 +132,24 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
  function sharePanel(run,kind){
   const v=done(run)?resultFor(run):null,e=run.entries.at(-1);
   const own=kind!=='invite',at=run.entries.length-1;
+  const hired=kind==='review'&&run.deck.length===10&&v?.grade==='PASS';
   const card={kind:kind==='invite'?'challenge':kind,theme:getTheme(),code:formattedShiftCode(run),
-   title:kind==='invite'?'Survive my shift.':kind==='review'?v?.title:e?.title,
-   subtitle:kind==='invite'?'THE SAME SHIFT CHALLENGE':kind==='review'?award(run):e?.label,
+   title:kind==='invite'?'Survive my shift.':kind==='review'?(hired?'Permanent badge approved':v?.title):e?.title,
+   subtitle:kind==='invite'?'THE SAME SHIFT CHALLENGE':kind==='review'?(hired?'HIRED / IT SERVICE DESK':award(run)):e?.label,
    quote:kind==='review'?v?.note:e?.summary,face:e?.face,score:kind==='review'?score(run):''};
   if(kind==='review'&&!done(run))return;
   const c={...run.config,...(own?{moves:movesOf(run)}:{})};
-  const teaser=kind==='invite'?'Same tickets. Same dice. Beat my shift.':kind==='review'?'My probation review: '+v.title+'. Can you beat it?':'I rolled '+e.face+' on '+e.title+'. What would you do?';
-  show(kind==='invite'?'Send a spoiler-free challenge':kind==='review'?'Share your probation review':'Share this ticket',
+  const teaser=kind==='invite'?'Same tickets. Same dice. Beat my shift.':kind==='review'?(hired?'They hired me anyway. Can you survive my first shift?':'My probation review: '+v.title+'. Can you beat it?'):'I rolled '+e.face+' on '+e.title+'. What would you do?';
+  show(kind==='invite'?'Send a spoiler-free challenge':kind==='review'?(hired?'Share your permanent badge':'Share your probation review'):'Share this ticket',
    (own?'<label for="alias">Nickname included in result links</label><input id="alias" maxlength="28" autocomplete="off" value="'+esc(actor)+'">':'')+
-   '<div class="share-stack"><button class="primary" id="shareNow">Share link</button><button id="imageSave">Save '+(kind==='invite'?'challenge card':'receipt image')+'</button><button id="imageShare" hidden>Share saved card</button>'+
+   '<div class="share-stack"><button class="primary" id="shareNow">Share link</button><button id="imageSave">Save '+(hired?'permanent badge':kind==='invite'?'challenge card':'receipt image')+'</button><button id="imageShare" hidden>Share saved card</button>'+
    (kind==='ticket'?''+(canMakeClip()?'<button id="clipSave">Export vertical roll clip</button>':'')+'<button id="pollShare">Ask friends what they’d do</button>':'')+'</div>'+
    '<p>Linked results are intentionally shareable. Don’t add real names or private details. The game site’s access settings still apply.</p>'+cleanLink('The clips and cards are generated in this browser.'));
   const withName=()=>({...c,...(own?{name:(actor=($('alias')?.value.trim().replace(/[\x00-\x1f\x7f]/g,'')||'Player')).slice(0,28)}:{})});
   $('manualShare').value=urlFor(c);
   $('shareNow').onclick=()=>send({text:teaser,url:urlFor(withName())});
-  $('imageSave').onclick=async()=>{try{const blob=await makeCard(card), filename=saveBlob(blob,'roll-for-init-'+kind+'.png');status('Image saved.');const direct=$('imageShare');if(direct&&typeof navigator.share==='function'){direct.hidden=false;direct.onclick=()=>send({text:teaser,url:urlFor(withName()),files:[new File([blob],filename,{type:blob.type})]});}}catch(e){status(e.message);}};
-  if($('clipSave'))$('clipSave').onclick=async()=>{const b=$('clipSave');b.disabled=true;status('Recording a short, captioned clip…');try{const clip=await makeClip(card);saveBlob(clip,'roll-for-init-roll.webm');status('Clip saved.');}catch(e){status(e.message);}finally{b.disabled=false;}};
+  $('imageSave').onclick=async()=>{try{const blob=await makeCard(card), filename=saveBlob(blob,'no-experience-preferred-'+kind+'.png');status('Image saved.');const direct=$('imageShare');if(direct&&typeof navigator.share==='function'){direct.hidden=false;direct.onclick=()=>send({text:teaser,url:urlFor(withName()),files:[new File([blob],filename,{type:blob.type})]});}}catch(e){status(e.message);}};
+  if($('clipSave'))$('clipSave').onclick=async()=>{const b=$('clipSave');b.disabled=true;status('Recording a short, captioned clip…');try{const clip=await makeClip(card);saveBlob(clip,'no-experience-preferred-roll.webm');status('Clip saved.');}catch(e){status(e.message);}finally{b.disabled=false;}};
   if($('pollShare'))$('pollShare').onclick=()=>send({text:'What would you do about this ticket?',url:urlFor({...withName(),scene:at})});
  }
  function deckBuilder(){

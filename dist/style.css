@@ -436,3 +436,49 @@ body:has(#run:not([hidden])) .top-progress { display: none; }
 @media (prefers-reduced-motion: reduce) {
  .throw-stage *, .throw-stage *::before { animation: none !important; }
 }
+
+/* Recruitment paperwork belongs to the first visit, not the returning desk. */
+.brand-badge { width: 2rem; height: 2rem; flex: none; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.brand strong { max-width: 12ch; line-height: 1.16; margin-bottom: .15rem }
+.board[data-desk-view=onboarding] .overview-heading { padding-block: clamp(.35rem,2vw,1rem) .22rem }
+.board[data-desk-view=onboarding] #deskKicker { font: 700 .74rem/1.4 var(--mono); letter-spacing: .13em; color: var(--accent) }
+.board[data-desk-view=onboarding] #title { max-width: 15ch; font-size: clamp(2.65rem,6.3vw,5rem); font-weight: 780; line-height: .96; letter-spacing: -.067em; margin: .55rem 0 .82rem; text-wrap: balance }
+.board[data-desk-view=onboarding] #deskIntro { color: var(--text); font-size: clamp(1rem,2vw,1.23rem) }
+.onboarding[data-focus=onboarding] {
+ grid-template-columns: minmax(0,1fr) minmax(11.75rem,.66fr); grid-template-areas: "brief graphic" "actions graphic";
+ align-items: center; gap: 1rem clamp(1.15rem,4vw,3.35rem);
+ padding: clamp(1rem,3vw,2.2rem);
+ background: linear-gradient(126deg,var(--panel) 54%,color-mix(in srgb,var(--tray) 55%,var(--panel)));
+}
+.onboarding[data-focus=onboarding] .panel-copy { grid-area: brief; align-self: end }
+.onboarding[data-focus=onboarding] #trialTitle { font-size: clamp(1.45rem,3.7vw,2.3rem); line-height: 1.1; letter-spacing: -.035em }
+.onboarding[data-focus=onboarding] #focusMeta { color: var(--text); font-size: 1rem; font-weight: 650; margin: .6rem 0 .43rem }
+.onboarding[data-focus=onboarding] #focusCopy { max-width: 43ch; color: var(--muted); }
+.onboarding[data-focus=onboarding] .focus-actions { grid-area: actions; display: flex; align-self: start; gap: .5rem }
+#trial span { border: 1px solid color-mix(in srgb,currentColor 37%,transparent); border-radius: .25rem; padding: .13rem .26rem }
+.hiring-visual { grid-area: graphic; display: grid; place-items: center; padding: .85rem .48rem; min-height: 13.6rem; }
+.hiring-pass {
+ width: min(100%,16.6rem); padding: .66rem .9rem .84rem; position: relative; isolation: isolate;
+ background: #eaddc7; color: #302921; border: 1px solid #a3886e; border-radius: .72rem;
+ box-shadow: .45rem .55rem 0 #0005; transform: rotate(5deg);
+}
+.pass-slot { width: 2.1rem; height: .35rem; border-radius: 1rem; background: #665448; margin: 0 auto .63rem; box-shadow: inset 0 2px 2px #0005 }
+.pass-company { font: 750 clamp(.58rem,1.1vw,.7rem)/1.2 var(--mono); letter-spacing: .065em; border-bottom: 1px solid #aa9883; padding-bottom: .58rem }
+.pass-person { display: flex; align-items: center; gap: .62rem; padding-block: .65rem; }
+.pass-person div { min-width: 0; }
+.pass-icon { background: #d3c1a9; width: clamp(2.1rem,4vw,3rem); height: clamp(2.1rem,4vw,3rem); display: grid; place-items: center; border-radius: .24rem; flex: none }
+.pass-icon svg { width: 86%; fill: none; stroke: #6c5140; stroke-width: 2.5 }
+.pass-person div span { display: block; font: 730 .56rem/1.2 var(--mono); letter-spacing: .1em; color: #654c3d; margin-bottom: .2rem }
+.pass-person strong { font: 760 clamp(1.04rem,2.2vw,1.5rem)/1.1 var(--sans); letter-spacing: -.035em; }
+.pass-footer { border-top: 1px solid #aa9883; padding-top: .62rem; display: flex; align-items: center; justify-content: space-between; gap: .3rem; }
+.pass-barcode { width: 27%; height: .72rem; background: repeating-linear-gradient(90deg,#302921 0 1px,transparent 1px 2px,#302921 2px 4px,transparent 4px 6px, #302921 6px 7px,transparent 7px 10px); opacity: .72; }
+.pass-stamp { color: #853d31; border: 2px solid; padding: .17rem .28rem; border-radius: .12rem; font: 750 clamp(.59rem,1.3vw,.78rem)/1.18 var(--mono); letter-spacing: .05em; white-space: nowrap; transform: rotate(-9deg) }
+.hire-badge { padding: .7rem .85rem; margin-top: .8rem; border: 1px solid var(--good); background: var(--card); border-radius: .4rem; display: flex; align-items: center; justify-content: space-between; gap: .85rem; max-width: 32rem }
+.hire-badge div span { font: 650 .65rem var(--mono); letter-spacing: .085em; display: block; color: var(--muted); }
+.hire-badge div strong { display: block; margin-top: .2rem; }
+.hire-badge small { color: var(--good); transform: rotate(-7deg); font: 800 .95rem var(--mono); border: 2px solid; border-radius: .19rem; padding: .25rem; }
+@media (max-width: 620px) {
+ .onboarding[data-focus=onboarding] { grid-template-columns: minmax(0,1fr); grid-template-areas: "brief" "actions" "graphic"; gap: .75rem; }
+ .onboarding[data-focus=onboarding] .hiring-visual { min-height: 0; padding: .6rem .6rem .35rem; justify-items: start; }
+ .hiring-pass { transform: rotate(2deg); width: min(100%,14.3rem); padding-block: .52rem; }
+}

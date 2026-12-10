@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#15191F"><meta name="description" content="A guided ten-ticket office RPG with an animated d20 and 100 written incidents."><meta property="og:title" content="Roll For Init: Same Shift Challenge"><meta property="og:description" content="Same office tickets. Same dice. Your call."><meta property="og:image" content="https://roll-for-init.sonotfake.chatgpt.site/challenge/share.png"><meta name="twitter:card" content="summary_large_image"><title>Roll For Init · Same Shift Challenge</title><link rel="stylesheet" href="../style.css?v=queue-counts-1"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#15191F"><meta name="description" content="Same office tickets. Same dice. Your call."><meta property="og:title" content="No Experience Preferred · Same Shift Challenge"><meta property="og:description" content="Same office tickets. Same dice. Your call."><meta property="og:image" content="https://roll-for-init.sonotfake.chatgpt.site/hiring-preview.png"><meta name="twitter:card" content="summary_large_image"><title>No Experience Preferred · Same Shift Challenge</title><link rel="icon" type="image/svg+xml" href="../hiring-mark.svg"><link rel="stylesheet" href="../style.css?v=hiring-desk-1"></head>
 <body>
 <a href="#play" class="skip">Skip to game</a>
 <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -23,7 +23,7 @@
     <div class="top-progress">Shift <output id="count" aria-label="Tickets attempted over total">0/10</output></div>
   </header>
   <aside class="sidebar" id="sidebar">
-    <div class="brand"><svg class="brand-die" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 37 12v20L20 42 3 32V12Z"/><path d="M3 12h34L20 42Z" fill="none"/><text x="20" y="25">20</text></svg><span><strong>Roll For Init</strong><small>IT Service Desk</small></span></div>
+    <div class="brand"><svg class="brand-badge" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="9" width="30" height="27" rx="3"/><path d="M16 5h8v7h-8zM12 21h16M12 27h10"/></svg><span><strong>No Experience Preferred</strong><small>IT Service Desk</small></span></div>
     <nav aria-label="Service desk navigation">
       <div class="nav-group"><div class="nav-label">Workspace</div>
         <button id="overviewNav" type="button" class="nav-item" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-overview"/></svg>Overview</button>
@@ -37,23 +37,31 @@
         <button id="theme" type="button" class="nav-item"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Preferences</button>
       </div>
     </nav>
-    <div class="sidebar-note"><span class="avatar" aria-hidden="true">NH</span><span><strong>New hire</strong><small>Service desk trainee</small></span></div>
+    <div class="sidebar-note"><span class="avatar" aria-hidden="true">NH</span><span><strong id="sidebarRole">Applicant</strong><small>IT Support Trainee</small></span></div>
   </aside>
   <main id="play" tabindex="-1">
     <section class="board" id="board" aria-labelledby="title">
       <div class="overview-heading">
-        <span class="eyebrow" id="deskKicker">Roll For Init / Service desk</span>
-        <h1 id="title" tabindex="-1">Welcome to the help desk.</h1>
-        <p id="deskIntro">An office RPG: pick a response, roll a d20, and try to earn a permanent badge.</p>
+        <span class="eyebrow" id="deskKicker">NOW HIRING / IT SUPPORT</span>
+        <h1 id="title" tabindex="-1">No Experience Preferred</h1>
+        <p id="deskIntro">Ten tickets. One d20. Try to get hired.</p>
       </div>
       <article class="onboarding desk-panel" id="ticketAssignment" tabindex="-1" aria-labelledby="trialTitle">
         <div class="panel-copy">
-          <span class="eyebrow"><svg class="icon" aria-hidden="true"><use id="focusIcon" href="#i-printer"/></svg> <span id="focusLabel">Your first ticket</span></span>
-          <h2 id="trialTitle">The printer demands cyan.</h2>
-          <p class="assignment-meta" id="focusMeta">Finance · 4:57 PM · One roll</p>
-          <p id="focusCopy">Finance needs one signed page. The page is black and white.</p>
+          <span class="eyebrow"><svg class="icon" aria-hidden="true"><use id="focusIcon" href="#i-printer"/></svg> <span id="focusLabel">Open role</span></span>
+          <h2 id="trialTitle">IT Support Trainee</h2>
+          <p class="assignment-meta" id="focusMeta">Immediate start. The printer is already down.</p>
+          <p id="focusCopy">Your interview is one broken printer. Pick a response and roll a d20. Then take the full shift to try for a permanent badge.</p>
         </div>
-        <div class="end-actions focus-actions"><button class="primary" id="trial">Try the Printer Trial <span>1 min</span></button><button id="start">Start full shift</button><button id="resume" class="primary" hidden>Resume shift</button><button id="suggested" class="primary" hidden>Start next shift</button></div>
+        <div class="end-actions focus-actions"><button class="primary" id="trial">Take the trial shift <span>1 min</span></button><button id="start">Skip to the full shift</button><button id="resume" class="primary" hidden>Resume shift</button><button id="suggested" class="primary" hidden>Start next shift</button></div>
+        <div class="hiring-visual" id="hiringVisual" aria-hidden="true">
+          <div class="hiring-pass">
+            <div class="pass-slot"></div>
+            <div class="pass-company">SERVICE DESK / PERSONNEL</div>
+            <div class="pass-person"><span class="pass-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="17" r="7"/><path d="M9 36c1-8 7-12 15-12s14 4 15 12"/></svg></span><div><span>VISITOR BADGE</span><strong>New hire?</strong></div></div>
+            <div class="pass-footer"><span class="pass-barcode"></span><span class="pass-stamp">TRIAL SHIFT</span></div>
+          </div>
+        </div>
         <section class="focus-progress" id="overviewStatus" aria-label="Saved shift progress" hidden>
           <dl class="metrics">
             <div><dt>Attempted</dt><dd id="metricDone">0 of 10</dd></div><div><dt>Closed</dt><dd id="metricClosed">0</dd></div>
@@ -75,7 +83,7 @@
     </section>
     <section id="run" class="run" aria-label="Service tickets" hidden></section>
   </main>
-  <footer><span>Roll For Init · Office operations</span><a href="https://www.tiktok.com/@earlioessen/video/7717426151261490463" target="_blank" rel="noreferrer">Inspired by Earlio’s printer d20</a></footer>
+  <footer><span>No Experience Preferred</span><span>Personnel files stay on this device</span></footer>
 </div>
 <aside class="test-dock" aria-label="Play-test controls">
   <section class="test-panel" id="testPanel" hidden aria-labelledby="testTitle">
@@ -88,5 +96,5 @@
   <label class="test-toggle"><input id="testToggle" type="checkbox" aria-controls="testPanel"> Test rolls</label>
 </aside>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle" tabindex="-1"></h2><button id="closeModal" aria-label="Close dialog" type="button">×</button></div><div id="modalBody"></div></dialog><div class="sr-only" id="announcement" role="status"></div>
-<script type="module" src="../game.mjs?v=queue-counts-1"></script>
+<script type="module" src="../game.mjs?v=hiring-desk-1"></script>
 </body></html>

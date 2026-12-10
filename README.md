@@ -1,12 +1,12 @@
-# Roll For Init: Your First Shift
+# No Experience Preferred
 
-A solo office RPG inspired by [Earlio’s office-printer d20](https://www.tiktok.com/@earlioessen/video/7717426151261490463). Clock in, take ten incoming tickets, and earn a permanent badge (or don’t).
+**Ten tickets. One d20. Try to get hired.** Take the one-roll printer trial, then work a full shift and find out if Dev signs off on a permanent badge.
 
 The game deals ten different incidents from a bank of **100 authored problems**. You can work the process, try a quick fix, or hand off cleanly. Roll an animated d20 to resolve each response. You get two calls to your shift lead for +3. The progress bar counts attempts; the separate closed count tracks fixes. A failed or handed-off ticket stays open in the shift log, and the queue moves on. The performance review is where you see points, trust, heat, and roll calculations. Three natural 1s end a new shift early unless a natural 20 clears the warnings first. A natural 20 also earns an extra call to Dev.
 
 A shift code reproduces its ticket order, dice, and rules. New codes start with `P2-`; older 12-character codes retain their original rules. Your choices still change outcomes. The browser saves your choices and results on this device. The game does not need a database or server-side saves. Reduced-motion preferences skip the tumbling animation.
 
-The service desk leads with the Printer Trial for new players, the saved ticket or roll result for returning players, and a suggested next assignment after a review. Full Shift, Daily Shift, and Friday at 4:57 save separately. Switch between them without losing your place. The desk shows unfinished shifts and lets you reopen today’s or this week’s review rather than replaying it by accident. Replacing unfinished work of the same type still asks first. Older saves carry forward automatically.
+The service desk leads with an IT Support Trainee job listing and a one-roll trial for new players, the saved ticket or roll result for returning players, and a suggested next assignment after a review. Full Shift, Daily Shift, and Friday at 4:57 save separately. Switch between them without losing your place. The desk shows unfinished shifts and lets you reopen today’s or this week’s review rather than replaying it by accident. Replacing unfinished work of the same type still asks first. Older saves carry forward automatically.
 
 ## Run it locally
 
@@ -42,3 +42,7 @@ You can read the result and take the next ticket without waiting. **Skip roll an
 ## Play-test the dice
 
 Turn on **Test rolls** at the bottom right and choose 1, 4, 10, 16, or 20. The number applies once to the next roll. The test shift is a temporary copy of an in-progress shift using the current rules, or a fresh test shift. It never updates your saved game or creates a shareable score. Turn the checkbox off to go back.
+
+## Credits
+
+The original printer scenario was inspired by [Earlio’s office-printer d20](https://www.tiktok.com/@earlioessen/video/7717426151261490463). The game was previously titled Roll For Init; existing links and browser saves are compatible.

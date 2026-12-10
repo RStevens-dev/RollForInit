@@ -88,3 +88,17 @@ test('failed and handed-off tickets advance attempts without adding a closed tic
  assert.equal(shiftOverview(run).attempted,3);
  assert.equal(shiftOverview(run).closed,1);
 });
+
+test('the new brand, trial button and clean footer are consistent across entry URLs',()=>{
+ for(const file of ['index.html','trial/index.html','challenge/index.html']){
+  const html=readFileSync(new URL('../dist/'+file,import.meta.url),'utf8');
+  assert.match(html,/<title>No Experience Preferred/);
+  assert.match(html,/id="trial">Take the trial shift/);
+  assert.match(html,/id="trialTitle">IT Support Trainee/);
+  assert.match(html,/property="og:image" content="https:\/\/[^"]+\/hiring-preview\.png"/);
+  assert.doesNotMatch(html,/Earlio|Roll For Init|tiktok\.com/i);
+ }
+ const png=readFileSync(new URL('../dist/hiring-preview.png',import.meta.url));
+ assert.equal(png.readUInt32BE(16),1200);
+ assert.equal(png.readUInt32BE(20),630);
+});

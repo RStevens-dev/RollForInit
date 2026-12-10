@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#15191f"/>
+  <rect x="44" y="44" width="1112" height="542" rx="12" fill="#20262e" stroke="#546171" stroke-width="2"/>
+  <path d="M44 122h1112" stroke="#546171" stroke-width="2"/>
+  <rect x="80" y="74" width="13" height="13" rx="2" fill="#e5ac86"/>
+  <text x="109" y="88" fill="#e5ac86" font-family="DejaVu Sans Mono" font-size="21" font-weight="bold" letter-spacing="2">NOW HIRING / IT SUPPORT</text>
+  <text x="81" y="243" fill="#f4f0e8" font-family="DejaVu Sans" font-size="66" font-weight="bold" letter-spacing="-3">No Experience</text>
+  <text x="81" y="327" fill="#f4f0e8" font-family="DejaVu Sans" font-size="78" font-weight="bold" letter-spacing="-3">Preferred</text>
+  <text x="84" y="410" fill="#e5ac86" font-family="DejaVu Sans" font-size="28" font-weight="bold">Ten tickets. One d20. Try to get hired.</text>
+  <text x="84" y="493" fill="#b8c1cd" font-family="DejaVu Sans Mono" font-size="19">IMMEDIATE START. THE PRINTER IS ALREADY DOWN.</text>
+  <g transform="translate(925,335) rotate(8) translate(-925,-335)">
+    <rect x="756" y="214" width="350" height="255" rx="18" fill="#0e1115" opacity=".65"/>
+    <rect x="745" y="204" width="350" height="255" rx="18" fill="#eaddc7" stroke="#a3886e" stroke-width="2"/>
+    <rect x="895" y="220" width="50" height="7" rx="4" fill="#665448"/>
+    <text x="769" y="259" fill="#302921" font-family="DejaVu Sans Mono" font-size="15" font-weight="bold">SERVICE DESK / PERSONNEL</text>
+    <path d="M769 273h302M769 371h302" stroke="#aa9883" stroke-width="2"/>
+    <rect x="769" y="289" width="65" height="65" fill="#d3c1a9" rx="6"/>
+    <circle cx="802" cy="310" r="9" fill="none" stroke="#6c5140" stroke-width="3"/>
+    <path d="M784 342c2-14 33-14 35 0" fill="none" stroke="#6c5140" stroke-width="3"/>
+    <text x="851" y="311" fill="#654c3d" font-family="DejaVu Sans Mono" font-size="12" letter-spacing="2">VISITOR BADGE</text>
+    <text x="849" y="344" fill="#302921" font-family="DejaVu Sans" font-size="28" font-weight="bold">New hire?</text>
+    <path d="M774 393v21m7-21v21m9-21v21m5-21v21m8-21v21m10-21v21m5-21v21m8-21v21m9-21v21" stroke="#302921" stroke-width="3"/>
+    <g transform="rotate(-10 989 407)" fill="#853d31">
+      <rect x="916" y="386" width="149" height="40" rx="4" fill="none" stroke="#853d31" stroke-width="3"/>
+      <text x="929" y="412" font-family="DejaVu Sans Mono" font-size="19" font-weight="bold">TRIAL SHIFT</text>
+    </g>
+  </g>
+</svg>

@@ -1,5 +1,5 @@
 import {printerBrief,printerLead,printerChoice,rollMath} from './printer-trial.mjs';
-import {initVirality} from './viral-ui.mjs?v=return-desk-1';
+import {initVirality} from './viral-ui.mjs?v=hiring-desk-1';
 import {done,modeName,resultFor,playable} from './viral-runs.mjs?v=next-shift-1';
 import {award} from './viral-content.mjs';
 import {themes,getTheme} from './themes.mjs?v=hero-d20-1';
@@ -126,7 +126,9 @@ function updateAssignments(fresh){
 function controls(){
  const r=saved?.run,focus=deskFocus(r,saved?.phase),active=focus==='resume',fresh=focus==='onboarding';
  const card=$('ticketAssignment');
- card.dataset.focus=focus;
+ card.dataset.focus=focus;board.dataset.deskView=focus;
+ $('hiringVisual').hidden=!fresh;
+ $('sidebarRole').textContent=fresh?'Applicant':'On the roster';
  $('overviewStatus').hidden=!r;
  $('deskWarning').innerHTML=active?warning(r):'';
  $('trial').hidden=!fresh;$('start').hidden=!fresh;$('resume').hidden=fresh;$('suggested').hidden=focus!=='after-shift';
@@ -167,6 +169,7 @@ function focusHeading(){window.scrollTo(0,0);box.querySelector('h2')?.focus({pre
 function enter(next,nextPhase='ticket',draft={}){
  if(testSession)return;
  run=next;phase=nextPhase;move=draft.move??null;help=draft.help??false;shown=true;board.hidden=true;box.hidden=false;
+ if(!testSession)$('sidebarRole').textContent='On the roster';
  closeMenu();syncNavigation(true);save();render();focusHeading();
 }
 function home(target='title'){
@@ -315,8 +318,10 @@ function render(){
  }
  if(done(run)){
   const v=resultFor(run),next=recommendation(run);
+  const hired=run.deck.length===10&&v.grade==='PASS';
+  const badge=hired?'<div class="hire-badge"><div><span>PERSONNEL / SERVICE DESK</span><strong>Permanent badge approved</strong></div><small>HIRED</small></div>':'';
   const calls=run.entries.filter(e=>e.assist).length, handoffs=run.entries.filter(e=>e.approach==='handoff').length;
-  box.innerHTML=top+'<div class="card"><div class="review-label"><div class="review-stamp '+(v.grade==='PASS'?'good':v.grade==='EXTEND'?'warning':'bad')+'">'+v.grade+'</div><div class="eyebrow">'+'Dev’s performance review'+'</div></div><h2 tabindex="-1">'+v.title+'</h2><p><strong>'+v.sub+'</strong></p>'+(run.deck.length===10?'<span class="tag">'+esc(award(run))+'</span>':'')+'<p>'+v.note+'</p>'+stats()+'<div class="result"><strong>'+v.closed+' of '+run.entries.length+' attempted tickets closed</strong><p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to your lead · '+run.entries.filter(e=>e.face===20).length+' natural 20s</p></div>'+(testSession?'<div class="action-bar"><button class="primary" data-act="resetTest">Start a fresh test shift</button><button data-act="desk">Exit test mode</button></div>':'<div class="review-next"><div><h3>What’s next?</h3><p>'+esc(next.body)+'</p></div><button data-act="recommended" class="primary">'+esc(next.cta)+'</button></div><div class="action-bar"><button data-act="reviewShare">Share my review</button></div><details class="face-detail"><summary>Challenge, compare, or copy a shift code</summary><div class="action-bar"><button data-act="challenge">Create Same Shift challenge</button><button data-act="compare">Compare results</button><button data-act="copy">Copy shift code</button><span id="copyStatus" role="status"></span></div></details>')+'<details class="face-detail"><summary>Open the complete ticket record</summary>' +log(run,true)+'</details></div>';return;
+  box.innerHTML=top+'<div class="card"><div class="review-label"><div class="review-stamp '+(v.grade==='PASS'?'good':v.grade==='EXTEND'?'warning':'bad')+'">'+v.grade+'</div><div class="eyebrow">'+'Dev’s performance review'+'</div></div><h2 tabindex="-1">'+v.title+'</h2>'+(hired?'':'<p><strong>'+v.sub+'</strong></p>')+(run.deck.length===10?'<span class="tag">'+esc(award(run))+'</span>':'')+'<p>'+v.note+'</p>'+badge+stats()+'<div class="result"><strong>'+v.closed+' of '+run.entries.length+' attempted tickets closed</strong><p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to your lead · '+run.entries.filter(e=>e.face===20).length+' natural 20s</p></div>'+(testSession?'<div class="action-bar"><button class="primary" data-act="resetTest">Start a fresh test shift</button><button data-act="desk">Exit test mode</button></div>':'<div class="review-next"><div><h3>What’s next?</h3><p>'+esc(next.body)+'</p></div><button data-act="recommended" class="primary">'+esc(next.cta)+'</button></div><div class="action-bar"><button data-act="reviewShare">'+(hired?'Share my badge':'Share my review')+'</button></div><details class="face-detail"><summary>Challenge, compare, or copy a shift code</summary><div class="action-bar"><button data-act="challenge">Create Same Shift challenge</button><button data-act="compare">Compare results</button><button data-act="copy">Copy shift code</button><span id="copyStatus" role="status"></span></div></details>')+'<details class="face-detail"><summary>Open the complete ticket record</summary>' +log(run,true)+'</details></div>';return;
  }
  const t=currentTicket(run),index=run.entries.length,[,line]=beats[index];
  const printer=run.config?.mode==='trial';
