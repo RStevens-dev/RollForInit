@@ -40,3 +40,14 @@ export function printerOutcome(entry){
  return {...entry,action:c.action,summary:c.lines[tier]};
 }
 export const rollMath=e=>'Rolled '+e.face+' + '+e.bonus+' = '+e.total+'. Needed '+e.target+'.';
+
+export function trialOffer(entry,{resume=false}={}){
+ const opening=entry.closed?'Finance got its page. Dev would love to show you the rest of the property.':
+  entry.label==='CLEAN HANDOFF'?'Mina has the ticket. Dev is choosing to call that leadership potential.':
+  'The printer is still making demands. Somehow, Dev would still like to show you the rest of the office.';
+ return {
+  opening,
+  detail:resume?'Your full shift is right where you left it. The office comes as-is.':'Ten tickets and a shot at a permanent badge. The office comes as-is.',
+  action:resume?'Resume my full shift':'Clock in for the full shift'
+ };
+}

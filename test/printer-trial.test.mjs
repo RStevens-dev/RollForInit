@@ -21,3 +21,12 @@ test('all 15 trial outcomes are distinct, preserve odds, and reconstruct in a sh
  }
  assert.equal(summaries.size,15);
 });
+
+test('every printer outcome offers the full shift without calling an open ticket closed',async()=>{
+ const {trialOffer}=await import('../dist/printer-trial.mjs');
+ assert.match(trialOffer({closed:true}).opening,/got its page/);
+ assert.match(trialOffer({closed:false,label:'CLEAN HANDOFF'}).opening,/Mina has the ticket/);
+ assert.match(trialOffer({closed:false,label:'SETBACK'}).opening,/still making demands/);
+ assert.equal(trialOffer({closed:false}).action,'Clock in for the full shift');
+ assert.equal(trialOffer({closed:true},{resume:true}).action,'Resume my full shift');
+});

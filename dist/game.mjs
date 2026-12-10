@@ -1,4 +1,4 @@
-import {printerBrief,printerLead,printerChoice,rollMath} from './printer-trial.mjs';
+import {printerBrief,printerLead,printerChoice,rollMath,trialOffer} from './printer-trial.mjs?v=trial-offer-1';
 import {initVirality} from './viral-ui.mjs?v=hiring-desk-1';
 import {done,modeName,resultFor,playable} from './viral-runs.mjs?v=next-shift-1';
 import {award} from './viral-content.mjs';
@@ -144,7 +144,7 @@ function controls(){
   $('trialTitle').textContent=atResult?entry.title:ticket.title;
   $('focusMeta').textContent=modeName(r.config?.mode)+' · Ticket '+(atResult?r.entries.length:r.entries.length+1)+' of '+r.deck.length+(ticket?' · '+ticket.desk:'');
   $('focusCopy').textContent=atResult?'Rolled '+entry.face+' · '+ticketDisposition(entry)+'.':r.config?.mode==='trial'?printerBrief:ticket.brief;
-  $('resume').textContent=atResult?(end?'Read shift review':'Resume at last result'):'Resume shift';
+  $('resume').textContent=atResult?(end?(r.config.mode==='trial'?'See Dev’s offer':'Read shift review'):'Resume at last result'):'Resume shift';
  }else if(r){
   const n=recommendation(r),review=resultFor(r);
   $('deskKicker').textContent='Service desk / Off the clock';
@@ -155,7 +155,7 @@ function controls(){
   $('focusMeta').textContent='Last review: '+review.title;
   $('focusCopy').textContent=n.body;
   $('suggested').textContent=n.cta;
-  $('resume').textContent='View last review';
+  $('resume').textContent=r.config.mode==='trial'?'View trial offer':'View last review';
  }
  updateAssignments(fresh);updateCount();
 }
@@ -305,6 +305,18 @@ function progress(){
  const {attempted:n,total,closed}=shiftOverview(run);
  return (testSession?'<div class="test-banner"><strong>Test shift</strong> · Rolls here don’t affect your saved game.</div>':'')+'<div class="shift-head"><span class="shift-position"><strong>'+n+' of '+total+' attempted · '+closed+' closed</strong><span class="shift-mode">'+esc(modeName(run.config.mode))+'</span></span><span class="shift-tools"><button data-act="spectator" aria-pressed="'+document.documentElement.classList.contains('spectator')+'">Stream view</button><button data-act="desk">'+(testSession?'Exit test mode':'Back to desk')+'</button></span></div><div class="shift-progress" role="progressbar" aria-label="Tickets attempted" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+n+'" aria-valuetext="'+n+' of '+total+' attempted; '+closed+' closed">'+progressSegments(n,total).map(c=>'<span class="'+c+'"></span>').join('')+'</div>'+warning(run);
 }
+function trialReview(){
+ const e=run.entries.at(-1),resumeFull=slotState(slots.get('full'))==='resume';
+ const offer=trialOffer(e,{resume:resumeFull});
+ return '<article class="trial-offer"><div class="offer-copy"><span class="eyebrow">Printer trial complete</span>'+
+  '<h2 tabindex="-1">Imagine doing this ten times.</h2><p class="offer-opening">'+esc(offer.opening)+'</p>'+
+  '<p class="offer-detail">'+esc(offer.detail)+'</p><div class="action-bar"><button class="primary" data-act="trialFull">'+esc(offer.action)+'</button>'+
+  '<button class="offer-later" data-act="desk">Maybe later</button></div></div>'+
+  '<div class="offer-brochure" aria-hidden="true"><span>THE FULL SHIFT</span><b>10</b><span>TICKETS INCLUDED</span><strong>BADGE NOT GUARANTEED</strong></div></article>'+
+  '<details class="trial-receipt face-detail"><summary>View trial receipt</summary>'+stats()+log(run,true)+
+  '<div class="action-bar"><button data-act="reviewShare">Share my review</button><button data-act="challenge">Create Same Shift challenge</button>'+
+  '<button data-act="compare">Compare results</button><button data-act="copy">Copy shift code</button><span id="copyStatus" role="status"></span></div></details>';
+}
 function render(){
  if(!shown||!run)return;
 
@@ -314,9 +326,10 @@ function render(){
   const filed=run.config?.rules===currentRules,reward=filed&&e.face===20;
   const cue=rollCue(e,{filed,ended:run.ended,priorStrikes:priorWarnings(run.entries)});
   const label=sentence(e.label.replace(/^NATURAL (?:1|20) · /,''));
-  box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p><p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong>'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?'Read performance review':'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';return;
+  box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p><p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong>'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.config.mode==='trial'&&!testSession?'See Dev’s offer':'Read performance review'):'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';return;
  }
  if(done(run)){
+  if(run.config?.mode==='trial'&&!testSession){box.innerHTML=trialReview();return;}
   const v=resultFor(run),next=recommendation(run);
   const hired=run.deck.length===10&&v.grade==='PASS';
   const badge=hired?'<div class="hire-badge"><div><span>PERSONNEL / SERVICE DESK</span><strong>Permanent badge approved</strong></div><small>HIRED</small></div>':'';
@@ -349,6 +362,7 @@ box.addEventListener('click',async e=>{
  case 'help':help=!help;save();b.setAttribute('aria-pressed',String(help));return;
  case 'next':phase='ticket';move=null;help=false;save();render();focusHeading();return;
  case 'recommended':return launchAssignment(run);
+ case 'trialFull':return openLane('full',{newFull:true});
  case 'copy':{
    const seed=formattedShiftCode(run);try{await navigator.clipboard.writeText(seed);if($('copyStatus'))$('copyStatus').textContent='Copied '+seed;}
    catch{if($('copyStatus'))$('copyStatus').textContent='Shift code: '+seed;}return;
