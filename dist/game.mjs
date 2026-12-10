@@ -1,11 +1,17 @@
 import {themes,getTheme} from './themes.mjs';
-import {keepLandedDie,parkDice,preloadDice,tumble} from './dice.mjs';
+import {parkDice,preloadDice,rendererMode,tumble} from './dice.mjs?v=mobile-dice-1';
+import {portableRoll} from './portable-d20.mjs';
 import {approaches,beats,createShift,currentTicket,resolve,review,restore,shiftSize,validSeed} from './engine.mjs';
 const $=id=>document.getElementById(id), box=$('run'), board=$('board'), modal=$('modal');
 const key='roll-for-init.shift.v2';
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-let run=null,saved=null,phase='ticket',move=null,help=false,busy=false,shown=false,landed=false;
-let theme=getTheme();
+let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
+let theme=getTheme(),lightweight=false;
+try{lightweight=localStorage.getItem('roll-for-init.lightweight.v1')==='true';}catch{}
+function mode(){
+ return rendererMode({reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
+ touch:(navigator.maxTouchPoints??0)>0||matchMedia('(pointer: coarse)').matches,lightweight});
+}
 try{theme=getTheme(localStorage.getItem('roll-for-init.theme.v1'));}catch{}
 function paintTheme(){
  document.documentElement.dataset.theme=theme.id;
@@ -13,15 +19,15 @@ function paintTheme(){
 }
 paintTheme();
 $('theme').onclick=()=>{
- if(busy)return;
- show('Choose a look','<div class="theme-list">'+themes.map(t=>'<button class="theme-card" data-theme-id="'+t.id+'" aria-pressed="'+(t.id===theme.id)+'" style="--swatch:'+t.swatch+';--mini-die:'+t.background+';--mini-ink:'+t.foreground+'"><span class="theme-mini" aria-hidden="true">20</span><span><strong>'+t.name+'</strong><small>'+t.desc+'</small></span></button>').join('')+'</div>');
+ show('Choose a look','<div class="theme-list">'+themes.map(t=>'<button class="theme-card" data-theme-id="'+t.id+'" aria-pressed="'+(t.id===theme.id)+'" style="--swatch:'+t.swatch+';--mini-die:'+t.background+';--mini-ink:'+t.foreground+'"><span class="theme-mini" aria-hidden="true">20</span><span><strong>'+t.name+'</strong><small>'+t.desc+'</small></span></button>').join('')+'</div><label class="roll-preference"><input type="checkbox" id="lightRoll" '+(lightweight?'checked':'')+'> Use lightweight dice on all devices</label>');
 };
+$('modalBody').addEventListener('change',e=>{if(e.target.id==='lightRoll'){lightweight=e.target.checked;try{localStorage.setItem('roll-for-init.lightweight.v1',String(lightweight));}catch{}}});
 $('modalBody').addEventListener('click',e=>{
  const option=e.target.closest('[data-theme-id]');
- if(!option||busy)return;
+ if(!option)return;
  theme=getTheme(option.dataset.themeId);
  try{localStorage.setItem('roll-for-init.theme.v1',theme.id);}catch{}
- paintTheme();landed=false;render();modal.close();
+ paintTheme();render();modal.close();
  $('announcement').textContent=theme.name+' theme selected.';
 });
 try{const data=JSON.parse(localStorage.getItem(key));if(data){saved={run:restore(data),phase:data.phase==='result'&&data.moves.length?'result':'ticket'};}}catch{}
@@ -33,8 +39,8 @@ function save(){
 function controls(){ $('resume').hidden=!saved;$('resume').textContent=saved?.run.entries.length===shiftSize?'Open previous shift':'Resume saved shift';updateCount(); }
 controls();
 function focusHeading(){box.querySelector('h2')?.focus({preventScroll:true});box.scrollIntoView({block:'start'});}
-function enter(next,nextPhase='ticket'){preloadDice();landed=false;run=next;phase=nextPhase;move=null;help=false;shown=true;board.hidden=true;box.hidden=false;save();render();focusHeading();}
-function home(){if(busy)return;parkDice();landed=false;box.hidden=true;board.hidden=false;shown=false;controls();window.scrollTo(0,0);$('resume').focus({preventScroll:true});}
+function enter(next,nextPhase='ticket'){if(mode()==='physics')preloadDice();run=next;phase=nextPhase;move=null;help=false;shown=true;board.hidden=true;box.hidden=false;save();render();focusHeading();}
+function home(){parkDice();box.hidden=true;board.hidden=false;shown=false;controls();window.scrollTo(0,0);$('resume').focus({preventScroll:true});}
 function show(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;if(!modal.open)modal.showModal();}
 $('closeModal').onclick=()=>modal.close();
 $('start').onclick=()=>startRequest(false);
@@ -67,7 +73,7 @@ function render(){
  const top=progress();
  if(phase==='result'){
   const e=run.entries.at(-1);
-  box.innerHTML=top+'<div class="card"><div class="stage"><div><span class="tag">TICKET '+run.entries.length+' OF 10 · RESULT</span><h2 tabindex="-1">'+esc(e.label)+'</h2><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p></div>'+die(e.face)+'</div><div class="result '+(!e.points?'bad':'')+'"><small>D20 '+e.face+' + '+e.bonus+' = '+e.total+' / TARGET '+e.target+'</small><strong>+'+e.points+' points · +'+e.trust+' trust · +'+e.heat+' heat</strong></div>'+stats()+'<div class="action-bar"><button data-act="next" class="primary">'+(run.entries.length===10?'Read my probation review':'Take the next ticket')+'</button></div></div>';if(landed)keepLandedDie(box.querySelector('.dice-viewport'));return;
+  box.innerHTML=top+'<div class="card roll-result"><div class="stage"><div class="verdict"><span class="tag">TICKET '+run.entries.length+' OF 10 · RESULT</span><h2 tabindex="-1">Rolled '+e.face+' · '+esc(e.label)+'</h2><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p><div class="result '+(!e.points?'bad':'')+'"><small>D20 '+e.face+' + '+e.bonus+' = '+e.total+' / TARGET '+e.target+'</small><strong>+'+e.points+' points · +'+e.trust+' trust · +'+e.heat+' heat</strong></div><div class="action-bar"><button data-act="next" class="primary">'+(run.entries.length===10?'Read my probation review':'Take the next ticket')+'</button></div></div>'+die(e.face)+'</div>'+stats()+'</div>';return;
  }
  if(run.entries.length===shiftSize){
   const v=review(run);
@@ -78,12 +84,12 @@ function render(){
  box.innerHTML=top+'<aside class="huddle"><strong>DEV · '+beat+'</strong>'+line+'</aside><div class="card"><div class="stage"><div><span class="tag">TICKET '+(index+1)+' OF 10 / '+esc(t.desk.toUpperCase())+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2><p>'+esc(t.brief)+'</p></div>'+die()+'</div>'+stats()+'<div class="eyebrow">CHOOSE YOUR RESPONSE</div><div class="shift-choices">'+approaches.map(a=>'<button class="shift-choice" data-move="'+a.id+'" aria-pressed="'+(move===a.id)+'"><span class="eyebrow">'+a.name+'</span><strong>'+esc(a.id==='careful'?t.safe:a.id==='bold'?t.bold:'Hand off to '+t.lead)+'</strong><small>'+a.hint+' · +'+a.bonus+'</small></button>').join('')+'</div><div class="action-bar"><button class="primary" data-act="roll" '+(!move?'disabled':'')+'>Roll d20</button><button class="assist" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'>Call Dev +3 ('+run.help+' left)</button><span class="score-note" id="target">Target '+t.difficulty+(move?' · bonus +'+(approaches.find(a=>a.id===move).bonus+(help?3:0)):'')+'</span></div></div>';
 }
 box.addEventListener('click',async e=>{
- const b=e.target.closest('button');if(!b||busy)return;
+ const b=e.target.closest('button');if(!b)return;
  if(b.dataset.move){move=b.dataset.move;render();box.querySelector('[data-move="'+move+'"]').focus({preventScroll:true});return;}
  switch(b.dataset.act){
  case 'desk':return home();
  case 'help':help=!help;render();box.querySelector('[data-act="help"]').focus({preventScroll:true});return;
- case 'next':landed=false;phase='ticket';move=null;help=false;save();render();focusHeading();return;
+ case 'next':phase='ticket';move=null;help=false;save();render();focusHeading();return;
  case 'new':return enter(createShift());
  case 'copy':{
    const seed=run.seed;try{await navigator.clipboard.writeText(seed);if($('copyStatus'))$('copyStatus').textContent='Copied '+seed;}
@@ -92,16 +98,24 @@ box.addEventListener('click',async e=>{
  case 'roll':if(move)playRoll();return;
  }
 });
-async function playRoll(){
- const next=resolve(run,move,help),entry=next.entries.at(-1);
- busy=true;box.querySelectorAll('button').forEach(b=>b.disabled=true);$('theme').disabled=true;
- box.querySelector('.die-caption').textContent='ROLLING D20';
- $('announcement').textContent='Rolling the d20.';
- const tray=box.querySelector('.dice-tray');
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const rect=tray.getBoundingClientRect();
- if(!reduced&&(rect.top<0||rect.bottom>innerHeight))tray.scrollIntoView({block:'center',behavior:'smooth'});
- landed=await tumble(tray.querySelector('.dice-viewport'),entry.face,theme);
- run=next;phase='result';busy=false;$('theme').disabled=false;save();render();focusHeading();
+function playRoll(){
+ // Commit and paint the result before handing anything to a visual renderer.
+ run=resolve(run,move,help);
+ const entry=run.entries.at(-1);
+ phase='result';save();render();
+ const verdict=box.querySelector('.verdict h2');
+ verdict?.focus({preventScroll:true});
+ box.querySelector('.roll-result')?.scrollIntoView({block:'start'});
  $('announcement').textContent='Rolled '+entry.face+'. '+entry.label+'.';
+ const slot=box.querySelector('.dice-viewport'),selected=theme,renderer=mode();
+ if(renderer==='static'||!slot)return;
+ requestAnimationFrame(()=>requestAnimationFrame(async ()=>{
+  if(!slot.isConnected)return;
+  try{
+   if(renderer==='physics'&&await tumble(slot,entry.face,selected))return;
+   if(slot.isConnected)portableRoll(slot,entry.face,selected);
+  }catch{
+   // If drawing fails, the committed result and the next-ticket button remain.
+  }
+ }));
 }

@@ -58,3 +58,19 @@ test('all five preset dice have distinct skins; d20 notation fixes the exact fac
  for(let face=1;face<=20;face++)assert.equal(notation(face),'1d20@'+face);
  for(const n of [0,21,1.5,NaN])assert.throws(()=>notation(n));
 });
+
+test('touch never selects WebGL; reduced motion never animates', async()=>{
+ const {rendererMode}=await import('../dist/dice.mjs');
+ assert.equal(rendererMode({touch:true}),'portable');
+ assert.equal(rendererMode({lightweight:true}),'portable');
+ assert.equal(rendererMode({touch:true,reduced:true}),'static');
+ assert.equal(rendererMode({}),'physics');
+});
+test('lightweight renderer can face the camera with any of the 20 numbered faces', async()=>{
+ const {faces,landingFrame}=await import('../dist/portable-d20.mjs');
+ assert.equal(faces.length,20);
+ for(let face=1;face<=20;face++){
+  const frame=landingFrame(face), [x,y,z]=frame(faces[face-1].normal);
+  assert.ok(Math.abs(x)<1e-8&&Math.abs(y)<1e-8&&Math.abs(z-1)<1e-8);
+ }
+});
