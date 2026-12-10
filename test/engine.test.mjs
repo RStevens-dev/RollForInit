@@ -48,3 +48,13 @@ test('rules enforce natural rolls and limited assistance',()=>{
  r=resolve(resolve(r,'careful',true),'bold',true);
  assert.throws(()=>resolve(r,'handoff',true));
 });
+
+test('all five preset dice have distinct skins; d20 notation fixes the exact face', async()=>{
+ const {themes,getTheme,colorSet}=await import('../dist/themes.mjs');
+ const {notation}=await import('../dist/dice.mjs');
+ assert.equal(themes.length,5);
+ assert.equal(new Set(themes.map(t=>colorSet(t).background)).size,5);
+ assert.equal(getTheme('missing').id,'night');
+ for(let face=1;face<=20;face++)assert.equal(notation(face),'1d20@'+face);
+ for(const n of [0,21,1.5,NaN])assert.throws(()=>notation(n));
+});

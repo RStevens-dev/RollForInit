@@ -20,3 +20,9 @@ Open `http://localhost:8000`. Run rule and content checks with `node --test`.
 - `dist/index.html` and `dist/style.css`: responsive layout and artwork.
 
 The `dist/` folder can be served by any static web host.
+
+## Dice and themes
+
+The game calculates each face from the shift code before rendering it. The tray passes that face to the pinned, self-hosted Dice Box ThreeJS bundle using forced-result notation. A missing, mismatched or slow 3D result falls back to the game's authoritative number; reduced-motion players skip the roll. The visual theme is saved separately from the shift.
+
+Five themes apply to the entire interface, including the tray, die body, edges, and numerals. See `dist/themes.mjs` for the color/material definitions. The Dice Box ThreeJS 0.0.12 browser bundle and the applicable Dice Box, Three.js and cannon-es notices are in `dist/vendor/`.
