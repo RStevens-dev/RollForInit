@@ -1,6 +1,7 @@
-import {printerBrief,printerLead,printerChoice,rollMath,trialOffer} from './printer-trial.mjs?v=trial-offer-1';
-import {initVirality} from './viral-ui.mjs?v=hiring-desk-1';
-import {done,modeName,resultFor,playable} from './viral-runs.mjs?v=next-shift-1';
+import {classicTrialId} from './trial-bank.mjs?v=trial-tickets-1';
+import {printerBrief,printerLead,printerChoice,rollMath,trialOffer} from './printer-trial.mjs?v=trial-tickets-1';
+import {initVirality} from './viral-ui.mjs?v=trial-tickets-1';
+import {done,modeName,resultFor,playable} from './viral-runs.mjs?v=trial-tickets-1';
 import {award} from './viral-content.mjs';
 import {themes,getTheme} from './themes.mjs?v=hero-d20-1';
 import {portableRoll,settledDie} from './portable-d20.mjs?v=stamp-1';
@@ -8,9 +9,9 @@ import {rollCue,priorWarnings} from './roll-stage.mjs?v=stamp-1';
 import {shiftOverview,progressSegments,deskFocus,nextAssignment,ticketDisposition} from './desk-status.mjs?v=queue-counts-1';
 import {currentRules,probationLimit,formattedShiftCode,readShiftCode} from './probation.mjs?v=next-shift-1';
 import {dailySeed,fridaySeed} from './challenge.mjs?v=next-shift-1';
-import {approaches,beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=next-shift-1';
+import {approaches,beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=trial-tickets-1';
 const $=id=>document.getElementById(id), box=$('run'), board=$('board'), modal=$('modal');
-import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=return-desk-1';
+import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=trial-tickets-1';
 let viral;
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
@@ -133,6 +134,7 @@ function controls(){
  $('deskWarning').innerHTML=active?warning(r):'';
  $('trial').hidden=!fresh;$('start').hidden=!fresh;$('resume').hidden=fresh;$('suggested').hidden=focus!=='after-shift';
  $('queueFull').hidden=fresh;$('practice').hidden=fresh;
+ $('practice').textContent=slotState(slots.get('trial'))==='resume'?'Resume trial shift':'Try another one-ticket shift';
  $('resume').classList.toggle('primary',active);
  $('focusIcon').setAttribute('href',fresh?'#i-printer':active?'#i-ticket':'#i-check');
  if(active){
@@ -143,7 +145,7 @@ function controls(){
   $('focusLabel').textContent=atResult?(end?'Final roll recorded':'Result ready'):'Next in your queue';
   $('trialTitle').textContent=atResult?entry.title:ticket.title;
   $('focusMeta').textContent=modeName(r.config?.mode)+' · Ticket '+(atResult?r.entries.length:r.entries.length+1)+' of '+r.deck.length+(ticket?' · '+ticket.desk:'');
-  $('focusCopy').textContent=atResult?'Rolled '+entry.face+' · '+ticketDisposition(entry)+'.':r.config?.mode==='trial'?printerBrief:ticket.brief;
+  $('focusCopy').textContent=atResult?'Rolled '+entry.face+' · '+ticketDisposition(entry)+'.':r.config?.mode==='trial'&&ticket.id===classicTrialId?printerBrief:ticket.brief;
   $('resume').textContent=atResult?(end?(r.config.mode==='trial'?'See Dev’s offer':'Read shift review'):'Resume at last result'):'Resume shift';
  }else if(r){
   const n=recommendation(r),review=resultFor(r);
@@ -266,7 +268,7 @@ function acceptAssignment(next,{restart=false,after=()=>{}}={}){
 $('how').onclick=()=>show('Knowledge base','<p>Pick a response, then roll the d20. The response changes your odds. A natural 1 always fails and a natural 20 always succeeds at the chosen action.</p><p>Dev takes you off the queue at three natural 1s without a natural 20 to clear them. A natural 20 clears all warnings and earns an extra call to Dev. A call improves your odds if you use it before rolling.</p><p>Points, trust, heat and roll math are filed in your performance review. This browser saves each assignment separately, including your selected response before you roll. Older shift codes keep their original rules.</p>');
 function stats(){return '<div class="meters" aria-label="Shift scores"><span>Points <b>'+run.points+'</b></span><span>Trust <b>'+run.trust+'</b></span><span>Heat <b>'+run.heat+'</b></span></div>';}
 function log(r,detailed=false){return r.entries.length?r.entries.map((e,i)=>'<div class="logrow"><strong>'+(i+1)+'. '+esc(e.title)+'</strong><p>'+esc(e.action)+' · '+esc(ticketDisposition(e))+' · '+(detailed?esc(rollMath(e)):'Rolled '+e.face)+'</p></div>').join(''):'<p>No tickets attempted yet.</p>';}
-$('logbook').onclick=()=>{const r=run??saved?.run;show('Shift log',r?'<p>Shift code <code>'+formattedShiftCode(r)+'</code></p>'+log(r,deskFocus(r,saved?.phase)==='after-shift'):'<p>Clock in to start your incident record.</p>');};
+$('logbook').onclick=()=>{const r=run??saved?.run;show('Shift log',r?(r.config.mode==='trial'?'':'<p>Shift code <code>'+formattedShiftCode(r)+'</code></p>')+log(r,deskFocus(r,saved?.phase)==='after-shift'):'<p>Clock in to start your incident record.</p>');};
 function icon(name){return '<svg class="icon" aria-hidden="true"><use href="#i-'+name+'"/></svg>';}
 function die(face='?',framed=false){
  const mesh=settledDie(face==='?'?20:face,60,60,56);
@@ -308,14 +310,14 @@ function progress(){
 function trialReview(){
  const e=run.entries.at(-1),resumeFull=slotState(slots.get('full'))==='resume';
  const offer=trialOffer(e,{resume:resumeFull});
- return '<article class="trial-offer"><div class="offer-copy"><span class="eyebrow">Printer trial complete</span>'+
+ return '<article class="trial-offer"><div class="offer-copy"><span class="eyebrow">Trial shift complete</span>'+
   '<h2 tabindex="-1">Imagine doing this ten times.</h2><p class="offer-opening">'+esc(offer.opening)+'</p>'+
   '<p class="offer-detail">'+esc(offer.detail)+'</p><div class="action-bar"><button class="primary" data-act="trialFull">'+esc(offer.action)+'</button>'+
   '<button class="offer-later" data-act="desk">Maybe later</button></div></div>'+
   '<div class="offer-brochure" aria-hidden="true"><span>THE FULL SHIFT</span><b>10</b><span>TICKETS INCLUDED</span><strong>BADGE NOT GUARANTEED</strong></div></article>'+
   '<details class="trial-receipt face-detail"><summary>View trial receipt</summary>'+stats()+log(run,true)+
   '<div class="action-bar"><button data-act="reviewShare">Share my review</button><button data-act="challenge">Create Same Shift challenge</button>'+
-  '<button data-act="compare">Compare results</button><button data-act="copy">Copy shift code</button><span id="copyStatus" role="status"></span></div></details>';
+  '<button data-act="compare">Compare results</button><button data-act="copyTrial">Copy trial replay link</button><span id="copyStatus" role="status"></span></div></details>';
 }
 function render(){
  if(!shown||!run)return;
@@ -337,8 +339,8 @@ function render(){
   box.innerHTML=top+'<div class="card"><div class="review-label"><div class="review-stamp '+(v.grade==='PASS'?'good':v.grade==='EXTEND'?'warning':'bad')+'">'+v.grade+'</div><div class="eyebrow">'+'Dev’s performance review'+'</div></div><h2 tabindex="-1">'+v.title+'</h2>'+(hired?'':'<p><strong>'+v.sub+'</strong></p>')+(run.deck.length===10?'<span class="tag">'+esc(award(run))+'</span>':'')+'<p>'+v.note+'</p>'+badge+stats()+'<div class="result"><strong>'+v.closed+' of '+run.entries.length+' attempted tickets closed</strong><p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to your lead · '+run.entries.filter(e=>e.face===20).length+' natural 20s</p></div>'+(testSession?'<div class="action-bar"><button class="primary" data-act="resetTest">Start a fresh test shift</button><button data-act="desk">Exit test mode</button></div>':'<div class="review-next"><div><h3>What’s next?</h3><p>'+esc(next.body)+'</p></div><button data-act="recommended" class="primary">'+esc(next.cta)+'</button></div><div class="action-bar"><button data-act="reviewShare">'+(hired?'Share my badge':'Share my review')+'</button></div><details class="face-detail"><summary>Challenge, compare, or copy a shift code</summary><div class="action-bar"><button data-act="challenge">Create Same Shift challenge</button><button data-act="compare">Compare results</button><button data-act="copy">Copy shift code</button><span id="copyStatus" role="status"></span></div></details>')+'<details class="face-detail"><summary>Open the complete ticket record</summary>' +log(run,true)+'</details></div>';return;
  }
  const t=currentTicket(run),index=run.entries.length,[,line]=beats[index];
- const printer=run.config?.mode==='trial';
- const lead=printer?printerLead:run.config?.intro&&index===0?run.config.intro:line;
+ const printer=run.config?.mode==='trial'&&t.id===classicTrialId;
+ const lead=printer?printerLead:run.config?.mode==='trial'?'Dev: Read the ticket, pick one response, then roll. If you need me, call before you roll.':run.config?.intro&&index===0?run.config.intro:line;
  box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading"><span class="tag">Ticket '+(index+1)+' of '+run.deck.length+' / '+esc(t.desk)+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<p class="brief-copy">'+esc(printer?printerBrief:t.brief)+'</p><div class="ticket-actions"><h3 class="choice-title">What do you do?</h3><div class="shift-choices">'+approaches.map(a=>{
  const c=printer?printerChoice(a.id):null;
  const action=c?.action??(a.id==='careful'?t.safe:a.id==='bold'?t.bold:'Hand off to '+t.lead);
@@ -363,6 +365,13 @@ box.addEventListener('click',async e=>{
  case 'next':phase='ticket';move=null;help=false;save();render();focusHeading();return;
  case 'recommended':return launchAssignment(run);
  case 'trialFull':return openLane('full',{newFull:true});
+ case 'copyTrial':{
+   const link=viral.trialReplayLink(run),status=$('copyStatus'),anchor=document.createElement('a');
+   anchor.href=link;anchor.textContent='Open replay link';
+   let message='Copy the link from its menu. ';
+   try{await navigator.clipboard.writeText(link);message='Trial replay link copied. ';}catch{}
+   status.replaceChildren(message,anchor);return;
+ }
  case 'copy':{
    const seed=formattedShiftCode(run);try{await navigator.clipboard.writeText(seed);if($('copyStatus'))$('copyStatus').textContent='Copied '+seed;}
    catch{if($('copyStatus'))$('copyStatus').textContent='Shift code: '+seed;}return;

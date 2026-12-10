@@ -1,5 +1,5 @@
 import {deskFocus} from './desk-status.mjs';
-import {movesOf,restoreRun} from './viral-runs.mjs';
+import {movesOf,restoreRun} from './viral-runs.mjs?v=trial-tickets-1';
 
 export const libraryKey='roll-for-init.desk.v1';
 export const oldShiftKey='roll-for-init.shift.v2';

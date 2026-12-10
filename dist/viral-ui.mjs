@@ -1,11 +1,12 @@
+import {classicTrialId,dealTrial,trialCard} from './trial-bank.mjs?v=trial-tickets-1';
 import {currentRules,formattedShiftCode} from './probation.mjs?v=next-shift-1';
-import {slotState} from './shift-saves.mjs?v=return-desk-1';
+import {slotState} from './shift-saves.mjs?v=trial-tickets-1';
 import {deskFocus} from './desk-status.mjs?v=next-shift-1';
-import {printerBrief,printerChoice} from './printer-trial.mjs';
-import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=next-shift-1';
+import {printerBrief,printerChoice} from './printer-trial.mjs?v=trial-tickets-1';
+import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=trial-tickets-1';
 import {award,packs} from './viral-content.mjs';
 import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs?v=next-shift-1';
-import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=next-shift-1';
+import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=trial-tickets-1';
 import {canMakeClip,makeCard,makeClip,saveBlob,shareLink} from './share-media.mjs?v=hiring-desk-1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -57,9 +58,9 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
   $('manualShare').value=urlFor(c);
   $('shareNow').onclick=()=>send({text:msg,url:urlFor(c)});
  }
- function intro(c,{direct=false}={}){
+ function intro(c,{direct=false,previewCopy}={}){
   let run;try{run=playable(c);}catch{show('Challenge unavailable','<p>This link names tickets that are not in this version of the game.</p>');return;}
-  const t=ticketById.get(run.deck[0]);
+  const t=ticketById.get(run.deck[0])??trialCard(run.deck[0]);
   let hasReceipt=false;
   if(Array.isArray(c.moves)){try{hasReceipt=done(receiptRun(c,c.moves));}catch{}}
 
@@ -67,7 +68,7 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
   const prior=findSaved(run);
   if(direct&&prior){begin(c,c);return;}
   const cta=prior?(slotState(prior)==='review'?'View saved review':'Resume saved shift'):run.deck.length===1?'Play this ticket':'Accept this shift';
-  show(short(c)??'Challenge','<p>'+esc(c.intro??(hasReceipt?(c.name||'A challenger')+' finished this shift. Play the same tickets, then compare your reviews.':'Same tickets. Same rolls. What would you do differently?'))+'</p><div class="logrow"><strong>'+esc(t.title)+'</strong><p>'+esc(c.mode==='trial'?printerBrief:t.brief)+'</p></div><div class="end-actions"><button class="primary" id="takeChallenge">'+cta+'</button>'+(hasReceipt?'<button id="importReceipt">Add receipt to current shift</button>':'')+'</div><p id="shareStatus" role="status"></p>');
+  show(short(c)??'Challenge','<p>'+esc(previewCopy??c.intro??(hasReceipt?(c.name||'A challenger')+' finished this shift. Play the same tickets, then compare your reviews.':'Same tickets. Same rolls. What would you do differently?'))+'</p><div class="logrow"><strong>'+esc(t.title)+'</strong><p>'+esc(c.mode==='trial'&&t.id===classicTrialId?printerBrief:t.brief)+'</p></div><div class="end-actions"><button class="primary" id="takeChallenge">'+cta+'</button>'+(hasReceipt?'<button id="importReceipt">Add receipt to current shift</button>':'')+'</div><p id="shareStatus" role="status"></p>');
   $('takeChallenge').onclick=()=>begin(c,c);
   if($('importReceipt'))$('importReceipt').onclick=()=>addReceipt(c,getRun());
  }
@@ -78,12 +79,12 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
   }catch{status('This receipt is incomplete or belongs to another shift.');}
  }
  function poll(c,run){
-  const t=ticketById.get(run.deck[c.scene]);
+  const t=ticketById.get(run.deck[c.scene])??trialCard(run.deck[c.scene]);
   if(!t){show('Poll unavailable','<p>This ticket is not in the linked shift.</p>');return;}
-  const printer=c.mode==='trial'&&t.id==='d1-1';
+  const printer=c.mode==='trial'&&t.id===classicTrialId;
   const actions=printer?approaches.map(a=>printerChoice(a.id).action):[t.safe,t.bold,'Hand off to '+t.lead];
   show('What would you do?','<p><strong>'+esc(t.title)+'</strong> · '+esc(printer?printerBrief:t.brief)+'</p>'+
-   (c.vote?'<p class="result">This reply voted: '+esc(approaches.find(a=>a.id===c.vote)?.name)+'</p>':'<div class="share-stack">'+approaches.map((a,i)=>'<button data-vote="'+a.id+'">'+esc(actions[i])+'</button>').join('')+'</div>')+
+   (c.vote?'<p class="result">This reply voted: '+esc(actions[approaches.findIndex(a=>a.id===c.vote)])+'</p>':'<div class="share-stack">'+approaches.map((a,i)=>'<button data-vote="'+a.id+'">'+esc(actions[i])+'</button>').join('')+'</div>')+
    (c.moves?'<details><summary>Reveal the sender’s decision and result</summary><p>'+esc((()=>{try{const e=receiptRun(c,c.moves).entries[c.scene];return e?e.action+' · Rolled '+e.face+' · '+e.label:'Not yet played.';}catch{return 'Not available.';}})())+'</p></details>':'')+
    '<div class="end-actions"><button id="startFromPoll">Play the shift</button></div>'+cleanLink('Votes travel in a reply link. Nothing is submitted or tallied on a server.'));
   const ballot=makeSeed();
@@ -94,10 +95,10 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
  }
  function addPoll(c,r){
   try{
-   if(!r||!same(r,playable(c))||!ticketById.has(r.deck[c.scene]))throw Error();
+   if(!r||!same(r,playable(c))||!(ticketById.has(r.deck[c.scene])||trialCard(r.deck[c.scene])))throw Error();
    const {polls}=session(r),k=c.ballot??encodeChallenge(c);polls.set(k,{scene:c.scene,vote:c.vote});
    const count=approaches.map(a=>[a.name,[...polls.values()].filter(x=>x.scene===c.scene&&x.vote===a.id).length]);
-   show('Votes opened in this session','<p>'+esc(ticketById.get(r.deck[c.scene]).title)+'</p>'+count.map(([n,v])=>'<p>'+esc(n)+': <strong>'+v+'</strong></p>').join('')+'<p>Only the reply links opened here are counted.</p><button id="moreVotes">Open another reply link</button>');
+   show('Votes opened in this session','<p>'+esc((ticketById.get(r.deck[c.scene])??trialCard(r.deck[c.scene])).title)+'</p>'+count.map(([n,v])=>'<p>'+esc(n)+': <strong>'+v+'</strong></p>').join('')+'<p>Only the reply links opened here are counted.</p><button id="moreVotes">Open another reply link</button>');
    $('moreVotes').onclick=()=>importLink();
   }catch{intro(c);}
  }
@@ -133,7 +134,7 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
   const v=done(run)?resultFor(run):null,e=run.entries.at(-1);
   const own=kind!=='invite',at=run.entries.length-1;
   const hired=kind==='review'&&run.deck.length===10&&v?.grade==='PASS';
-  const card={kind:kind==='invite'?'challenge':kind,theme:getTheme(),code:formattedShiftCode(run),
+  const card={kind:kind==='invite'?'challenge':kind,theme:getTheme(),code:run.config.mode==='trial'?null:formattedShiftCode(run),
    title:kind==='invite'?'Survive my shift.':kind==='review'?(hired?'Permanent badge approved':v?.title):e?.title,
    subtitle:kind==='invite'?'THE SAME SHIFT CHALLENGE':kind==='review'?(hired?'HIRED / IT SERVICE DESK':award(run)):e?.label,
    quote:kind==='review'?v?.note:e?.summary,face:e?.face,score:kind==='review'?score(run):''};
@@ -164,26 +165,35 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
    $('buildPlay').onclick=()=>intro(c);
   };
  }
- $('trial').onclick=()=>begin({mode:'trial',rules:currentRules,seed:makeSeed()},null,{restart:true});
+ function freshTrial({classic=false}={}){
+  const seed=makeSeed(),prior=getTrial();
+  const id=classic?classicTrialId:dealTrial(seed,prior?.run.deck[0]);
+  return {mode:'trial',rules:currentRules,seed,tickets:[id]};
+ }
+ $('trial').onclick=()=>{
+  const prior=getTrial();
+  if(slotState(prior)==='resume'){start(prior.run);return;}
+  begin(freshTrial({classic:!getRun()&&!prior}),null,{restart:true});
+ };
  function startScheduled(action){
   if(action==='daily')begin({mode:'daily',rules:currentRules,seed:dailySeed(),title:'The Daily Shift'});
   else if(action==='friday')begin({mode:'friday',rules:currentRules,seed:fridaySeed(),title:'Friday at 4:57',intro:'Three tickets between you and the weekend.'});
  }
  $('create').onclick=deckBuilder;$('import').onclick=()=>importLink();
  $('shareTrial').onclick=()=>{
-  show('Share the Printer Trial','<p>One printer. One choice. One roll.</p><button id="shareNow" class="primary">Share trial link</button>'+cleanLink());
-  $('manualShare').value=trialLink;$('shareNow').onclick=()=>send({text:'Can you fix the printer in one roll?',url:trialLink});
+  show('Share the Trial Shift','<p>One surprise ticket. One choice. One roll.</p><button id="shareNow" class="primary">Share trial link</button>'+cleanLink());
+  $('manualShare').value=trialLink;$('shareNow').onclick=()=>send({text:'Can you handle your first support ticket in one roll?',url:trialLink});
  };
  function acceptDirect(){
   if(isTesting())return;
   const c=decodeChallenge(location.hash);
   if(c){intro(c,{direct:true});return;}
-  if(location.pathname.includes('/trial')){const savedTrial=getTrial();if(slotState(savedTrial)==='resume'){start(savedTrial.run);return;}intro({mode:'trial',rules:currentRules,seed:makeSeed()});return;}
-  if(location.hash.startsWith('#c='))show('Challenge link unavailable','<p>The link is incomplete or not recognized. Try the Printer Trial instead.</p>');
+  if(location.pathname.includes('/trial')){const savedTrial=getTrial();if(slotState(savedTrial)==='resume'){start(savedTrial.run);return;}intro(freshTrial(),{previewCopy:'One ticket, one decision, one roll. Consider it your interview.'});return;}
+  if(location.hash.startsWith('#c='))show('Challenge link unavailable','<p>The link is incomplete or not recognized. Try the Trial Shift instead.</p>');
  }
  window.addEventListener('hashchange',acceptDirect);
  acceptDirect();
- return {sharePanel,compare,startScheduled,startFull:()=>begin(),startCode:config=>begin(config),copyTrial:()=>send({text:'Try the one-roll Printer Trial.',url:trialLink}),spectator(){
+ return {sharePanel,compare,startScheduled,startFull:()=>begin(),startCode:config=>begin(config),trialReplayLink:run=>urlFor(run.config),spectator(){
   const on=document.documentElement.classList.toggle('spectator');
   document.querySelectorAll('[data-act="spectator"]').forEach(x=>x.setAttribute('aria-pressed',String(on)));
  }};

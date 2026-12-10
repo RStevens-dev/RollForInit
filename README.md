@@ -32,7 +32,7 @@ You can read the result and take the next ticket without waiting. **Skip roll an
 
 ## Trials and sharing
 
-- **Printer Trial** is one decision and one roll, followed by Dev’s pitch for the full shift. Detailed results are still available in the trial receipt. The Daily Shift changes at midnight UTC; Friday at 4:57 is a three-ticket special that changes each Friday UTC.
+- **Trial Shift** is one decision and one roll, followed by Dev’s pitch for the full shift. The first visit from the home page opens the original printer ticket; try another one-ticket shift from the desk for a surprise ticket from the 13-scenario trial pool. Detailed results and an exact replay link are in the trial receipt. The full-shift bank is separate. The Daily Shift changes at midnight UTC; Friday at 4:57 is a three-ticket special that changes each Friday UTC.
 - **Same Shift Challenge** links carry the seed and route. Receipt links optionally carry a nickname and move choices, so another player can reconstruct the same score, see where you differed, or add the receipt to a session scoreboard. Copy a scoreboard link to pass on the included, unverified results. There is no automatic score collection.
 - Use **Share this ticket** or **Share my review** for a native share sheet or copyable link and a themed PNG. Ticket clips are vertical, captioned, and exported locally when the browser supports video recording; PNG export is the fallback.
 - **What would you do?** polls are reply links rather than live polls. Open vote replies on the same shift to tally them in the current session. **Stream view** enlarges the roll and hides some navigation for recording.
