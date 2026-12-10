@@ -255,3 +255,54 @@ input, textarea, select { background: var(--card); color: var(--text); border: 1
 @media(prefers-reduced-motion: reduce) {
   *,*::before,*::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
 }
+
+/* The desk puts the next action before the administrative details. */
+.overview-heading { padding-block: .25rem; }
+.overview-heading p { max-width: 66ch }
+.focus-progress { grid-column: 1/-1; border-top: 1px solid var(--line); margin-top: .25rem }
+.focus-progress .metrics { padding: .65rem 0 .55rem }
+.focus-progress .metrics > div:first-child { padding-left: 0 }
+.focus-progress .metrics dd { font-size: 1.14rem }
+.focus-progress .metrics .metric-state { font-size: .9rem }
+.focus-progress .status-progress { padding: .55rem 0 0 }
+.onboarding[data-focus="resume"] { border-left-color: var(--accent) }
+.onboarding[data-focus="after-shift"] { border-left-color: var(--good) }
+.focus-actions button { white-space: normal; }
+.review-next { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .65rem 1rem; margin-top: 1rem; padding: .85rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius) }
+.review-next h3 { margin-bottom: .2rem }
+.review-next p { color: var(--muted); max-width: 51ch; }
+@media(max-width:600px){
+ .focus-actions #resume.primary,.focus-actions #suggested { width: 100%; text-align: left }
+}
+.probation-warning { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; padding: .6rem .8rem; margin-bottom: .85rem; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--warning); border-radius: var(--radius) }
+.probation-warning strong { display: block }
+.probation-warning .icon { color: var(--warning); margin-right: .25rem }
+.probation-warning p { color: var(--muted); font-size: .84rem }
+.probation-warning.critical { border-left-color: var(--critical) }
+.probation-warning.critical .icon { color: var(--critical) }
+.strike-spots { display: flex; gap: .35rem }
+.strike-spots span { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; border: 1px solid var(--control); border-radius: .3rem; font: 700 .9rem var(--mono) }
+.strike-spots .filled { border-color: var(--warning); color: var(--warning) }
+.probation-warning.critical .filled { border-color: var(--critical); color: var(--critical) }
+.natural-reward p { color: var(--muted); font-size: .86rem }
+
+#deskWarning { grid-column: 1/-1 }
+#deskWarning:empty { display: none }
+#deskWarning .probation-warning { margin: 0 }
+
+/* Test controls are isolated from the official save and receipts. */
+body { padding-bottom: 3.75rem }
+.test-dock { position: fixed; z-index: 4; right: max(.75rem, env(safe-area-inset-right)); bottom: max(.65rem, env(safe-area-inset-bottom)); display: grid; justify-items: end; gap: .35rem; max-width: min(19rem,calc(100vw - 1.5rem)); pointer-events: none }
+.test-panel,.test-toggle { pointer-events: auto; background: var(--panel); border: 1px solid var(--control); border-radius: var(--radius); box-shadow: 0 4px 18px #0004 }
+.test-panel { padding: .75rem; max-height: min(55dvh,23rem); overflow: auto }
+.test-panel h2 { font-size: 1rem }
+.test-panel p { color: var(--muted); font-size: .81rem; margin-block: .25rem .5rem }
+.test-faces { display: flex; flex-wrap: wrap; gap: .3rem }
+.test-faces button { min-width: 41px; padding-inline: .4rem; font-family: var(--mono) }
+.test-faces button[aria-pressed=true] { background: var(--accent); color: var(--ink) }
+.test-toggle { display: flex; align-items: center; gap: .45rem; min-height: 44px; padding-inline: .65rem; cursor: pointer; font-size: .8rem }
+.test-toggle input { accent-color: var(--accent); width: 1rem; height: 1rem; margin: 0 }
+.test-panel #clearTestFace { font-size: .8rem }
+.test-banner { margin-bottom: .65rem; padding: .4rem .6rem; border-left: 2px solid var(--accent); background: var(--panel); color: var(--muted); font-size: .85rem }
+.test-banner strong { color: var(--text) }
+.test-mode body { padding-bottom: min(18rem,65dvh) }

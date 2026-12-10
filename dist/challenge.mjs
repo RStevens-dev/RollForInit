@@ -1,3 +1,4 @@
+import {currentRules} from './probation.mjs?v=next-shift-1';
 // The bounded payload is a self-contained invitation or unverified local receipt.
 const MODES=['full','trial','daily','friday','custom','pack'];
 const MOVE=['careful','bold','handoff'];
@@ -10,18 +11,19 @@ const text=(s,n)=>{
  return s.trim();
 };
 function invalid(){throw Error('Invalid challenge');}
-function cleanMoves(m){
+function cleanMoves(m,rules){
  if(!Array.isArray(m)||m.length>10)invalid();
  let assist=0;
  return m.map(x=>{
   if(!MOVE.includes(x?.id)||x.assist!==undefined&&typeof x.assist!=='boolean')invalid();
-  if(x.assist===true&&++assist>2)invalid();
+  if(x.assist===true&&++assist>(rules===currentRules?10:2))invalid();
   return {id:x.id,assist:x.assist===true};
  });
 }
 function clean(c){
  if(!c||typeof c.seed!=='string'||!SEED.test(c.seed)||!MODES.includes(c.mode))invalid();
- const r={seed:c.seed.toUpperCase(),mode:c.mode};
+ if(c.rules!==undefined&&c.rules!==currentRules)invalid();
+ const r={seed:c.seed.toUpperCase(),mode:c.mode,...(c.rules?{rules:c.rules}:{})};
  if(c.tickets!==undefined){
   if(!Array.isArray(c.tickets)||!c.tickets.length||c.tickets.length>10||new Set(c.tickets).size!==c.tickets.length||c.tickets.some(x=>typeof x!=='string'||!ID.test(x)))invalid();
   r.tickets=[...c.tickets];
@@ -43,10 +45,10 @@ function clean(c){
   r.vote=c.vote;
   if(c.ballot!==undefined){if(typeof c.ballot!=='string'||!SEED.test(c.ballot))invalid();r.ballot=c.ballot.toUpperCase();}
  }
- if(c.moves!==undefined)r.moves=cleanMoves(c.moves);
+ if(c.moves!==undefined)r.moves=cleanMoves(c.moves,c.rules);
  if(c.rivals!==undefined){
   if(!Array.isArray(c.rivals)||c.rivals.length>MAX_ENTRIES)invalid();
-  r.rivals=c.rivals.map(x=>({name:text(x?.name,28)||'Player',moves:cleanMoves(x?.moves)}));
+  r.rivals=c.rivals.map(x=>({name:text(x?.name,28)||'Player',moves:cleanMoves(x?.moves,c.rules)}));
  }
  return r;
 }
@@ -57,7 +59,7 @@ function unpackMoves(s){
 }
 export function encodeChallenge(config){
  const c=clean(config);
- const wire=[1,c.seed,MODES.indexOf(c.mode),c.tickets,c.title,c.intro,c.moves&&packMoves(c.moves),c.scene,
+ const wire=[c.rules??1,c.seed,MODES.indexOf(c.mode),c.tickets,c.title,c.intro,c.moves&&packMoves(c.moves),c.scene,
   c.vote===undefined?undefined:MOVE.indexOf(c.vote),c.rivals?.map(r=>[r.name,packMoves(r.moves)]),c.pack,c.name,c.ballot];
  while(wire.at(-1)===undefined)wire.pop();
  const bytes=new TextEncoder().encode(JSON.stringify(wire));
@@ -71,11 +73,11 @@ export function decodeChallenge(fragment){
   const encoded=fragment.slice(3).replaceAll('-','+').replaceAll('_','/');
   const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   const wire=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-  if(!Array.isArray(wire)||wire.length<3||wire.length>13||wire[0]!==1)invalid();
-  const [,seed,mode,tickets,title,intro,moves,scene,vote,rivals,pack,name,ballot]=wire;
+  if(!Array.isArray(wire)||wire.length<3||wire.length>13||![1,currentRules].includes(wire[0]))invalid();
+  const [version,seed,mode,tickets,title,intro,moves,scene,vote,rivals,pack,name,ballot]=wire;
   if(!Number.isInteger(mode)||vote!=null&&(!Number.isInteger(vote)||!MOVE[vote]))invalid();
   if(rivals!=null&&(!Array.isArray(rivals)||rivals.length>MAX_ENTRIES))invalid();
-  return clean({seed,mode:MODES[mode],tickets:tickets??undefined,title:title??undefined,intro:intro??undefined,
+  return clean({seed,...(version===currentRules?{rules:version}:{}),mode:MODES[mode],tickets:tickets??undefined,title:title??undefined,intro:intro??undefined,
    moves:moves==null?undefined:unpackMoves(moves),scene:scene??undefined,vote:vote==null?undefined:MOVE[vote],
    rivals:rivals?.map(r=>{
     if(!Array.isArray(r)||r.length!==2)invalid();

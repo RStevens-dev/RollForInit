@@ -2,9 +2,11 @@
 
 A solo office RPG inspired by [Earlio’s office-printer d20](https://www.tiktok.com/@earlioessen/video/7717426151261490463). Clock in, take ten incoming tickets, and earn a permanent badge (or don’t).
 
-The game deals ten different incidents from a bank of **100 authored problems**. You can work the process, try a quick fix, or hand off cleanly. Roll an animated d20 to resolve each response. You get two calls to your shift lead for +3. The probation review weighs points, trust, and heat.
+The game deals ten different incidents from a bank of **100 authored problems**. You can work the process, try a quick fix, or hand off cleanly. Roll an animated d20 to resolve each response. You get two calls to your shift lead for +3. The performance review is where you see points, trust, heat, and roll calculations. Three natural 1s end a new shift early unless a natural 20 clears the warnings first. A natural 20 also earns an extra call to Dev.
 
-A 12-character shift code reproduces the ticket order and die results. Your choices still change outcomes. The browser saves your current shift after each roll; no databases, accounts, or server-side game state are needed. Reduced-motion preferences skip the tumbling animation.
+A shift code reproduces its ticket order, dice, and rules. New codes start with `P2-`; older 12-character codes retain their original rules. Your choices still change outcomes. The browser saves your current shift after each roll; no databases, accounts, or server-side game state are needed. Reduced-motion preferences skip the tumbling animation.
+
+The service desk leads with the Printer Trial for new players, the saved ticket or roll result for returning players, and a suggested next assignment after a review. These views use the existing browser save; playing a different assignment still requires confirmation if it would replace work in progress.
 
 ## Run it locally
 
@@ -38,3 +40,7 @@ Rolls are saved and shown before animation starts. Touch devices use a lightweig
 - **What would you do?** polls are reply links rather than live polls. Open vote replies on the same shift to tally them in the current session. **Stream view** enlarges the roll and hides some navigation for recording.
 - The main shift keeps its original 100 tickets. The three-ticket challenge builder draws from those same tickets. Existing links for retired packs still open.
 - All sharing features run without a database. URLs are shareable data, not signed records. Game progress stays browser-local as before. The game does not collect analytics. Entry pages have static social metadata; private publishing may prevent third-party preview crawlers from seeing it.
+
+## Play-test the dice
+
+Turn on **Test rolls** at the bottom right and choose 1, 4, 10, 16, or 20. The number applies once to the next roll. The test shift is a temporary copy of an in-progress shift using the current rules, or a fresh test shift. It never updates your saved game or creates a shareable score. Turn the checkbox off to go back.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import {shiftOverview,progressSegments} from '../dist/desk-status.mjs';
+import {shiftOverview,progressSegments,deskFocus,nextAssignment} from '../dist/desk-status.mjs';
 import {playable,restoreRun} from '../dist/viral-runs.mjs';
 
 test('service desk progress follows the real deck and replays an existing save',()=>{
@@ -20,7 +20,7 @@ test('service desk progress follows the real deck and replays an existing save',
 
 test('all entry URLs expose the same service-desk controls without duplicate IDs',()=>{
  const files=['index.html','trial/index.html','challenge/index.html'];
- const required=['menuToggle','sidebar','overviewNav','ticketsNav','count','deskProgress','start','resume','trial','daily','friday','logbook','how','theme','create','replay','import','shareTrial','modal','announcement'];
+ const required=['menuToggle','sidebar','overviewNav','ticketsNav','count','deskProgress','start','resume','suggested','practice','queueFull','trial','daily','friday','logbook','how','theme','create','replay','import','shareTrial','modal','announcement'];
  for(const file of files){
   const html=readFileSync(new URL('../dist/'+file,import.meta.url),'utf8');
   const ids=Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
@@ -51,4 +51,23 @@ test('critical dashboard text and controls meet the contrast targets in all them
    assert.ok(ratio(p[fg],p[bg])>=minimum,`${name}: ${fg}/${bg} ${ratio(p[fg],p[bg]).toFixed(2)} < ${minimum}`);
   }
  }
+});
+
+
+test('the first ticket never outranks a saved shift or a result waiting for review',()=>{
+ const start=playable({mode:'trial',seed:'ABCDEF123456'});
+ const last=restoreRun({seed:start.seed,config:start.config,moves:[{id:'careful'}]});
+ assert.equal(deskFocus(null),'onboarding');
+ assert.equal(deskFocus(start),'resume');
+ assert.equal(deskFocus(last,'result'),'resume');
+ assert.equal(deskFocus(last,'ticket'),'after-shift');
+ assert.equal(nextAssignment(last,{dailyCode:'ABCDEF123456'}),'full');
+});
+
+test('the assignment recommendation avoids immediately repeating today’s Daily Shift',()=>{
+ const daily=playable({mode:'daily',seed:'ABCDEF123456'});
+ const full=playable({mode:'full',seed:'ABCDEF123456'});
+ assert.equal(nextAssignment(daily,{dailyCode:'ABCDEF123456'}),'friday');
+ assert.equal(nextAssignment(daily,{dailyCode:'123456ABCDEF'}),'daily');
+ assert.equal(nextAssignment(full,{dailyCode:'ABCDEF123456'}),'daily');
 });

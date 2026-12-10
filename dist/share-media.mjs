@@ -1,5 +1,5 @@
 import {getTheme} from './themes.mjs';
-const colors={night:['#151918','#d8edb7'],helpdesk:['#14373a','#68e1d7'],amber:['#28170b','#ffbc65'],red:['#32151d','#ff9d90'],blueprint:['#111f3b','#a5d3ff']};
+const colors={night:['#15191f','#e5ac86'],helpdesk:['#14373a','#68e1d7'],amber:['#28170b','#ffbc65'],red:['#32151d','#ff9d90'],blueprint:['#111f3b','#a5d3ff']};
 const clean=s=>String(s??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,260);
 function drawing(input,w,h,ms=null){
  const c=document.createElement('canvas');c.width=w;c.height=h;
@@ -41,7 +41,7 @@ function drawing(input,w,h,ms=null){
    text(input.subtitle,m,480,31,ink,false,2);
    g.fillStyle=ink;g.fillRect(m,557,5,128);
    text(ch?'Same tickets. Same dice. Your call.':input.quote,m+28,595,43,'#fff4e0',true,3,w-m*2-32);
-   if(!ch)text(input.score,m,817,26,ink,false,2);
+   if(review)text(input.score,m,817,26,ink,false,2);
    text(input.code?'SHIFT '+input.code:'THE OFFICE DUNGEON',m,941,25);
   }
   text('THE OFFICE DUNGEON / '+t.name.toUpperCase(),m,h-55,compact?19:22);

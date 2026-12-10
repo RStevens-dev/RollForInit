@@ -1,9 +1,11 @@
-import {allTickets,createShift,createVariant,resolve,review,route,validSeed,makeSeed} from './engine.mjs';
+import {currentRules} from './probation.mjs?v=next-shift-1';
+import {allTickets,createShift,createVariant,resolve,review,route,validSeed,makeSeed} from './engine.mjs?v=next-shift-1';
 import {packs,award} from './viral-content.mjs';
 export const movesOf=r=>r.entries.map(e=>({id:e.approach,assist:e.assist}));
-export const done=r=>r.entries.length===r.deck.length;
+export const done=r=>r.ended===true||r.entries.length===r.deck.length;
 export function playable(config={}){
- const {seed=makeSeed(),mode='full',pack,tickets,title,intro}=config;
+ const {seed=makeSeed(),mode='full',pack,tickets,title,intro,rules}=config;
+ if(rules!==undefined&&rules!==currentRules)throw Error('Unknown shift rules');
  if(!validSeed(seed))throw Error('Invalid shift code');
  if(!['full','trial','daily','friday','custom','pack'].includes(mode))throw Error('Unknown shift');
  const known=new Set(allTickets.map(t=>t.id));let deck;
@@ -17,7 +19,7 @@ export function playable(config={}){
   deck=row.ids;
  }
  const run=deck?createVariant(seed,deck):createShift(seed);
- return {...run,config:{mode,seed:run.seed,...(pack?{pack}:{}),...(mode==='custom'?{tickets:[...deck]}:{}),...(title?{title}:{}),...(intro?{intro}:{})}};
+ return {...run,config:{mode,seed:run.seed,...(rules===currentRules?{rules}:{}),...(pack?{pack}:{}),...(mode==='custom'?{tickets:[...deck]}:{}),...(title?{title}:{}),...(intro?{intro}:{})}};
 }
 export function restoreRun(data){
  if(!data||!validSeed(data.seed)||!Array.isArray(data.moves)||data.config&&data.config.seed!==data.seed)throw Error('Invalid shift save');
@@ -25,6 +27,8 @@ export function restoreRun(data){
  return data.moves.reduce((run,m)=>resolve(run,m.id,m.assist===true),r);
 }
 export function resultFor(run){
+ if(run.ended)return {closed:run.entries.filter(e=>e.closed).length,grade:'ENDED',title:'Shift ended early',sub:'Badge returned to reception',note:'Dev takes the queue. HR has already sent you a calendar invite titled “Quick chat.”'};
+
  if(run.deck.length===10)return review(run);
  const closed=run.entries.filter(e=>e.closed).length, grade=closed>=Math.ceil(run.deck.length/2)?'PASS':run.trust>=run.deck.length*2?'EXTEND':'SHADOW';
  return {closed,grade,title:grade==='PASS'?'Ticket desk survived':grade==='EXTEND'?'A respectable handoff':'Escalated to Monday',

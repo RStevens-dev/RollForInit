@@ -1,21 +1,23 @@
+import {currentRules,formattedShiftCode} from './probation.mjs?v=next-shift-1';
+import {deskFocus} from './desk-status.mjs?v=next-shift-1';
 import {printerBrief,printerChoice} from './printer-trial.mjs';
-import {allTickets,bank,approaches,makeSeed} from './engine.mjs';
+import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=next-shift-1';
 import {award,packs} from './viral-content.mjs';
-import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs';
-import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs';
-import {canMakeClip,makeCard,makeClip,saveBlob,shareLink} from './share-media.mjs';
+import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs?v=next-shift-1';
+import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=next-shift-1';
+import {canMakeClip,makeCard,makeClip,saveBlob,shareLink} from './share-media.mjs?v=next-shift-1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const ticketById=new Map(allTickets.map(x=>[x.id,x]));
 const via=s=>decodeChallenge((String(s).match(/#c=[A-Za-z0-9_-]+/)??[])[0]);
 const score=r=>r.points+' PTS · '+r.trust+' TRUST · '+r.heat+' HEAT';
-const same=(a,b)=>a.seed===b.seed&&JSON.stringify(a.deck)===JSON.stringify(b.deck);
+const same=(a,b)=>a.seed===b.seed&&a.config?.rules===b.config?.rules&&JSON.stringify(a.deck)===JSON.stringify(b.deck);
 const trialLink=new URL('./trial/',import.meta.url).href;
 const urlFor=c=>new URL('./challenge/',import.meta.url).href+encodeChallenge(c);
 const receiptRun=(c,moves)=>restoreRun({seed:c.seed,config:c,moves});
 const short=c=>c.title??(c.mode==='pack'?packs.find(x=>x.id===c.pack)?.title:modeName(c.mode));
 const signed=n=>(n>0?'+':'')+n;
-export function initVirality({show,start,getRun,getTheme}){
+export function initVirality({show,start,getRun,getPhase=()=>'ticket',isTesting=()=>false,getTheme}){
  let inbound=null, roster=[], actor='You', ranking='points', polls=new Map();
  const chooser=(names)=>names.map((x,i)=>'<option value="'+esc(x.id)+'" '+(!i?'selected':'')+'>'+esc(x.title)+'</option>').join('');
  const opt=[...bank].sort((a,b)=>a.desk.localeCompare(b.desk)||a.title.localeCompare(b.title));
@@ -26,7 +28,7 @@ export function initVirality({show,start,getRun,getTheme}){
   if(r.method==='share'||r.method==='copy'){status(r.method==='share'?'Shared.':'Copied to your clipboard.');}
   if(r.method==='manual'){const out=$('manualShare');if(out){out.closest('details').open=true;out.value=url;out.focus();out.select();}status('Select and copy the link.');}
  }
- function begin(config={},opponent=null){
+ function begin(config={rules:currentRules},opponent=null){
   const r=playable(config);inbound=opponent;roster=[];polls=new Map();start(r);
  }
  function actualRivals(run){
@@ -50,15 +52,17 @@ export function initVirality({show,start,getRun,getTheme}){
  function intro(c){
   let run;try{run=playable(c);}catch{show('Challenge unavailable','<p>This link names tickets that are not in this version of the game.</p>');return;}
   const t=ticketById.get(run.deck[0]);
-  const hasReceipt=Array.isArray(c.moves)&&c.moves.length===run.deck.length;
+  let hasReceipt=false;
+  if(Array.isArray(c.moves)){try{hasReceipt=done(receiptRun(c,c.moves));}catch{}}
+
   if(c.scene!==undefined){poll(c,run);return;}
   show(short(c)??'Challenge','<p>'+esc(c.intro??(hasReceipt?(c.name||'A challenger')+' finished this shift. Play the same tickets, then compare your reviews.':'Same tickets. Same rolls. What would you do differently?'))+'</p><div class="logrow"><strong>'+esc(t.title)+'</strong><p>'+esc(c.mode==='trial'?printerBrief:t.brief)+'</p></div><div class="end-actions"><button class="primary" id="takeChallenge">'+(run.deck.length===1?'Play this ticket':'Accept this shift')+'</button>'+(hasReceipt?'<button id="importReceipt">Add receipt to current shift</button>':'')+'</div><p id="shareStatus" role="status"></p>');
   $('takeChallenge').onclick=()=>{const prior=getRun();
-   if(prior&&!done(prior)){
+   if(deskFocus(prior,getPhase())==='resume'){
     if(same(prior,run)){
-     inbound=c;$('modal').close();start(prior);return;
+     inbound=c;$('modal').close();start(prior,getPhase());return;
     }
-    show('Replace the current shift?','<p>Your unfinished shift is saved in this browser. Starting this challenge replaces that save.</p><div class="end-actions"><button id="replaceShift" class="primary">Replace save and play</button><button id="keepShift">Keep my current shift</button></div>');
+    show('Replace the current shift?','<p>Your current shift is saved here. Starting this assignment replaces the saved ticket or result.</p><div class="end-actions"><button id="replaceShift" class="primary">Replace save and play</button><button id="keepShift">Keep my current shift</button></div>');
     $('replaceShift').onclick=()=>{$('modal').close();begin(c,c);};
     $('keepShift').onclick=()=>$('modal').close();
     return;
@@ -97,6 +101,7 @@ export function initVirality({show,start,getRun,getTheme}){
   }catch{intro(c);}
  }
  function compare(run){
+  if(deskFocus(run,getPhase())==='resume'){show('Receipt added','<p>Finish your shift and open the performance review to compare scores.</p>');return;}
   let others=actualRivals(run);
   const rows=rankRuns([{name:actor,run},...others],ranking);
   const match=others.length?compareRuns(run,others[0].run):null;
@@ -126,10 +131,10 @@ export function initVirality({show,start,getRun,getTheme}){
  function sharePanel(run,kind){
   const v=done(run)?resultFor(run):null,e=run.entries.at(-1);
   const own=kind!=='invite',at=run.entries.length-1;
-  const card={kind:kind==='invite'?'challenge':kind,theme:getTheme(),code:run.seed,
+  const card={kind:kind==='invite'?'challenge':kind,theme:getTheme(),code:formattedShiftCode(run),
    title:kind==='invite'?'Survive my shift.':kind==='review'?v?.title:e?.title,
    subtitle:kind==='invite'?'THE SAME SHIFT CHALLENGE':kind==='review'?award(run):e?.label,
-   quote:kind==='review'?v?.note:e?.summary,face:e?.face,score:score(run)};
+   quote:kind==='review'?v?.note:e?.summary,face:e?.face,score:kind==='review'?score(run):''};
   if(kind==='review'&&!done(run))return;
   const c={...run.config,...(own?{moves:movesOf(run)}:{})};
   const teaser=kind==='invite'?'Same tickets. Same dice. Beat my shift.':kind==='review'?'My probation review: '+v.title+'. Can you beat it?':'I rolled '+e.face+' on '+e.title+'. What would you do?';
@@ -151,33 +156,34 @@ export function initVirality({show,start,getRun,getTheme}){
   $('buildForm').onsubmit=e=>{
    e.preventDefault();const ids=[0,1,2].map(i=>$('build'+i).value);
    if(new Set(ids).size!==3){status('Pick three different tickets.');return;}
-   const c={mode:'custom',seed:makeSeed(),tickets:ids,title:$('buildTitle').value.trim()||'My three-ticket challenge',intro:$('buildIntro').value.trim().replace(/[\x00-\x1f\x7f]/g,' ')};
+   const c={mode:'custom',rules:currentRules,seed:makeSeed(),tickets:ids,title:$('buildTitle').value.trim()||'My three-ticket challenge',intro:$('buildIntro').value.trim().replace(/[\x00-\x1f\x7f]/g,' ')};
    show(c.title,'<p>'+esc(c.intro)+'</p><ol>'+ids.map(id=>'<li>'+esc(ticketById.get(id).title)+'</li>').join('')+'</ol><div class="end-actions"><button class="primary" id="shareNow">Share challenge link</button><button id="buildPlay">Play this shift</button></div>'+cleanLink('The link contains the entire challenge. There is nothing to publish.'));
    wireShare(c,'I built you a three-ticket shift.');
    $('buildPlay').onclick=()=>intro(c);
   };
  }
  $('trial').onclick=()=>{
-  const c={mode:'trial',seed:makeSeed()}, active=getRun();
-  if(active&&!done(active)){intro(c);return;}
+  const c={mode:'trial',rules:currentRules,seed:makeSeed()}, active=getRun();
+  if(deskFocus(active,getPhase())==='resume'){intro(c);return;}
   begin(c);
  };
- $('daily').onclick=()=>intro({mode:'daily',seed:dailySeed(),title:'The Daily Shift'});
- $('friday').onclick=()=>intro({mode:'friday',seed:fridaySeed(),title:'Friday at 4:57',intro:'Three tickets between you and the weekend. The route resets each Friday UTC.'});
+ $('daily').onclick=()=>intro({mode:'daily',rules:currentRules,seed:dailySeed(),title:'The Daily Shift'});
+ $('friday').onclick=()=>intro({mode:'friday',rules:currentRules,seed:fridaySeed(),title:'Friday at 4:57',intro:'Three tickets between you and the weekend. The route resets each Friday UTC.'});
  $('create').onclick=deckBuilder;$('import').onclick=()=>importLink();
  $('shareTrial').onclick=()=>{
   show('Share the Printer Trial','<p>One printer. One choice. One roll.</p><button id="shareNow" class="primary">Share trial link</button>'+cleanLink());
   $('manualShare').value=trialLink;$('shareNow').onclick=()=>send({text:'Can you fix the printer in one roll?',url:trialLink});
  };
  function acceptDirect(){
+  if(isTesting())return;
   const c=decodeChallenge(location.hash);
   if(c){intro(c);return;}
-  if(location.pathname.includes('/trial')){intro({mode:'trial',seed:makeSeed()});return;}
+  if(location.pathname.includes('/trial')){intro({mode:'trial',rules:currentRules,seed:makeSeed()});return;}
   if(location.hash.startsWith('#c='))show('Challenge link unavailable','<p>The link is incomplete or not recognized. Try the Printer Trial instead.</p>');
  }
  window.addEventListener('hashchange',acceptDirect);
  acceptDirect();
- return {sharePanel,compare,startFull:()=>begin(),startCode:seed=>begin({seed}),handleResume:()=>{inbound=null;roster=[];polls=new Map();},copyTrial:()=>send({text:'Try the one-roll Printer Trial.',url:trialLink}),spectator(){
+ return {sharePanel,compare,startFull:()=>begin(),startCode:config=>begin(config),handleResume:()=>{inbound=null;roster=[];polls=new Map();},copyTrial:()=>send({text:'Try the one-roll Printer Trial.',url:trialLink}),spectator(){
   const on=document.documentElement.classList.toggle('spectator');
   document.querySelectorAll('[data-act="spectator"]').forEach(x=>x.setAttribute('aria-pressed',String(on)));
  }};

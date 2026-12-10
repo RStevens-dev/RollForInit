@@ -24,7 +24,7 @@ test('malformed or unbounded links are rejected before rendering or replay',()=>
   {...route,moves:Array(11).fill(move)},{...route,moves:Array(3).fill({id:'bold',assist:true})},
   {...route,rivals:Array(7).fill({name:'Anonymous',moves:[move]})},
  ])assert.throws(()=>encodeChallenge(c));
- const wire=Buffer.from(JSON.stringify([2,seed,0])).toString('base64url');
+ const wire=Buffer.from(JSON.stringify([3,seed,0])).toString('base64url');
  for(const bad of ['#c='+wire,'#c=','c=aaaa','#c=a%0A','#c='+'a'.repeat(3700),'#hello',null])assert.equal(decodeChallenge(bad),null);
 });
 test('daily and Friday codes stay deterministic at UTC boundaries',()=>{

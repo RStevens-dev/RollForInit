@@ -1,17 +1,20 @@
 import {printerBrief,printerLead,printerChoice,rollMath} from './printer-trial.mjs';
-import {initVirality} from './viral-ui.mjs';
-import {done,modeName,restoreRun,resultFor} from './viral-runs.mjs';
+import {initVirality} from './viral-ui.mjs?v=next-shift-1';
+import {done,modeName,restoreRun,resultFor,playable} from './viral-runs.mjs?v=next-shift-1';
 import {award} from './viral-content.mjs';
 import {themes,getTheme} from './themes.mjs?v=hero-d20-1';
 import {parkDice,preloadDice,rendererMode,tumble} from './dice.mjs?v=mobile-dice-1';
 import {portableRoll,settledDie} from './portable-d20.mjs?v=hero-d20-1';
-import {shiftOverview,progressSegments} from './desk-status.mjs?v=service-desk-1';
-import {approaches,beats,currentTicket,resolve,validSeed} from './engine.mjs';
+import {shiftOverview,progressSegments,deskFocus,nextAssignment} from './desk-status.mjs?v=next-shift-1';
+import {currentRules,probationLimit,formattedShiftCode,readShiftCode} from './probation.mjs?v=next-shift-1';
+import {dailySeed} from './challenge.mjs?v=next-shift-1';
+import {approaches,beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=next-shift-1';
 const $=id=>document.getElementById(id), box=$('run'), board=$('board'), modal=$('modal');
 const key='roll-for-init.shift.v2';
 let viral;
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
+let testSession=null,forcedFace=null;
 let theme=getTheme(),lightweight=false;
 try{lightweight=localStorage.getItem('roll-for-init.lightweight.v1')==='true';}catch{}
 function mode(){
@@ -45,6 +48,7 @@ function closeMenu(restoreFocus=false){
  if(restoreFocus&&narrow.matches)menu.focus();
 }
 menu.onclick=()=>{
+ if(testSession)return;
  const open=sidebar.classList.toggle('open');
  menu.setAttribute('aria-expanded',String(open));
  if(open)sidebar.querySelector('[aria-current],nav button')?.focus({preventScroll:true});
@@ -55,6 +59,7 @@ document.addEventListener('keydown',e=>{
 narrow.addEventListener?.('change',()=>closeMenu(narrow.matches&&sidebar.contains(document.activeElement)));
 function updateCount(){
  const r=run??saved?.run,s=shiftOverview(r);
+ $('count').parentElement.hidden=!r;
  $('count').value=s.processed+'/'+s.total;
  $('metricDone').textContent=s.processed;
  $('metricRemaining').textContent=s.remaining;
@@ -66,23 +71,67 @@ function updateCount(){
  bar.innerHTML=progressSegments(s.processed,s.total).map(c=>'<span class="'+c+'"></span>').join('');
 }
 function save(){
+ if(testSession){updateCount();return;}
  saved={run,phase};updateCount();
  try{localStorage.setItem(key,JSON.stringify({seed:run.seed,config:run.config,phase,moves:run.entries.map(e=>({id:e.approach,assist:e.assist}))}));}catch{}
 }
-function controls(){ $('resume').hidden=!saved;$('resume').textContent=saved&&done(saved.run)?'Open previous shift':'Resume saved shift';updateCount(); }
+const sentence=s=>s.charAt(0)+s.slice(1).toLowerCase();
+const nextCopy={
+ full:{cta:'Start your first full shift',body:'Work ten tickets, then see whether Dev signs off on that permanent badge.'},
+ daily:{cta:'Play today’s Daily Shift',body:'Take the same ten tickets as everyone else today. The dice are the same; the decisions are yours.'},
+ friday:{cta:'Play Friday at 4:57',body:'Today’s queue is done. Try a three-ticket sprint before the weekend.'}
+};
+function recommendation(r){return nextAssignment(r,{dailyCode:dailySeed()});}
+function launchAssignment(action){if(action==='full')return startRequest(false);$(action).click();}
+function controls(){
+ const r=saved?.run,focus=deskFocus(r,saved?.phase),active=focus==='resume',fresh=focus==='onboarding';
+ const card=$('ticketAssignment');
+ card.dataset.focus=focus;
+ $('overviewStatus').hidden=!r;
+ $('deskWarning').innerHTML=active?warning(r):'';
+ $('trial').hidden=!fresh;$('start').hidden=!fresh;$('resume').hidden=fresh;$('suggested').hidden=focus!=='after-shift';
+ $('queueFull').hidden=fresh;$('practice').hidden=fresh;
+ $('resume').classList.toggle('primary',active);
+ $('focusIcon').setAttribute('href',fresh?'#i-printer':active?'#i-ticket':'#i-check');
+ if(active){
+  const atResult=saved.phase==='result',end=done(r),entry=r.entries.at(-1),ticket=atResult?null:currentTicket(r);
+  $('deskKicker').textContent='Service desk / Your shift';
+  $('title').textContent='Back on the clock.';
+  $('deskIntro').textContent='Pick up where you left off. Your shift is saved on this device.';
+  $('focusLabel').textContent=atResult?(end?'Final roll recorded':'Result ready'):'Next in your queue';
+  $('trialTitle').textContent=atResult?entry.title:ticket.title;
+  $('focusMeta').textContent=modeName(r.config?.mode)+' · Ticket '+(atResult?r.entries.length:r.entries.length+1)+' of '+r.deck.length+(ticket?' · '+ticket.desk:'');
+  $('focusCopy').textContent=atResult?'Rolled '+entry.face+' · '+sentence(entry.label)+'.':r.config?.mode==='trial'?printerBrief:ticket.brief;
+  $('resume').textContent=atResult?(end?'Read shift review':'Resume at last result'):'Resume shift';
+ }else if(r){
+  const n=nextCopy[recommendation(r)],review=resultFor(r);
+  $('deskKicker').textContent='Service desk / Off the clock';
+  $('title').textContent=r.ended?'Shift ended early.':'Shift complete.';
+  $('deskIntro').textContent='Your last review is filed. Take another assignment whenever you’re ready.';
+  $('focusLabel').textContent='Recommended assignment';
+  $('trialTitle').textContent=n.cta.replace(/^Play |^Start /,'').replace(/^./,c=>c.toUpperCase());
+  $('focusMeta').textContent='Last review: '+review.title;
+  $('focusCopy').textContent=n.body;
+  $('suggested').textContent=n.cta;
+  $('resume').textContent='View last review';
+ }
+ updateCount();
+}
 controls();
 function syncNavigation(playing){
- $('currentView').textContent=playing?'Service tickets':'Overview';
+ $('currentView').textContent=testSession?'Test shift':playing?'Service tickets':'Overview';
  $(playing?'overviewNav':'ticketsNav').removeAttribute('aria-current');
  $(playing?'ticketsNav':'overviewNav').setAttribute('aria-current','page');
 }
 function focusHeading(){window.scrollTo(0,0);box.querySelector('h2')?.focus({preventScroll:true});}
 function enter(next,nextPhase='ticket'){
+ if(testSession)return;
  if(mode()==='physics')preloadDice();
  run=next;phase=nextPhase;move=null;help=false;shown=true;board.hidden=true;box.hidden=false;
  closeMenu();syncNavigation(true);save();render();focusHeading();
 }
 function home(target='title'){
+ if(testSession){exitTest();return;}
  parkDice();box.hidden=true;board.hidden=false;shown=false;controls();syncNavigation(false);closeMenu();
  const destination=$(target);destination.focus({preventScroll:true});
  if(target==='title')window.scrollTo(0,0);else destination.scrollIntoView({block:'nearest'});
@@ -90,34 +139,81 @@ function home(target='title'){
 $('overviewNav').onclick=()=>home();
 $('ticketsNav').onclick=()=>{
  if(shown){closeMenu();focusHeading();}
- else if(saved&&!done(saved.run))enter(saved.run,saved.phase);
+ else if(saved&&deskFocus(saved.run,saved.phase)==='resume')resume();
  else home('ticketAssignment');
 };
 sidebar.querySelectorAll('[data-desk-section]').forEach(b=>b.onclick=()=>home(b.dataset.deskSection));
+const testToggle=$('testToggle'),testPanel=$('testPanel'),testButtons=$('testFaces');
+testToggle.checked=false;
+testButtons.innerHTML=testFaces.map(face=>'<button type="button" data-force="'+face+'" aria-label="Force '+face+'" aria-pressed="false">'+face+'</button>').join('');
+function setForce(face){
+ forcedFace=face;
+ testButtons.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.force)===face)));
+ $('clearTestFace').disabled=face===null;
+ $('testStatus').textContent=face===null?'No face selected. The next roll is normal.':'Next roll is set to '+face+'.';
+}
+testButtons.onclick=e=>{const pick=e.target.closest('[data-force]');if(testSession&&pick)setForce(Number(pick.dataset.force));};
+$('clearTestFace').onclick=()=>setForce(null);
+function resetTest(){
+ run=playable({rules:currentRules});
+ phase='ticket';move=null;help=false;setForce(null);updateCount();render();focusHeading();
+}
+function startTest(){
+ if(testSession)return;
+ const source=run??saved?.run;
+ testSession={run,phase,move,help,shown};
+ testPanel.hidden=false;
+ sidebar.inert=true;menu.disabled=true;
+ document.documentElement.classList.add('test-mode');
+ closeMenu();syncNavigation(true);
+ if(mode()==='physics')preloadDice();
+ run=source?.config?.rules===currentRules&&!done(source)?source:playable({rules:currentRules});
+ phase='ticket';move=null;help=false;shown=true;
+ board.hidden=true;box.hidden=false;
+ setForce(null);updateCount();render();focusHeading();
+}
+function exitTest(){
+ if(!testSession)return;
+ parkDice();({run,phase,move,help,shown}=testSession);testSession=null;
+ testToggle.checked=false;testPanel.hidden=true;setForce(null);
+ sidebar.inert=false;menu.disabled=false;
+ document.documentElement.classList.remove('test-mode');
+ box.hidden=!shown;board.hidden=shown;syncNavigation(shown);controls();render();
+ testToggle.focus({preventScroll:true});
+}
+testToggle.onchange=()=>testToggle.checked?startTest():exitTest();
 function show(title,body){
+ if(testSession)return;
  if(sidebar.classList.contains('open'))closeMenu(true);
  $('modalTitle').textContent=title;$('modalBody').innerHTML=body;
  if(!modal.open)modal.showModal();
  $('modalTitle').focus();
 }
 $('closeModal').onclick=()=>modal.close();
-$('start').onclick=()=>startRequest(false);
-$('resume').onclick=()=>{if(saved)enter(saved.run,saved.phase);};
+$('start').onclick=$('queueFull').onclick=()=>startRequest(false);
+$('practice').onclick=()=>$('trial').click();
+$('suggested').onclick=()=>launchAssignment(recommendation(saved?.run));
+function resume(){
+ if(!saved)return;
+ enter(saved.run,saved.phase);
+ if(saved.phase==='result'&&done(saved.run))box.querySelector('[data-act=next]')?.click();
+}
+$('resume').onclick=resume;
 $('replay').onclick=()=>startRequest(true);
 function startRequest(code){
- const incomplete=saved&&!done(saved.run);
+ const incomplete=saved&&deskFocus(saved.run,saved.phase)==='resume';
  if(!incomplete&&!code)return viral.startFull();
- show(code?'Replay a shift':'Start over?', '<p>'+(incomplete?'Starting a different shift replaces the current save. Keep its code if you want to replay the same route.':'Enter a 12-character shift code to get the same tickets and dice.')+'</p><form id="startForm">'+(code?'<label for="seed">Shift code</label><input id="seed" name="seed" required maxlength="12" autocomplete="off" spellcheck="false" placeholder="A1B2C3D4E5F6">':'')+'<div class="action-bar"><button class="primary" type="submit">'+(code?'Clock in with code':'Replace save and clock in')+'</button></div><p id="formError" class="error" role="status"></p></form>');
+ show(code?'Replay a shift':'Start over?', '<p>'+(incomplete?'Starting a different shift replaces your current save. You can return to your saved ticket or result instead.':'Paste a shift code to get the same tickets, dice and rules.')+'</p><form id="startForm">'+(code?'<label for="seed">Shift code</label><input id="seed" name="seed" required maxlength="15" autocomplete="off" spellcheck="false" placeholder="P2-A1B2C3D4E5F6">':'')+'<div class="action-bar"><button class="primary" type="submit">'+(code?'Clock in with code':'Replace save and clock in')+'</button></div><p id="formError" class="error" role="status"></p></form>');
  $('startForm').onsubmit=e=>{
-  e.preventDefault();const seed=code?$('seed').value.trim():undefined;
-  if(code&&!validSeed(seed)){$('formError').textContent='Enter 12 letters A–F or digits.';return;}
-  modal.close();if(code)viral.startCode(seed);else viral.startFull();
+  e.preventDefault();const config=code?readShiftCode($('seed').value):undefined;
+  if(code&&!config){$('formError').textContent='Enter the shift code, including P2- if present.';return;}
+  modal.close();if(code)viral.startCode(config);else viral.startFull();
  };
 }
-$('how').onclick=()=>show('Knowledge base','<p>Dev sends you ten tickets, one at a time. Pick a response, then roll the d20. Meet the target after bonuses to succeed. A natural 20 always succeeds; a natural 1 always fails.</p><p class="face-detail">You can call Dev twice per shift for +3. Clean handoffs earn trust but don’t close a ticket. Quick fixes can earn more points and add more heat.</p><p class="face-detail">Your probation review considers points, trust and heat. Your browser saves the shift after every roll. A shift code recreates the route and dice.</p>');
+$('how').onclick=()=>show('Knowledge base','<p>Pick a response, then roll the d20. The response changes your odds. A natural 1 always fails and a natural 20 always succeeds at the chosen action.</p><p>Dev takes you off the queue at three natural 1s without a natural 20 to clear them. A natural 20 clears all warnings and earns an extra call to Dev. A call improves your odds if you use it before rolling.</p><p>Points, trust, heat and roll math are filed in your performance review. Your browser saves the shift after each roll. Older shift codes keep their original rules.</p>');
 function stats(){return '<div class="meters" aria-label="Shift scores"><span>Points <b>'+run.points+'</b></span><span>Trust <b>'+run.trust+'</b></span><span>Heat <b>'+run.heat+'</b></span></div>';}
-function log(r){return r.entries.length?r.entries.map((e,i)=>'<div class="logrow"><strong>'+(i+1)+'. '+esc(e.title)+'</strong><p>'+esc(e.action)+' · '+esc(e.label)+' · D20 '+e.face+' + '+e.bonus+' = '+e.total+' vs '+e.target+'</p></div>').join(''):'<p>No resolved tickets yet.</p>';}
-$('logbook').onclick=()=>{const r=run??saved?.run;show('Shift log',r?'<p>Shift code <code>'+r.seed+'</code></p>'+log(r):'<p>Clock in to start your incident record.</p>');};
+function log(r,detailed=false){return r.entries.length?r.entries.map((e,i)=>'<div class="logrow"><strong>'+(i+1)+'. '+esc(e.title)+'</strong><p>'+esc(e.action)+' · '+esc(sentence(e.label))+' · '+(detailed?esc(rollMath(e)):'Rolled '+e.face)+'</p></div>').join(''):'<p>No tickets processed yet.</p>';}
+$('logbook').onclick=()=>{const r=run??saved?.run;show('Shift log',r?'<p>Shift code <code>'+formattedShiftCode(r)+'</code></p>'+log(r,deskFocus(r,saved?.phase)==='after-shift'):'<p>Clock in to start your incident record.</p>');};
 function icon(name){return '<svg class="icon" aria-hidden="true"><use href="#i-'+name+'"/></svg>';}
 function die(face='?'){
  const mesh=settledDie(face==='?'?20:face,60,60,56);
@@ -135,38 +231,53 @@ function outcomeStyle(entry){
  if(entry.label.includes('SETBACK'))return ['bad','alert'];
  return ['warning','info'];
 }
+function warning(r){
+ if(r.config?.rules!==currentRules||!r.strikes)return '';
+ const spots=Array.from({length:probationLimit},(_,i)=>'<span class="'+(i<r.strikes?'filled':'')+'">'+(i<r.strikes?'!':'')+'</span>').join('');
+ return '<aside class="probation-warning '+(r.ended?'critical':'')+'" aria-label="Probation warning: '+r.strikes+' of '+probationLimit+' strikes"><div><strong>'+icon('alert')+' '+(r.ended?'Probation ended':'Probation warning')+'</strong><p>'+(r.ended?'Dev has taken the remaining tickets.':'A natural 20 clears your warnings.')+'</p></div><div class="strike-spots" aria-hidden="true">'+spots+'</div></aside>';
+}
+function effectText(entry){
+ const remarks=[];
+ if(entry.closed)remarks.push('Ticket closed');
+ else if(entry.label==='CLEAN HANDOFF')remarks.push('Clean handoff');
+ if(entry.trust>0)remarks.push('Earned trust');
+ if(entry.heat>0)remarks.push('Raised heat');
+ return remarks.join(' · ');
+}
 function progress(){
  const n=run.entries.length,total=run.deck.length;
- return '<div class="shift-head"><span class="shift-position"><strong>'+n+' of '+total+' processed</strong><code>'+run.seed+'</code></span><span class="shift-tools"><button data-act="spectator" aria-pressed="'+document.documentElement.classList.contains('spectator')+'">Stream view</button><button data-act="desk">Back to desk</button></span></div><div class="shift-progress" role="progressbar" aria-label="Tickets processed" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+n+'">'+progressSegments(n,total).map(c=>'<span class="'+c+'"></span>').join('')+'</div>';
+ return (testSession?'<div class="test-banner"><strong>Test shift</strong> · Rolls here don’t affect your saved game.</div>':'')+'<div class="shift-head"><span class="shift-position"><strong>'+n+' of '+total+' processed</strong><code>'+formattedShiftCode(run)+'</code></span><span class="shift-tools"><button data-act="spectator" aria-pressed="'+document.documentElement.classList.contains('spectator')+'">Stream view</button><button data-act="desk">'+(testSession?'Exit test mode':'Back to desk')+'</button></span></div><div class="shift-progress" role="progressbar" aria-label="Tickets processed" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+n+'">'+progressSegments(n,total).map(c=>'<span class="'+c+'"></span>').join('')+'</div>'+warning(run);
 }
 function render(){
  if(!shown||!run)return;
  parkDice();
  const top=progress();
  if(phase==='result'){
-  const e=run.entries.at(-1),[tone,marker]=outcomeStyle(e);
-  box.innerHTML=top+'<div class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(e.label.charAt(0)+e.label.slice(1).toLowerCase())+'</h2></div>'+die(e.face)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p><p class="score-note">You chose: '+esc(e.action)+'</p><div class="result '+tone+'">'+icon(marker)+'<div><small>'+rollMath(e)+'</small><strong>+'+e.points+' points · +'+e.trust+' trust · +'+e.heat+' heat</strong></div></div><div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.deck.length===10?'Read my probation review':'Read my shift review'):'Take the next ticket')+'</button><button data-act="ticketShare">Share this ticket</button></div></div></div>'+stats()+'</div>';return;
+  const e=run.entries.at(-1),[tone,marker]=outcomeStyle(e),note=effectText(e);
+  const reward=run.config?.rules===currentRules&&e.face===20;
+  box.innerHTML=top+'<div class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(e.label.charAt(0)+e.label.slice(1).toLowerCase())+'</h2></div>'+die(e.face)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p><p class="score-note">You chose: '+esc(e.action)+'</p>'+(note?'<div class="result '+tone+'">'+icon(marker)+'<strong>'+esc(note)+'</strong></div>':'')+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?'Read performance review':'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div>'+'</div>';return;
  }
  if(done(run)){
   const v=resultFor(run);
   const calls=run.entries.filter(e=>e.assist).length, handoffs=run.entries.filter(e=>e.approach==='handoff').length;
-  box.innerHTML=top+'<div class="card"><div class="review-stamp '+(v.grade==='PASS'?'good':v.grade==='EXTEND'?'warning':'bad')+'">'+v.grade+'</div><div class="eyebrow">'+(run.deck.length===10?'Dev’s probation review':'Dev’s short-shift report')+'</div><h2 tabindex="-1">'+v.title+'</h2><p><strong>'+v.sub+'</strong></p>'+(run.deck.length===10?'<span class="tag">'+esc(award(run))+'</span>':'')+'<p>'+v.note+'</p>'+stats()+'<div class="result"><strong>'+v.closed+' of '+run.deck.length+' tickets closed</strong><p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to your lead · '+run.entries.filter(e=>e.face===20).length+' natural 20s</p></div><div class="action-bar"><button data-act="reviewShare" class="primary">Share my review</button><button data-act="challenge">Send Same Shift Challenge</button><button data-act="compare">Compare results</button><button data-act="new">Clock in for a full shift</button><button data-act="copy">Copy shift code</button><span id="copyStatus" role="status"></span></div><details class="face-detail"><summary>Open the complete ticket record</summary>'+log(run)+'</details></div>';return;
+  box.innerHTML=top+'<div class="card"><div class="review-stamp '+(v.grade==='PASS'?'good':v.grade==='EXTEND'?'warning':'bad')+'">'+v.grade+'</div><div class="eyebrow">'+'Dev’s performance review'+'</div><h2 tabindex="-1">'+v.title+'</h2><p><strong>'+v.sub+'</strong></p>'+(run.deck.length===10?'<span class="tag">'+esc(award(run))+'</span>':'')+'<p>'+v.note+'</p>'+stats()+'<div class="result"><strong>'+v.closed+' of '+run.entries.length+' attempted tickets closed</strong><p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to your lead · '+run.entries.filter(e=>e.face===20).length+' natural 20s</p></div>'+(testSession?'<div class="action-bar"><button class="primary" data-act="resetTest">Start a fresh test shift</button><button data-act="desk">Exit test mode</button></div>':'<div class="review-next"><div><h3>What’s next?</h3><p>'+esc(nextCopy[recommendation(run)].body)+'</p></div><button data-act="recommended" class="primary">'+esc(nextCopy[recommendation(run)].cta)+'</button></div><div class="action-bar"><button data-act="reviewShare">Share my review</button><button data-act="challenge">Send Same Shift Challenge</button><button data-act="compare">Compare results</button><button data-act="copy">Copy shift code</button><span id="copyStatus" role="status"></span></div>')+'<details class="face-detail"><summary>Open the complete ticket record</summary>' +log(run,true)+'</details></div>';return;
  }
  const t=currentTicket(run),index=run.entries.length,[beat,line]=beats[index];
  const printer=run.config?.mode==='trial';
  const lead=printer?printerLead:run.config?.intro&&index===0?run.config.intro:line;
- box.innerHTML=top+'<aside class="huddle"><strong>Dev · '+(run.deck.length===10?beat:modeName(run.config?.mode).toUpperCase())+'</strong>'+esc(lead)+'</aside><div class="card"><div class="stage briefing"><div class="brief-heading"><span class="tag">Ticket '+(index+1)+' of '+run.deck.length+' / '+esc(t.desk)+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<p class="brief-copy">'+esc(printer?printerBrief:t.brief)+'</p></div>'+stats()+'<h3 class="choice-title">What do you do?</h3><div class="shift-choices">'+approaches.map(a=>{
+ box.innerHTML=top+'<aside class="huddle"><strong>Dev · '+(run.deck.length===10?beat:modeName(run.config?.mode).toUpperCase())+'</strong>'+esc(lead)+'</aside><div class="card"><div class="stage briefing"><div class="brief-heading"><span class="tag">Ticket '+(index+1)+' of '+run.deck.length+' / '+esc(t.desk)+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<p class="brief-copy">'+esc(printer?printerBrief:t.brief)+'</p></div>'+ '<h3 class="choice-title">What do you do?</h3><div class="shift-choices">'+approaches.map(a=>{
  const c=printer?printerChoice(a.id):null;
  const action=c?.action??(a.id==='careful'?t.safe:a.id==='bold'?t.bold:'Hand off to '+t.lead);
  return '<button class="shift-choice" data-move="'+a.id+'" aria-pressed="'+(move===a.id)+'">'+
-  '<strong>'+esc(action)+'</strong><small>'+esc(c?.hint??a.hint)+' · +'+a.bonus+'</small></button>';
- }).join('')+'</div><div class="action-bar"><button class="primary" data-act="roll" '+(!move?'disabled':'')+'>Roll d20</button><button class="assist" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'>Call Dev +3 ('+run.help+' left)</button><span class="score-note" id="target">Target '+t.difficulty+(move?' · bonus +'+(approaches.find(a=>a.id===move).bonus+(help?3:0)):'')+'</span></div></div>';
+  '<strong>'+esc(action)+'</strong><small>'+esc(c?.hint??a.hint)+'</small></button>';
+ }).join('')+'</div><div class="action-bar"><button class="primary" data-act="roll" '+(!move?'disabled':'')+'>Roll d20</button><button class="assist" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'>Call Dev'+(run.help?' ('+run.help+' left)':' (unavailable)')+'</button></div></div>';
 }
 box.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.move){move=b.dataset.move;render();box.querySelector('[data-move="'+move+'"]').focus({preventScroll:true});return;}
  switch(b.dataset.act){
  case 'desk':return home();
+ case 'resetTest':if(testSession)return resetTest();return;
  case 'spectator':return viral.spectator();
  case 'ticketShare':return viral.sharePanel(run,'ticket');
  case 'reviewShare':return viral.sharePanel(run,'review');
@@ -174,9 +285,9 @@ box.addEventListener('click',async e=>{
  case 'compare':return viral.compare(run);
  case 'help':help=!help;render();box.querySelector('[data-act="help"]').focus({preventScroll:true});return;
  case 'next':phase='ticket';move=null;help=false;save();render();focusHeading();return;
- case 'new':return viral.startFull();
+ case 'recommended':return launchAssignment(recommendation(run));
  case 'copy':{
-   const seed=run.seed;try{await navigator.clipboard.writeText(seed);if($('copyStatus'))$('copyStatus').textContent='Copied '+seed;}
+   const seed=formattedShiftCode(run);try{await navigator.clipboard.writeText(seed);if($('copyStatus'))$('copyStatus').textContent='Copied '+seed;}
    catch{if($('copyStatus'))$('copyStatus').textContent='Shift code: '+seed;}return;
  }
  case 'roll':if(move&&phase==='ticket'&&!done(run))playRoll();return;
@@ -184,14 +295,16 @@ box.addEventListener('click',async e=>{
 });
 function playRoll(){
  // Commit and paint the result before handing anything to a visual renderer.
- run=resolve(run,move,help);
+ const override=testSession?forcedFace:null;
+ run=override===null?resolve(run,move,help):resolveTestRoll(run,move,help,override);
+ if(override!==null){setForce(null);$('testStatus').textContent='Used '+override+'. The next roll is normal.';}
  const entry=run.entries.at(-1);
  phase='result';save();render();
  const verdict=box.querySelector('.verdict h2');
  verdict?.focus({preventScroll:true});
  if(verdict && (verdict.getBoundingClientRect().top<12 || verdict.getBoundingClientRect().bottom>window.innerHeight))
   box.querySelector('.roll-result')?.scrollIntoView({block:'start',behavior:'instant'});
- $('announcement').textContent='Rolled '+entry.face+'. '+entry.label+'.';
+ $('announcement').textContent='Rolled '+entry.face+'. '+entry.label+'.'+(run.ended?' Shift ended early.':run.config?.rules===currentRules&&entry.face===20?' Warnings cleared and an extra call earned.':run.config?.rules===currentRules&&entry.face===1?' Probation warning.':'');
  const slot=box.querySelector('.dice-viewport'),selected=theme,renderer=mode();
  if(renderer==='static'||!slot)return;
  requestAnimationFrame(()=>requestAnimationFrame(async ()=>{
@@ -205,4 +318,4 @@ function playRoll(){
  }));
 }
 
-viral=initVirality({show,start:enter,getRun:()=>run??saved?.run,getTheme:()=>theme});
+viral=initVirality({show,start:enter,getRun:()=>testSession?null:run??saved?.run,getPhase:()=>saved?.phase,isTesting:()=>!!testSession,getTheme:()=>theme});

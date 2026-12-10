@@ -1,3 +1,4 @@
+import {probationState,comicFailure,currentRules} from './probation.mjs?v=next-shift-1';
 import {printerOutcome} from './printer-trial.mjs';
 import {bank} from './shift-bank.mjs';
 import {extraTickets,payoff} from './viral-content.mjs';
@@ -43,7 +44,7 @@ export function route(seed) {
 export const seededFace=(seed,slot)=>1+Math.floor(rng('d20:'+seed.toUpperCase()+':'+slot)()*20);
 export const allTickets=Object.freeze([...bank,...extraTickets]);
 const byId=new Map(allTickets.map(t=>[t.id,t]));
-export const currentTicket=run=>byId.get(run.deck[run.entries.length]);
+export const currentTicket=run=>run.ended?undefined:byId.get(run.deck[run.entries.length]);
 export function createShift(seed=makeSeed()) {
  if(!validSeed(seed))throw Error('Invalid shift code');
  const code=seed.toUpperCase();return {seed:code,deck:route(code),entries:[],help:2,points:0,trust:0,heat:0};
@@ -53,10 +54,18 @@ export function createVariant(seed,deck){
  if(!Array.isArray(deck)||deck.length<1||deck.length>shiftSize||new Set(deck).size!==deck.length||deck.some(id=>!byId.has(id)))throw Error('Invalid ticket deck');
  return {...r,deck:[...deck],help:Math.min(2,deck.length)};
 }
+export const testFaces=Object.freeze([1,4,10,16,20]);
 export function resolve(run,id,assist=false){
+ return resolveFace(run,id,assist,seededFace(run.seed,run.entries.length));
+}
+export function resolveTestRoll(run,id,assist,face){
+ if(!testFaces.includes(face))throw Error('Invalid test face');
+ return resolveFace(run,id,assist,face);
+}
+function resolveFace(run,id,assist,face){
  const move=approaches.find(a=>a.id===id),t=currentTicket(run);
  if(!move||!t||assist&&run.help<1)throw Error('Check unavailable');
- const face=seededFace(run.seed,run.entries.length), bonus=move.bonus+(assist?3:0), total=face+bonus;
+ const bonus=move.bonus+(assist?3:0), total=face+bonus;
  const hit=face===20||face!==1&&total>=t.difficulty;
  const near=!hit&&face!==1&&total>=t.difficulty-3;
  let label,summary,points,heat,trust;
@@ -79,8 +88,12 @@ export function resolve(run,id,assist=false){
  const action=id==='careful'?t.safe:id==='bold'?t.bold:'Hand off to '+t.lead;
  let entry={id:t.id,title:t.title,action,approach:id,face,bonus,total,target:t.difficulty,label,summary,points,heat,trust,assist,closed:hit&&id!=='handoff'};
  if(run.config?.mode==='trial'&&t.id==='d1-1')entry=printerOutcome(entry);
- else entry.summary=payoff(t,face,entry);
- return {...run,help:run.help-Number(assist),points:run.points+points,heat:run.heat+heat,trust:run.trust+trust,entries:[...run.entries,entry]};
+ else if(run.config?.rules===currentRules&&!hit&&!near){
+  const scripted=face===1?payoff(t,face,entry):entry.summary;
+  entry.summary=scripted===entry.summary?comicFailure(t,entry):scripted;
+ }else entry.summary=payoff(t,face,entry);
+ const p=probationState(run,face);
+ return {...run,...(run.config?.rules===currentRules?{strikes:p.strikes,ended:p.ended}:{}),help:run.help-Number(assist)+p.extraHelp,points:run.points+points,heat:run.heat+heat,trust:run.trust+trust,entries:[...run.entries,entry]};
 }
 export function review(r){
  if(r.entries.length!==shiftSize)throw Error('Shift incomplete');

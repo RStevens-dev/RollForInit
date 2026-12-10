@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#15191F"><meta name="description" content="A guided ten-ticket office RPG with an animated d20 and 100 written incidents."><meta property="og:title" content="Roll For Init: Same Shift Challenge"><meta property="og:description" content="Same office tickets. Same dice. Your call."><meta property="og:image" content="https://roll-for-init.sonotfake.chatgpt.site/challenge/share.png"><meta name="twitter:card" content="summary_large_image"><title>Roll For Init · Same Shift Challenge</title><link rel="stylesheet" href="../style.css?v=service-desk-1"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#15191F"><meta name="description" content="A guided ten-ticket office RPG with an animated d20 and 100 written incidents."><meta property="og:title" content="Roll For Init: Same Shift Challenge"><meta property="og:description" content="Same office tickets. Same dice. Your call."><meta property="og:image" content="https://roll-for-init.sonotfake.chatgpt.site/challenge/share.png"><meta name="twitter:card" content="summary_large_image"><title>Roll For Init · Same Shift Challenge</title><link rel="stylesheet" href="../style.css?v=next-shift-1"></head>
 <body>
 <a href="#play" class="skip">Skip to game</a>
 <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -42,39 +42,50 @@
   <main id="play" tabindex="-1">
     <section class="board" id="board" aria-labelledby="title">
       <div class="overview-heading">
-        <span class="eyebrow">Workspace / IT operations</span>
-        <h1 id="title" tabindex="-1">Service desk overview</h1>
-        <p><strong>Clock in. Roll for it.</strong> Ten tickets stand between you and a permanent badge.</p>
+        <span class="eyebrow" id="deskKicker">Roll For Init / Service desk</span>
+        <h1 id="title" tabindex="-1">Welcome to the help desk.</h1>
+        <p id="deskIntro">An office RPG: pick a response, roll a d20, and try to earn a permanent badge.</p>
       </div>
-      <section class="overview-status" aria-label="Current shift status">
-        <dl class="metrics">
-          <div><dt>Tickets processed</dt><dd id="metricDone">0</dd></div>
-          <div><dt>Tickets remaining</dt><dd id="metricRemaining">10</dd></div>
-          <div><dt>Shift status</dt><dd class="metric-state" id="metricState">Not started</dd></div>
-        </dl>
-        <div class="status-progress"><span id="metricMode">Full Shift</span><div class="shift-progress" id="deskProgress" role="progressbar" aria-label="Tickets processed" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span class="current"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
-      </section>
       <article class="onboarding desk-panel" id="ticketAssignment" tabindex="-1" aria-labelledby="trialTitle">
         <div class="panel-copy">
-          <span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-printer"/></svg> Onboarding / First ticket</span>
-          <h2 id="trialTitle">Printer unavailable</h2>
-          <p class="assignment-meta">Finance <span>·</span> <time datetime="16:57">4:57 PM</time> <span>·</span> 1 ticket</p>
-          <p>Finance needs one signed page. The printer says CYAN. The page is black and white.</p>
+          <span class="eyebrow"><svg class="icon" aria-hidden="true"><use id="focusIcon" href="#i-printer"/></svg> <span id="focusLabel">Your first ticket</span></span>
+          <h2 id="trialTitle">The printer demands cyan.</h2>
+          <p class="assignment-meta" id="focusMeta">Finance · 4:57 PM · One roll</p>
+          <p id="focusCopy">Finance needs one signed page. The page is black and white.</p>
         </div>
-        <div class="end-actions"><button class="primary" id="trial">Begin Printer Trial <span>1 min</span></button><button id="start">Start full shift</button><button id="resume" hidden>Resume saved shift</button></div>
+        <div class="end-actions focus-actions"><button class="primary" id="trial">Try the Printer Trial <span>1 min</span></button><button id="start">Start full shift</button><button id="resume" class="primary" hidden>Resume shift</button><button id="suggested" class="primary" hidden>Start next shift</button></div>
+        <section class="focus-progress" id="overviewStatus" aria-label="Saved shift progress" hidden>
+          <dl class="metrics">
+            <div><dt>Processed</dt><dd id="metricDone">0</dd></div>
+            <div><dt>Remaining</dt><dd id="metricRemaining">10</dd></div>
+            <div><dt>Shift status</dt><dd class="metric-state" id="metricState">Not started</dd></div>
+          </dl>
+          <div class="status-progress"><span id="metricMode">Full Shift</span><div class="shift-progress" id="deskProgress" role="progressbar" aria-label="Tickets processed" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"></div></div>
+        </section>
+        <div id="deskWarning"></div>
       </article>
-      <section class="assignments" aria-labelledby="assignmentsTitle"><h2 id="assignmentsTitle">Other assignments</h2>
+      <section class="assignments" aria-labelledby="assignmentsTitle"><h2 id="assignmentsTitle">The assignment board</h2>
         <div class="dispatch-grid">
-          <article id="dailyAssignment" class="desk-panel assignment" tabindex="-1"><span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Daily queue</span><h3>Daily Shift</h3><p>10 tickets, shared by everyone today.</p><button id="daily">View daily assignment</button></article>
-          <article id="fridayAssignment" class="desk-panel assignment" tabindex="-1"><span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Weekly escalation</span><h3>Friday at 4:57</h3><p>3 tickets between you and the weekend.</p><button id="friday">View Friday special</button></article>
+          <article id="dailyAssignment" class="desk-panel assignment" tabindex="-1"><span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Daily queue</span><h3>Daily Shift</h3><p>Same 10 tickets and dice for everyone. New every day.</p><button id="daily">Open today’s shift</button></article>
+          <article id="fridayAssignment" class="desk-panel assignment" tabindex="-1"><span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Weekly escalation</span><h3>Friday at 4:57</h3><p>Three tickets between you and the weekend. Changes each Friday.</p><button id="friday">Open Friday special</button></article>
         </div>
       </section>
-      <details class="desk-drawer"><summary><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg> Challenges and shift codes <svg class="icon disclosure-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="end-actions"><button id="create">Build a three-ticket shift</button><button id="replay">Enter a shift code</button><button id="import">Open a challenge or result link</button><button id="shareTrial">Share the Printer Trial</button></div></details>
+      <details class="desk-drawer"><summary><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg> Challenges and shift codes <svg class="icon disclosure-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="end-actions"><button id="queueFull" hidden>Start a new full shift</button><button id="practice" hidden>Replay the Printer Trial</button><button id="create">Build a three-ticket shift</button><button id="replay">Enter a shift code</button><button id="import">Open a challenge or result link</button><button id="shareTrial">Share the Printer Trial</button></div></details>
     </section>
     <section id="run" class="run" aria-label="Service tickets" hidden></section>
   </main>
   <footer><span>Roll For Init · Office operations</span><a href="https://www.tiktok.com/@earlioessen/video/7717426151261490463" target="_blank" rel="noreferrer">Inspired by Earlio’s printer d20</a></footer>
 </div>
+<aside class="test-dock" aria-label="Play-test controls">
+  <section class="test-panel" id="testPanel" hidden aria-labelledby="testTitle">
+    <h2 id="testTitle">Force the next roll</h2>
+    <p>Applies once, the next time you roll. Test shifts aren’t saved or shareable.</p>
+    <div id="testFaces" class="test-faces" role="group" aria-label="Choose the next d20 result"></div>
+    <p id="testStatus" role="status">No face selected. The next roll is normal.</p>
+    <button id="clearTestFace" type="button" disabled>Clear selection</button>
+  </section>
+  <label class="test-toggle"><input id="testToggle" type="checkbox" aria-controls="testPanel"> Test rolls</label>
+</aside>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle" tabindex="-1"></h2><button id="closeModal" aria-label="Close dialog" type="button">×</button></div><div id="modalBody"></div></dialog><div class="sr-only" id="announcement" role="status"></div>
-<script type="module" src="../game.mjs?v=service-desk-1"></script>
+<script type="module" src="../game.mjs?v=next-shift-1"></script>
 </body></html>
