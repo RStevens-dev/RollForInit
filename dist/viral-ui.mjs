@@ -1,4 +1,4 @@
-import {classicTrialId,dealTrial,trialCard} from './trial-bank.mjs?v=trial-tickets-1';
+import {classicTrialId,dealTrial,trialCard} from './trial-bank.mjs?v=one-trial-1';
 import {currentRules,formattedShiftCode} from './probation.mjs?v=next-shift-1';
 import {slotState} from './shift-saves.mjs?v=trial-tickets-1';
 import {deskFocus} from './desk-status.mjs?v=next-shift-1';
@@ -165,31 +165,36 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
    $('buildPlay').onclick=()=>intro(c);
   };
  }
- function freshTrial({classic=false}={}){
-  const seed=makeSeed(),prior=getTrial();
-  const id=classic?classicTrialId:dealTrial(seed,prior?.run.deck[0]);
-  return {mode:'trial',rules:currentRules,seed,tickets:[id]};
+ function freshTrial(){
+  const seed=makeSeed();
+  return {mode:'trial',rules:currentRules,seed,tickets:[dealTrial(seed)]};
  }
- $('trial').onclick=()=>{
+ function offerFirstTrial({preview=false}={}){
   const prior=getTrial();
   if(slotState(prior)==='resume'){start(prior.run);return;}
-  begin(freshTrial({classic:!getRun()&&!prior}),null,{restart:true});
- };
+  // The generic entry points are onboarding, not a new-trial queue.
+  // Explicit challenge and replay links are handled separately.
+  if(prior||getRun())return;
+  const config=freshTrial();
+  if(preview)intro(config,{previewCopy:'One ticket, one decision, one roll. Consider it your interview.'});
+  else begin(config);
+ }
+ $('trial').onclick=()=>offerFirstTrial();
  function startScheduled(action){
   if(action==='daily')begin({mode:'daily',rules:currentRules,seed:dailySeed(),title:'The Daily Shift'});
   else if(action==='friday')begin({mode:'friday',rules:currentRules,seed:fridaySeed(),title:'Friday at 4:57',intro:'Three tickets between you and the weekend.'});
  }
  $('create').onclick=deckBuilder;$('import').onclick=()=>importLink();
  $('shareTrial').onclick=()=>{
-  show('Share the Trial Shift','<p>One surprise ticket. One choice. One roll.</p><button id="shareNow" class="primary">Share trial link</button>'+cleanLink());
+  show('Invite a new player','<p>One surprise ticket. One choice. One roll.</p><button id="shareNow" class="primary">Share trial link</button>'+cleanLink());
   $('manualShare').value=trialLink;$('shareNow').onclick=()=>send({text:'Can you handle your first support ticket in one roll?',url:trialLink});
  };
  function acceptDirect(){
   if(isTesting())return;
   const c=decodeChallenge(location.hash);
   if(c){intro(c,{direct:true});return;}
-  if(location.pathname.includes('/trial')){const savedTrial=getTrial();if(slotState(savedTrial)==='resume'){start(savedTrial.run);return;}intro(freshTrial(),{previewCopy:'One ticket, one decision, one roll. Consider it your interview.'});return;}
-  if(location.hash.startsWith('#c='))show('Challenge link unavailable','<p>The link is incomplete or not recognized. Try the Trial Shift instead.</p>');
+  if(location.hash.startsWith('#c=')){show('Challenge link unavailable','<p>The link is incomplete or not recognized. You can pick up your own shift from the desk.</p>');return;}
+  if(location.pathname==='/trial/'||location.pathname==='/trial')offerFirstTrial({preview:true});
  }
  window.addEventListener('hashchange',acceptDirect);
  acceptDirect();

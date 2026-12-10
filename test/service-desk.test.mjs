@@ -20,12 +20,13 @@ test('service desk progress follows the real deck and replays an existing save',
 
 test('all entry URLs expose the same service-desk controls without duplicate IDs',()=>{
  const files=['index.html','trial/index.html','challenge/index.html'];
- const required=['menuToggle','sidebar','overviewNav','ticketsNav','count','metricClosed','deskProgress','start','resume','suggested','practice','queueFull','full','anotherFull','otherSaves','trial','daily','friday','logbook','how','theme','create','replay','import','shareTrial','modal','announcement'];
+ const required=['menuToggle','sidebar','overviewNav','ticketsNav','count','metricClosed','deskProgress','start','resume','suggested','queueFull','full','anotherFull','otherSaves','trial','daily','friday','logbook','how','theme','create','replay','import','shareTrial','modal','announcement'];
  for(const file of files){
   const html=readFileSync(new URL('../dist/'+file,import.meta.url),'utf8');
   const ids=Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,file);
   for(const id of required)assert.ok(ids.includes(id),file+' '+id);
+  assert.ok(!ids.includes("practice"),file+" must not offer another trial");
   assert.match(html,/<details class="desk-drawer"><summary>/);
   assert.match(html,/<dialog id="modal" aria-labelledby="modalTitle">/);
   assert.match(html,/<script type="module" src="(?:\.\/|\.\.\/)game\.mjs\?/);

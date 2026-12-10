@@ -94,9 +94,8 @@ export const trialIds=Object.freeze([classicTrialId,...cards.map(t=>t.id)]);
 const byId=new Map(cards.map(t=>[t.id,t]));
 export const trialCard=id=>byId.get(id);
 
-export function dealTrial(seed,previousId){
- const available=trialIds.filter(id=>id!==previousId);
- return available[Number.parseInt(seed,16)%available.length];
+export function dealTrial(seed){
+ return trialIds[Number.parseInt(seed,16)%trialIds.length];
 }
 export function alternateTrialOutcome(entry,card){
  let summary;

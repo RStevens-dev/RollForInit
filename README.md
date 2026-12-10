@@ -1,6 +1,6 @@
 # No Experience Preferred
 
-**Ten tickets. One d20. Try to get hired.** Take the one-roll printer trial, then work a full shift and find out if Dev signs off on a permanent badge.
+**Ten tickets. One d20. Try to get hired.** Take the one-roll trial, then work a full shift and find out if Dev signs off on a permanent badge.
 
 The game deals ten different incidents from a bank of **100 authored problems**. You can work the process, try a quick fix, or hand off cleanly. Roll an animated d20 to resolve each response. You get two calls to your shift lead for +3. The progress bar counts attempts; the separate closed count tracks fixes. A failed or handed-off ticket stays open in the shift log, and the queue moves on. The performance review is where you see points, trust, heat, and roll calculations. Three natural 1s end a new shift early unless a natural 20 clears the warnings first. A natural 20 also earns an extra call to Dev.
 
@@ -32,7 +32,7 @@ You can read the result and take the next ticket without waiting. **Skip roll an
 
 ## Trials and sharing
 
-- **Trial Shift** is one decision and one roll, followed by Dev’s pitch for the full shift. The first visit from the home page opens the original printer ticket; try another one-ticket shift from the desk for a surprise ticket from the 13-scenario trial pool. Detailed results and an exact replay link are in the trial receipt. The full-shift bank is separate. The Daily Shift changes at midnight UTC; Friday at 4:57 is a three-ticket special that changes each Friday UTC.
+- **Trial Shift** is one decision and one roll, followed by Dev’s pitch for the full shift. First-time players get one surprise ticket from a pool of 13, including the original printer problem. Returning players resume their saved work rather than being offered another trial. Detailed results and an exact replay link are in the trial receipt. The full-shift bank is separate. The Daily Shift changes at midnight UTC; Friday at 4:57 is a three-ticket special that changes each Friday UTC.
 - **Same Shift Challenge** links carry the seed and route. Receipt links optionally carry a nickname and move choices, so another player can reconstruct the same score, see where you differed, or add the receipt to a session scoreboard. Copy a scoreboard link to pass on the included, unverified results. There is no automatic score collection.
 - Use **Share this ticket** or **Share my review** for a native share sheet or copyable link and a themed PNG. Ticket clips are vertical, captioned, and exported locally when the browser supports video recording; PNG export is the fallback.
 - **What would you do?** polls are reply links rather than live polls. Open vote replies on the same shift to tally them in the current session. **Stream view** enlarges the roll and hides some navigation for recording.

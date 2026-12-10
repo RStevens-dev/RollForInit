@@ -1,6 +1,6 @@
 import {classicTrialId} from './trial-bank.mjs?v=trial-tickets-1';
 import {printerBrief,printerLead,printerChoice,rollMath,trialOffer} from './printer-trial.mjs?v=trial-tickets-1';
-import {initVirality} from './viral-ui.mjs?v=trial-tickets-1';
+import {initVirality} from './viral-ui.mjs?v=one-trial-1';
 import {done,modeName,resultFor,playable} from './viral-runs.mjs?v=trial-tickets-1';
 import {award} from './viral-content.mjs';
 import {themes,getTheme} from './themes.mjs?v=hero-d20-1';
@@ -133,8 +133,7 @@ function controls(){
  $('overviewStatus').hidden=!r;
  $('deskWarning').innerHTML=active?warning(r):'';
  $('trial').hidden=!fresh;$('start').hidden=!fresh;$('resume').hidden=fresh;$('suggested').hidden=focus!=='after-shift';
- $('queueFull').hidden=fresh;$('practice').hidden=fresh;
- $('practice').textContent=slotState(slots.get('trial'))==='resume'?'Resume trial shift':'Try another one-ticket shift';
+ $('queueFull').hidden=fresh;
  $('resume').classList.toggle('primary',active);
  $('focusIcon').setAttribute('href',fresh?'#i-printer':active?'#i-ticket':'#i-check');
  if(active){
@@ -236,7 +235,6 @@ function show(title,body){
 }
 $('closeModal').onclick=()=>modal.close();
 $('start').onclick=$('queueFull').onclick=()=>startRequest(false);
-$('practice').onclick=()=>$('trial').click();
 $('suggested').onclick=()=>launchAssignment(saved?.run);
 function resume(entry=saved,{review=false}={}){
  if(!entry)return;
