@@ -1,3 +1,4 @@
+import {printerBrief,printerChoice} from './printer-trial.mjs';
 import {allTickets,bank,approaches,makeSeed} from './engine.mjs';
 import {award,packs} from './viral-content.mjs';
 import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs';
@@ -51,7 +52,7 @@ export function initVirality({show,start,getRun,getTheme}){
   const t=ticketById.get(run.deck[0]);
   const hasReceipt=Array.isArray(c.moves)&&c.moves.length===run.deck.length;
   if(c.scene!==undefined){poll(c,run);return;}
-  show(short(c)??'Challenge','<p>'+esc(c.intro??(hasReceipt?(c.name||'A challenger')+' finished this shift. Play the same tickets, then compare your reviews.':'Same tickets. Same rolls. What would you do differently?'))+'</p><div class="logrow"><strong>'+esc(t.title)+'</strong><p>'+esc(t.brief)+'</p></div><div class="end-actions"><button class="primary" id="takeChallenge">'+(run.deck.length===1?'Play this ticket':'Accept this shift')+'</button>'+(hasReceipt?'<button id="importReceipt">Add receipt to current shift</button>':'')+'</div><p id="shareStatus" role="status"></p>');
+  show(short(c)??'Challenge','<p>'+esc(c.intro??(hasReceipt?(c.name||'A challenger')+' finished this shift. Play the same tickets, then compare your reviews.':'Same tickets. Same rolls. What would you do differently?'))+'</p><div class="logrow"><strong>'+esc(t.title)+'</strong><p>'+esc(c.mode==='trial'?printerBrief:t.brief)+'</p></div><div class="end-actions"><button class="primary" id="takeChallenge">'+(run.deck.length===1?'Play this ticket':'Accept this shift')+'</button>'+(hasReceipt?'<button id="importReceipt">Add receipt to current shift</button>':'')+'</div><p id="shareStatus" role="status"></p>');
   $('takeChallenge').onclick=()=>{const prior=getRun();
    if(prior&&!done(prior)){
     if(same(prior,run)){
@@ -74,8 +75,9 @@ export function initVirality({show,start,getRun,getTheme}){
  function poll(c,run){
   const t=ticketById.get(run.deck[c.scene]);
   if(!t){show('Poll unavailable','<p>This ticket is not in the linked shift.</p>');return;}
-  const actions=[t.safe,t.bold,'Hand off to '+t.lead];
-  show('What would you do?','<p><strong>'+esc(t.title)+'</strong> · '+esc(t.brief)+'</p>'+
+  const printer=c.mode==='trial'&&t.id==='d1-1';
+  const actions=printer?approaches.map(a=>printerChoice(a.id).action):[t.safe,t.bold,'Hand off to '+t.lead];
+  show('What would you do?','<p><strong>'+esc(t.title)+'</strong> · '+esc(printer?printerBrief:t.brief)+'</p>'+
    (c.vote?'<p class="result">This reply voted: '+esc(approaches.find(a=>a.id===c.vote)?.name)+'</p>':'<div class="share-stack">'+approaches.map((a,i)=>'<button data-vote="'+a.id+'">'+esc(actions[i])+'</button>').join('')+'</div>')+
    (c.moves?'<details><summary>Reveal the sender’s decision and result</summary><p>'+esc((()=>{try{const e=receiptRun(c,c.moves).entries[c.scene];return e?e.action+' · Rolled '+e.face+' · '+e.label:'Not yet played.';}catch{return 'Not available.';}})())+'</p></details>':'')+
    '<div class="end-actions"><button id="startFromPoll">Play the shift</button></div>'+cleanLink('Votes travel in a reply link. Nothing is submitted or tallied on a server.'));

@@ -1,3 +1,4 @@
+import {printerOutcome} from './printer-trial.mjs';
 import {bank} from './shift-bank.mjs';
 import {extraTickets,payoff} from './viral-content.mjs';
 export {bank};
@@ -76,8 +77,9 @@ export function resolve(run,id,assist=false){
  }
  if(face===20)points++;
  const action=id==='careful'?t.safe:id==='bold'?t.bold:'Hand off to '+t.lead;
- const entry={id:t.id,title:t.title,action,approach:id,face,bonus,total,target:t.difficulty,label,summary,points,heat,trust,assist,closed:hit&&id!=='handoff'};
- entry.summary=payoff(t,face,entry);
+ let entry={id:t.id,title:t.title,action,approach:id,face,bonus,total,target:t.difficulty,label,summary,points,heat,trust,assist,closed:hit&&id!=='handoff'};
+ if(run.config?.mode==='trial'&&t.id==='d1-1')entry=printerOutcome(entry);
+ else entry.summary=payoff(t,face,entry);
  return {...run,help:run.help-Number(assist),points:run.points+points,heat:run.heat+heat,trust:run.trust+trust,entries:[...run.entries,entry]};
 }
 export function review(r){

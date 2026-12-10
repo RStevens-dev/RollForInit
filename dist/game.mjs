@@ -1,3 +1,4 @@
+import {printerBrief,printerLead,printerChoice,rollMath} from './printer-trial.mjs';
 import {initVirality} from './viral-ui.mjs';
 import {done,modeName,restoreRun,resultFor} from './viral-runs.mjs';
 import {award} from './viral-content.mjs';
@@ -77,7 +78,7 @@ function render(){
  const top=progress();
  if(phase==='result'){
   const e=run.entries.at(-1);
-  box.innerHTML=top+'<div class="card roll-result"><div class="stage"><div class="verdict"><span class="tag">TICKET '+run.entries.length+' OF '+run.deck.length+' · RESULT</span><h2 tabindex="-1">Rolled '+e.face+' · '+esc(e.label)+'</h2><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p><div class="result '+(!e.points?'bad':'')+'"><small>D20 '+e.face+' + '+e.bonus+' = '+e.total+' / TARGET '+e.target+'</small><strong>+'+e.points+' points · +'+e.trust+' trust · +'+e.heat+' heat</strong></div><div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.deck.length===10?'Read my probation review':'Read my shift review'):'Take the next ticket')+'</button><button data-act="ticketShare">Share this ticket</button></div></div>'+die(e.face)+'</div>'+stats()+'</div>';return;
+  box.innerHTML=top+'<div class="card roll-result"><div class="stage"><div class="verdict"><span class="tag">TICKET '+run.entries.length+' OF '+run.deck.length+' · RESULT</span><h2 tabindex="-1">Rolled '+e.face+' · '+esc(e.label)+'</h2><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p><p class="score-note">You chose: '+esc(e.action)+'</p><div class="result '+(!e.points?'bad':'')+'"><small>'+rollMath(e)+'</small><strong>+'+e.points+' points · +'+e.trust+' trust · +'+e.heat+' heat</strong></div><div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.deck.length===10?'Read my probation review':'Read my shift review'):'Take the next ticket')+'</button><button data-act="ticketShare">Share this ticket</button></div></div>'+die(e.face)+'</div>'+stats()+'</div>';return;
  }
  if(done(run)){
   const v=resultFor(run);
@@ -85,8 +86,14 @@ function render(){
   box.innerHTML=top+'<div class="card"><div class="review-stamp">'+v.grade+'</div><div class="eyebrow">'+(run.deck.length===10?'DEV’S PROBATION REVIEW':'DEV’S SHORT-SHIFT REPORT')+'</div><h2 tabindex="-1">'+v.title+'</h2><p><strong>'+v.sub+'</strong></p>'+(run.deck.length===10?'<span class="tag">'+esc(award(run))+'</span>':'')+'<p>'+v.note+'</p>'+stats()+'<div class="result"><strong>'+v.closed+' of '+run.deck.length+' tickets closed</strong><p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to your lead · '+run.entries.filter(e=>e.face===20).length+' natural 20s</p></div><div class="action-bar"><button data-act="reviewShare" class="primary">Share my review</button><button data-act="challenge">Send Same Shift Challenge</button><button data-act="compare">Compare results</button><button data-act="new">Clock in for a full shift</button><button data-act="copy">Copy shift code</button><span id="copyStatus" role="status"></span></div><details class="face-detail"><summary>Open the complete ticket record</summary>'+log(run)+'</details></div>';return;
  }
  const t=currentTicket(run),index=run.entries.length,[beat,line]=beats[index];
- const lead=run.config?.mode==='trial'?'One page before close. Pick a move and roll.':run.config?.intro&&index===0?run.config.intro:line;
- box.innerHTML=top+'<aside class="huddle"><strong>DEV · '+(run.deck.length===10?beat:modeName(run.config?.mode).toUpperCase())+'</strong>'+esc(lead)+'</aside><div class="card"><div class="stage"><div><span class="tag">TICKET '+(index+1)+' OF '+run.deck.length+' / '+esc(t.desk.toUpperCase())+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2><p>'+esc(t.brief)+'</p></div>'+die()+'</div>'+stats()+'<div class="eyebrow">CHOOSE YOUR RESPONSE</div><div class="shift-choices">'+approaches.map(a=>'<button class="shift-choice" data-move="'+a.id+'" aria-pressed="'+(move===a.id)+'"><span class="eyebrow">'+a.name+'</span><strong>'+esc(a.id==='careful'?t.safe:a.id==='bold'?t.bold:'Hand off to '+t.lead)+'</strong><small>'+a.hint+' · +'+a.bonus+'</small></button>').join('')+'</div><div class="action-bar"><button class="primary" data-act="roll" '+(!move?'disabled':'')+'>Roll d20</button><button class="assist" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'>Call Dev +3 ('+run.help+' left)</button><span class="score-note" id="target">Target '+t.difficulty+(move?' · bonus +'+(approaches.find(a=>a.id===move).bonus+(help?3:0)):'')+'</span></div></div>';
+ const printer=run.config?.mode==='trial';
+ const lead=printer?printerLead:run.config?.intro&&index===0?run.config.intro:line;
+ box.innerHTML=top+'<aside class="huddle"><strong>DEV · '+(run.deck.length===10?beat:modeName(run.config?.mode).toUpperCase())+'</strong>'+esc(lead)+'</aside><div class="card"><div class="stage"><div><span class="tag">TICKET '+(index+1)+' OF '+run.deck.length+' / '+esc(t.desk.toUpperCase())+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2><p>'+esc(printer?printerBrief:t.brief)+'</p></div>'+die()+'</div>'+stats()+'<div class="eyebrow">CHOOSE YOUR RESPONSE</div><div class="shift-choices">'+approaches.map(a=>{
+ const c=printer?printerChoice(a.id):null;
+ const action=c?.action??(a.id==='careful'?t.safe:a.id==='bold'?t.bold:'Hand off to '+t.lead);
+ return '<button class="shift-choice" data-move="'+a.id+'" aria-pressed="'+(move===a.id)+'">'+
+  '<strong>'+esc(action)+'</strong><small>'+esc(c?.hint??a.hint)+' · +'+a.bonus+'</small></button>';
+ }).join('')+'</div><div class="action-bar"><button class="primary" data-act="roll" '+(!move?'disabled':'')+'>Roll d20</button><button class="assist" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'>Call Dev +3 ('+run.help+' left)</button><span class="score-note" id="target">Target '+t.difficulty+(move?' · bonus +'+(approaches.find(a=>a.id===move).bonus+(help?3:0)):'')+'</span></div></div>';
 }
 box.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
