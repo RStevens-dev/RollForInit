@@ -1,31 +1,84 @@
-import {tickets, scenes, reactions} from './tickets.mjs';
-export {tickets, scenes};
-export const totalPaths=tickets.reduce((n,t)=>n+t.beats.length,0);
-export const rollDie=(rng=Math.random)=>1+Math.floor(rng()*20);
-export const tier=n=>n===1?'Critical failure':n<=5?'Disaster':n<=10?'Trouble':n<=15?'Complication':n<=19?'Breakthrough':'Natural twenty';
-export function begin(ticket,face){
- if(!Number.isInteger(ticket)||!tickets[ticket]||!Number.isInteger(face)||face<1||face>20)throw Error('Invalid opening');
- return {ticket,face,stage:0,fix:face<=5?0:face<=14?1:2,heat:face<=5?3:face<=14?2:1,trust:face>=16?2:1,history:[]};
+import {bank} from './shift-bank.mjs';
+export {bank};
+export const shiftSize=10;
+export const beats=[
+ ["CLOCK IN","I’m Dev, your shift lead. Read the incoming ticket, pick a response, then roll to see what happens. I’ll be right here."],
+ ["FIND YOUR FEET","That first ticket is in the books. Don’t confuse a good roll with a good process."],
+ ["THE FIRST WAVE","The queue is warming up. Fixing the issue is useful. Leaving the next person a clue is better."],
+ ["THE SIDE QUEST","Someone has called their ticket ‘just a quick thing.’ They always do."],
+ ["THE LUNCH RUSH","Five people have one small question. All of them are standing behind you."],
+ ["MIDSHIFT CHECK","Halfway through. The review counts good handoffs, not just closed tickets."],
+ ["AFTER LUNCH","If you call your lead for help, it has to be before you roll. Save help for a check that matters."],
+ ["THE AFTERNOON SPIKE","Nobody remembers a calm afternoon. Try to give them one anyway."],
+ ["THE HOMESTRETCH","Two tickets to go. Fast solves can get credit, but the heat shows up in your review."],
+ ["FINAL CALL","Last ticket. Whatever happens, leave the next shift something they can work with."]
+];
+export const approaches=[
+ {id:'careful',name:'Work the process',hint:'Lower risk. Builds trust.',bonus:3},
+ {id:'bold',name:'Try the quick fix',hint:'Harder check. Better payoff, more heat.',bonus:0},
+ {id:'handoff',name:'Make a clean handoff',hint:'Won’t fully close it. Earns trust and keeps heat down.',bonus:5}
+];
+function hash(text) {
+ let h=2166136261;
+ for(const c of text)h=Math.imul(h^c.codePointAt(0),16777619);
+ return h>>>0;
 }
-export function step(run,choice,face){
- const row=scenes[run.stage]?.options[choice];
- if(!row||!Number.isInteger(face)||face<1||face>20)throw Error('Invalid check');
- const [name,skill,,r,p,t]=row;
- const bonus=skill==='Wits'?Math.min(3,run.fix):skill==='Nerve'?Math.min(3,run.trust):Math.max(0,3-run.heat);
- const total=face+bonus;
- const result=face===20||face!==1&&total>=15?0:face!==1&&total>=9?1:2;
- const clamp=n=>Math.min(12,Math.max(0,n));
- const fix=clamp(run.fix+(result===0?r:result===1?Math.floor(r/2):0));
- const heat=clamp(run.heat+(result===0?-1:result===1?1:3)+(skill==='Nerve'&&choice===1&&run.stage===1?1:0));
- const trust=clamp(run.trust+(result===0?t:result===1?Math.floor(p/3):t<0?t:0)-(result===2?1:0));
- const entry={name,skill,face,bonus,total,result,text:reactions[run.stage][skill][result]};
- return {...run,fix,heat,trust,stage:run.stage+1,history:[...run.history,entry]};
+function rng(seed) {
+ let a=hash(seed);
+ return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};
 }
-export function ending(r){
- if(r.fix>=6&&r.trust>=4)return ['Office Legend','The fix holds. The next person has instructions. For once, nobody needs to know your personal number.'];
- if(r.fix>=6&&r.heat<=6)return ['Ticket Closed','The fix survives the retest. You close the ticket and leave before anyone can offer you another one.'];
- if(r.fix>=6)return ['It Works. Don’t Ask.','The office is back on its feet. Your inbox, on the other hand, has acquired a lasting problem.'];
- if(r.trust>=5)return ['Best Handoff','It isn’t fully fixed, but the next shift has a plan, a record, and a good reason not to repeat your decisions.'];
- if(r.fix>=3)return ['Temporary Workaround','Everyone can finish the day. Somewhere, a new ticket is already being drafted.'];
- return ['Escalated to Monday','You did not fix it. You did leave enough evidence that nobody can claim it was working when you got there.'];
+export function makeSeed(){
+ const bytes=new Uint8Array(6);globalThis.crypto.getRandomValues(bytes);
+ return Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+export const validSeed=s=>typeof s==='string'&&/^[0-9A-F]{12}$/i.test(s);
+export function route(seed) {
+ if(!validSeed(seed))throw Error('Invalid shift code');
+ const rand=rng('route:'+seed.toUpperCase()), deck=bank.map(t=>t.id);
+ for(let i=deck.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+ return deck.slice(0,shiftSize);
+}
+export const seededFace=(seed,slot)=>1+Math.floor(rng('d20:'+seed.toUpperCase()+':'+slot)()*20);
+export const currentTicket=run=>bank.find(t=>t.id===run.deck[run.entries.length]);
+export function createShift(seed=makeSeed()) {
+ if(!validSeed(seed))throw Error('Invalid shift code');
+ const code=seed.toUpperCase();return {seed:code,deck:route(code),entries:[],help:2,points:0,trust:0,heat:0};
+}
+export function resolve(run,id,assist=false){
+ const move=approaches.find(a=>a.id===id),t=currentTicket(run);
+ if(!move||!t||assist&&run.help<1)throw Error('Check unavailable');
+ const face=seededFace(run.seed,run.entries.length), bonus=move.bonus+(assist?3:0), total=face+bonus;
+ const hit=face===20||face!==1&&total>=t.difficulty;
+ const near=!hit&&face!==1&&total>=t.difficulty-3;
+ let label,summary,points,heat,trust;
+ if(id==='handoff'){
+  if(hit){label='CLEAN HANDOFF';summary=t.lead+' accepts the handoff with a named owner and next step.';points=2;heat=0;trust=3;}
+  else {label=near?'PARTIAL HANDOFF':'FOLLOW-UP NEEDED';summary=near?'You found an owner, but they still need one more detail.':'The owner is unavailable. Your notes keep this from disappearing.';points=near?1:0;heat=near?0:1;trust=near?2:1;}
+ }else if(hit){
+  label=face===20?'NATURAL 20 · CLOSED':'TICKET CLOSED';
+  summary=id==='careful'?'You test the change, confirm recovery, and leave a short note.':'The quick fix holds. It gets the team moving before they lose more time.';
+  points=id==='bold'?4:3;heat=id==='bold'?1:0;trust=id==='careful'?2:1;
+ }else if(near){
+  label='WORKAROUND ONLY';summary=id==='careful'?'The symptoms ease. You mark what still needs a proper fix.':'You buy the team time. The underlying issue still needs attention.';
+  points=1;heat=id==='bold'?2:1;trust=id==='careful'?1:0;
+ }else{
+  label=face===1?'NATURAL 1 · SETBACK':'SETBACK';
+  summary=id==='careful'?'The test tells you what does not work. You roll back and record it.':'It looked good in the moment. Now the same ticket is back in your queue.';
+  points=0;heat=id==='bold'?4:2;trust=0;
+ }
+ if(face===20)points++;
+ const action=id==='careful'?t.safe:id==='bold'?t.bold:'Hand off to '+t.lead;
+ const entry={id:t.id,title:t.title,action,approach:id,face,bonus,total,target:t.difficulty,label,summary,points,heat,trust,assist,closed:hit&&id!=='handoff'};
+ return {...run,help:run.help-Number(assist),points:run.points+points,heat:run.heat+heat,trust:run.trust+trust,entries:[...run.entries,entry]};
+}
+export function review(r){
+ if(r.entries.length!==shiftSize)throw Error('Shift incomplete');
+ const closed=r.entries.filter(e=>e.closed).length;
+ if(r.points>=26&&r.trust>=13&&r.heat<=12)return {title:'Probation passed',sub:'Permanent badge approved',note:'You moved the queue and left people a good record. Keep that balance on the next shift.',closed,grade:'PASS'};
+ if(r.points>=16||r.trust>=16)return {title:'Probation extended',sub:'Scheduled for one more shift',note:r.heat>12?'You got things moving, but the quick fixes left enough follow-up to worry your lead.':'You kept things under control. Your lead wants to see more tickets fully resolved before signing off.',closed,grade:'EXTEND'};
+ return {title:'Back to shadowing',sub:'Your badge still says trainee',note:'The queue got ahead of you. On the next shift, try the process first and spend help before your hardest checks.',closed,grade:'SHADOW'};
+}
+export function restore(data){
+ if(!data||!validSeed(data.seed)||!Array.isArray(data.moves)||data.moves.length>shiftSize)throw Error('Invalid save');
+ return data.moves.reduce((r,m)=>resolve(r,m.id,m.assist===true),createShift(data.seed));
 }

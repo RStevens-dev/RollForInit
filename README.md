@@ -1,23 +1,22 @@
-# Roll For Init: The Office Dungeon
+# Roll For Init: Your First Shift
 
-A solo browser game inspired by [Earlio’s office-printer d20](https://www.tiktok.com/@earlioessen/video/7717426151261490463). The writing, art, and additional incidents are original to this project.
+A solo office RPG inspired by [Earlio’s office-printer d20](https://www.tiktok.com/@earlioessen/video/7717426151261490463). Clock in, take ten incoming tickets, and earn a permanent badge (or don’t).
 
-Pick one of six office incidents and roll a d20. Each face has its own authored opening, for **120 distinct starting paths**. Then make three choices. Your rolls and your Fix, Heat, and Credit scores determine one of six endings. The spoiler-free logbook is stored in your browser.
+The game deals ten different incidents from a bank of **100 authored problems**. You can work the process, try a quick fix, or hand off cleanly. Roll an animated d20 to resolve each response. You get two calls to your shift lead for +3. The probation review weighs points, trust, and heat.
 
-## Run it
+A 12-character shift code reproduces the ticket order and die results. Your choices still change outcomes. The browser saves your current shift after each roll; no databases, accounts, or server-side game state are needed. Reduced-motion preferences skip the tumbling animation.
 
-No framework or dependency install. From this directory:
+## Run it locally
 
 ```sh
 python3 -m http.server 8000 --directory dist
-node --test
 ```
 
-Open `http://localhost:8000` after starting the server. The game source is in `dist/`; that directory is also ready for any static web host.
+Open `http://localhost:8000`. Run rule and content checks with `node --test`.
 
-- `dist/tickets.mjs`: opening tables and scene writing
-- `dist/engine.mjs`: pure game rules
-- `dist/game.mjs`: browser interface, rolls, and logbook
-- `dist/index.html` and `dist/style.css`: page, original vector art, and responsive styles
+- `dist/shift-bank.mjs`: incident bank, grouped by desk.
+- `dist/engine.mjs`: seeded shuffle, dice, scoring, and review.
+- `dist/game.mjs`: guided flow, animated roll, browser save, and review UI.
+- `dist/index.html` and `dist/style.css`: responsive layout and artwork.
 
-Nothing is sent to a server when you play. Your logbook is browser-local.
+The `dist/` folder can be served by any static web host.
