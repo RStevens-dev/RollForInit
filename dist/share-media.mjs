@@ -52,10 +52,14 @@ export function makeCard(input){
  const {c,draw}=drawing(input,1080,1080);draw();
  return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Image export failed. The challenge link still works.')),'image/png'));
 }
+export function canMakeClip(){
+ return typeof globalThis.MediaRecorder==='function'
+   && typeof globalThis.HTMLCanvasElement?.prototype.captureStream==='function';
+}
 export async function makeClip(input){
  const {c,draw}=drawing(input,720,1280,0);
  const fail='This browser cannot record a clip. You can still save the receipt image.';
- if(!c.captureStream||typeof MediaRecorder!=='function')throw Error(fail);
+ if(!canMakeClip())throw Error(fail);
  draw(0);const stream=c.captureStream(30);
  const type=['video/mp4','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported?.(m));
  let rec;try{rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:2200000}:undefined);}

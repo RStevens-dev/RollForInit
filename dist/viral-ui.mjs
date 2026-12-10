@@ -1,8 +1,8 @@
-import {allTickets,approaches,makeSeed} from './engine.mjs';
+import {allTickets,bank,approaches,makeSeed} from './engine.mjs';
 import {award,packs} from './viral-content.mjs';
 import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs';
 import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs';
-import {makeCard,makeClip,saveBlob,shareLink} from './share-media.mjs';
+import {canMakeClip,makeCard,makeClip,saveBlob,shareLink} from './share-media.mjs';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const ticketById=new Map(allTickets.map(x=>[x.id,x]));
@@ -16,18 +16,17 @@ const short=c=>c.title??(c.mode==='pack'?packs.find(x=>x.id===c.pack)?.title:mod
 const signed=n=>(n>0?'+':'')+n;
 export function initVirality({show,start,getRun,getTheme}){
  let inbound=null, roster=[], actor='You', ranking='points', polls=new Map();
- const metrics={opens:0,starts:0,finishes:0,shares:0,saves:0,reshares:0};
  const chooser=(names)=>names.map((x,i)=>'<option value="'+esc(x.id)+'" '+(!i?'selected':'')+'>'+esc(x.title)+'</option>').join('');
- const opt=ticketById.size?[...ticketById.values()].sort((a,b)=>a.desk.localeCompare(b.desk)||a.title.localeCompare(b.title)):[];
+ const opt=[...bank].sort((a,b)=>a.desk.localeCompare(b.desk)||a.title.localeCompare(b.title));
  function status(message){const el=$('shareStatus');if(el)el.textContent=message;}
  async function send({text,url,files=[]}){
   const field=$('manualShare');if(field)field.value=url;
   const r=await shareLink({text,url,files});
-  if(r.method==='share'||r.method==='copy'){metrics.shares++;if(inbound)metrics.reshares++;status(r.method==='share'?'Shared.':'Copied to your clipboard.');}
+  if(r.method==='share'||r.method==='copy'){status(r.method==='share'?'Shared.':'Copied to your clipboard.');}
   if(r.method==='manual'){const out=$('manualShare');if(out){out.closest('details').open=true;out.value=url;out.focus();out.select();}status('Select and copy the link.');}
  }
  function begin(config={},opponent=null){
-  const r=playable(config);inbound=opponent;roster=[];polls=new Map();start(r);metrics.starts++;
+  const r=playable(config);inbound=opponent;roster=[];polls=new Map();start(r);
  }
  function actualRivals(run){
   const rows=[];
@@ -49,12 +48,21 @@ export function initVirality({show,start,getRun,getTheme}){
  }
  function intro(c){
   let run;try{run=playable(c);}catch{show('Challenge unavailable','<p>This link names tickets that are not in this version of the game.</p>');return;}
-  metrics.opens++;
   const t=ticketById.get(run.deck[0]);
   const hasReceipt=Array.isArray(c.moves)&&c.moves.length===run.deck.length;
   if(c.scene!==undefined){poll(c,run);return;}
   show(short(c)??'Challenge','<p>'+esc(c.intro??(hasReceipt?(c.name||'A challenger')+' finished this shift. Play the same tickets, then compare your reviews.':'Same tickets. Same rolls. What would you do differently?'))+'</p><div class="logrow"><strong>'+esc(t.title)+'</strong><p>'+esc(t.brief)+'</p></div><div class="end-actions"><button class="primary" id="takeChallenge">'+(run.deck.length===1?'Play this ticket':'Accept this shift')+'</button>'+(hasReceipt?'<button id="importReceipt">Add receipt to current shift</button>':'')+'</div><p id="shareStatus" role="status"></p>');
-  $('takeChallenge').onclick=()=>{const prior=getRun();if(prior&&!done(prior)&&!same(prior,run)&&!confirm('Replace this browser’s current saved shift?'))return;$('modal').close();begin(c,c);};
+  $('takeChallenge').onclick=()=>{const prior=getRun();
+   if(prior&&!done(prior)){
+    if(same(prior,run)){
+     inbound=c;$('modal').close();start(prior);return;
+    }
+    show('Replace the current shift?','<p>Your unfinished shift is saved in this browser. Starting this challenge replaces that save.</p><div class="end-actions"><button id="replaceShift" class="primary">Replace save and play</button><button id="keepShift">Keep my current shift</button></div>');
+    $('replaceShift').onclick=()=>{$('modal').close();begin(c,c);};
+    $('keepShift').onclick=()=>$('modal').close();
+    return;
+   }
+   $('modal').close();begin(c,c);};
   if($('importReceipt'))$('importReceipt').onclick=()=>addReceipt(c,getRun());
  }
  function addReceipt(c,r){
@@ -126,13 +134,13 @@ export function initVirality({show,start,getRun,getTheme}){
   show(kind==='invite'?'Send a spoiler-free challenge':kind==='review'?'Share your probation review':'Share this ticket',
    (own?'<label for="alias">Nickname included in result links</label><input id="alias" maxlength="28" autocomplete="off" value="'+esc(actor)+'">':'')+
    '<div class="share-stack"><button class="primary" id="shareNow">Share link</button><button id="imageSave">Save '+(kind==='invite'?'challenge card':'receipt image')+'</button><button id="imageShare" hidden>Share saved card</button>'+
-   (kind==='ticket'?'<button id="clipSave">Export vertical roll clip</button><button id="pollShare">Ask friends what they’d do</button>':'')+'</div>'+
+   (kind==='ticket'?''+(canMakeClip()?'<button id="clipSave">Export vertical roll clip</button>':'')+'<button id="pollShare">Ask friends what they’d do</button>':'')+'</div>'+
    '<p>Linked results are intentionally shareable. Don’t add real names or private details. The game site’s access settings still apply.</p>'+cleanLink('The clips and cards are generated in this browser.'));
   const withName=()=>({...c,...(own?{name:(actor=($('alias')?.value.trim().replace(/[\x00-\x1f\x7f]/g,'')||'Player')).slice(0,28)}:{})});
   $('manualShare').value=urlFor(c);
   $('shareNow').onclick=()=>send({text:teaser,url:urlFor(withName())});
-  $('imageSave').onclick=async()=>{try{const blob=await makeCard(card), filename=saveBlob(blob,'roll-for-init-'+kind+'.png');metrics.saves++;status('Image saved.');const direct=$('imageShare');if(direct&&typeof navigator.share==='function'){direct.hidden=false;direct.onclick=()=>send({text:teaser,url:urlFor(withName()),files:[new File([blob],filename,{type:blob.type})]});}}catch(e){status(e.message);}};
-  if($('clipSave'))$('clipSave').onclick=async()=>{const b=$('clipSave');b.disabled=true;status('Recording a short, captioned clip…');try{const clip=await makeClip(card);saveBlob(clip,'roll-for-init-roll.webm');metrics.saves++;status('Clip saved.');}catch(e){status(e.message);}finally{b.disabled=false;}};
+  $('imageSave').onclick=async()=>{try{const blob=await makeCard(card), filename=saveBlob(blob,'roll-for-init-'+kind+'.png');status('Image saved.');const direct=$('imageShare');if(direct&&typeof navigator.share==='function'){direct.hidden=false;direct.onclick=()=>send({text:teaser,url:urlFor(withName()),files:[new File([blob],filename,{type:blob.type})]});}}catch(e){status(e.message);}};
+  if($('clipSave'))$('clipSave').onclick=async()=>{const b=$('clipSave');b.disabled=true;status('Recording a short, captioned clip…');try{const clip=await makeClip(card);saveBlob(clip,'roll-for-init-roll.webm');status('Clip saved.');}catch(e){status(e.message);}finally{b.disabled=false;}};
   if($('pollShare'))$('pollShare').onclick=()=>send({text:'What would you do about this ticket?',url:urlFor({...withName(),scene:at})});
  }
  function deckBuilder(){
@@ -155,16 +163,10 @@ export function initVirality({show,start,getRun,getTheme}){
  $('daily').onclick=()=>intro({mode:'daily',seed:dailySeed(),title:'The Daily Shift'});
  $('friday').onclick=()=>intro({mode:'friday',seed:fridaySeed(),title:'Friday at 4:57',intro:'Three tickets between you and the weekend. The route resets each Friday UTC.'});
  $('create').onclick=deckBuilder;$('import').onclick=()=>importLink();
- $('packs').onclick=()=>{show('Incident packs','<div class="share-stack">'+packs.map(p=>'<button data-pack="'+p.id+'"><strong>'+p.title+'</strong><small>'+p.description+'</small></button>').join('')+'</div>');$('modalBody').querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>intro({mode:'pack',seed:makeSeed(),pack:b.dataset.pack}));};
- $('submitStory').onclick=()=>{
-  show('Draft an incident','<p>Replace identifying details, including names, employers, client information, and screenshots. Exporting only saves a local draft. It doesn’t submit or publish anything.</p><form id="storyForm"><label for="storyTitle">Incident title</label><input id="storyTitle" required maxlength="72"><label for="storyCopy">Anonymized problem</label><textarea id="storyCopy" required maxlength="700"></textarea><label for="storyCredit">Optional handle for credit if accepted later</label><input id="storyCredit" maxlength="40"><label class="roll-preference"><input type="checkbox" required> I removed private and identifying details</label><button class="primary">Download incident draft</button></form>');
-  $('storyForm').onsubmit=e=>{e.preventDefault();saveBlob(new Blob([JSON.stringify({title:$('storyTitle').value.trim(),problem:$('storyCopy').value.trim(),credit:$('storyCredit').value.trim()},null,2)],{type:'application/json'}),'roll-for-init-incident.json');};
- };
  $('shareTrial').onclick=()=>{
   show('Share the Printer Trial','<p>One printer. One choice. One roll.</p><button id="shareNow" class="primary">Share trial link</button>'+cleanLink());
   $('manualShare').value=trialLink;$('shareNow').onclick=()=>send({text:'Can you fix the printer in one roll?',url:trialLink});
  };
- $('shareMetrics').onclick=()=>show('Session counters','<p>Counts actions on this page only. No analytics service, cross-player tracking, or saved metrics.</p><dl>'+Object.entries(metrics).map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>');
  function acceptDirect(){
   const c=decodeChallenge(location.hash);
   if(c){intro(c);return;}
@@ -173,7 +175,7 @@ export function initVirality({show,start,getRun,getTheme}){
  }
  window.addEventListener('hashchange',acceptDirect);
  acceptDirect();
- return {sharePanel,compare,finish:()=>metrics.finishes++,startFull:()=>begin(),startCode:seed=>begin({seed}),handleResume:()=>{inbound=null;roster=[];polls=new Map();},copyTrial:()=>send({text:'Try the one-roll Printer Trial.',url:trialLink}),spectator(){
+ return {sharePanel,compare,startFull:()=>begin(),startCode:seed=>begin({seed}),handleResume:()=>{inbound=null;roster=[];polls=new Map();},copyTrial:()=>send({text:'Try the one-roll Printer Trial.',url:trialLink}),spectator(){
   const on=document.documentElement.classList.toggle('spectator');
   document.querySelectorAll('[data-act="spectator"]').forEach(x=>x.setAttribute('aria-pressed',String(on)));
  }};

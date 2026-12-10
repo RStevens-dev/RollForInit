@@ -25,3 +25,14 @@ test('poll replies can distinguish independent votes for the same choice',()=>{
  assert.equal(decodeChallenge(encodeChallenge(c)).ballot,c.ballot);
  assert.notEqual(encodeChallenge(c),encodeChallenge({...c,ballot:'112233445567'}));
 });
+
+test('all entry pages omit retired controls and unavailable video is detectable',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const {canMakeClip}=await import('../dist/share-media.mjs');
+ for(const path of ['index.html','trial/index.html','challenge/index.html']){
+  const html=await readFile(new URL('../dist/'+path,import.meta.url),'utf8');
+  assert.doesNotMatch(html,/id="(?:packs|submitStory|shareMetrics)"/);
+  assert.match(html,/id="trial"/);
+ }
+ assert.equal(canMakeClip(),false);
+});

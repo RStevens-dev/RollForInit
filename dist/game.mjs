@@ -111,7 +111,6 @@ box.addEventListener('click',async e=>{
 function playRoll(){
  // Commit and paint the result before handing anything to a visual renderer.
  run=resolve(run,move,help);
- if(done(run))viral.finish();
  const entry=run.entries.at(-1);
  phase='result';save();render();
  const verdict=box.querySelector('.verdict h2');
