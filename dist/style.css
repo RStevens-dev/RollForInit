@@ -518,3 +518,27 @@ body:has(#run:not([hidden])) .top-progress { display: none; }
  .trial-offer { grid-template-columns: minmax(0,1fr); }
  .offer-brochure { display: none; }
 }
+
+/* Keep the next action and the verdict together, especially on handheld screens. */
+.review-toolbar { margin-block-end: .4rem; }
+.review-toolbar button { min-height: 44px; }
+.performance-review { max-width: 46rem; min-width: 0; overflow-wrap: anywhere; }
+.performance-review .review-label { margin-bottom: .4rem; }
+.review-summary { margin: .2rem 0 .45rem; color: var(--muted); }
+.review-count { margin: 0; font-size: 1rem; }
+.review-actions { margin: .8rem 0 .65rem; }
+.review-drawer { margin: 0; width: 100%; }
+.review-drawer summary { padding-block: .6rem; }
+.review-drawer > p { margin: .4rem 0; }
+.phone-office-context { display: none; }
+.linked-ticket details { margin: .25rem 0 0; font-size: .875rem; }
+.linked-ticket details p { margin: .2rem 0; }
+@media (max-width: 560px) {
+ .performance-review .review-actions { display: flex; align-items: stretch; flex-wrap: wrap; gap: .45rem; }
+ .performance-review .review-actions .primary { width: 100%; }
+ .office-context { display: none; }
+ .phone-office-context { display: block; margin: .3rem 0 .1rem; color: var(--muted); font-size: .875rem; }
+ .phone-office-context summary { min-height: 44px; padding-block: .55rem; box-sizing: border-box; }
+ .phone-office-context p { margin: .2rem 0; }
+ .on-review:not(.test-mode) .test-dock { display: none; }
+}

@@ -1,22 +1,23 @@
-import {linkedChoices,linkedUpdate} from './ticket-chains.mjs?v=p4-1';
+import {emptyCallbackQueue,rememberCallbacks} from './callback-queue.mjs?v=p5-1';
+import {linkedChoices,linkedUpdate} from './ticket-chains.mjs?v=p5-1';
 import {officeContext,localSetting,timeAwareBrief} from './office-clock.mjs?v=office-story-1';
 import {lastTicketPayoff,sceneFollowUp} from './shift-finale.mjs?v=office-story-1';
 import {wildcardChoice} from './wild-tickets.mjs?v=office-story-1';
 import {firstFullTrialIntro,openingBrief} from './trial-callbacks.mjs?v=office-story-1';
 import {classicTrialId} from './trial-bank.mjs?v=trial-tickets-1';
 import {printerBrief,printerLead,printerChoice,rollMath,trialOffer} from './printer-trial.mjs?v=office-story-1';
-import {initVirality} from './viral-ui.mjs?v=p4-1';
-import {done,modeName,resultFor,playable} from './viral-runs.mjs?v=p4-1';
+import {initVirality} from './viral-ui.mjs?v=p5-1';
+import {done,modeName,resultFor,playable} from './viral-runs.mjs?v=p5-1';
 import {award} from './viral-content.mjs';
 import {themes,getTheme} from './themes.mjs?v=hero-d20-1';
 import {portableRoll,settledDie} from './portable-d20.mjs?v=stamp-1';
 import {rollCue,priorWarnings} from './roll-stage.mjs?v=stamp-1';
 import {shiftOverview,progressSegments,deskFocus,nextAssignment,ticketDisposition} from './desk-status.mjs?v=queue-counts-1';
-import {currentRules,probationLimit,formattedShiftCode,readShiftCode} from './probation.mjs?v=p4-1';
-import {dailySeed,fridaySeed} from './challenge.mjs?v=p4-1';
-import {approaches,beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=p4-1';
+import {currentRules,probationLimit,formattedShiftCode,readShiftCode} from './probation.mjs?v=p5-1';
+import {dailySeed,fridaySeed} from './challenge.mjs?v=p5-1';
+import {approaches,beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=p5-1';
 const $=id=>document.getElementById(id), box=$('run'), board=$('board'), modal=$('modal');
-import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=p4-1';
+import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=p5-1';
 let viral;
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
@@ -45,9 +46,9 @@ $('modalBody').addEventListener('click',e=>{
  paintTheme();render();modal.close();
  $('announcement').textContent=theme.name+' theme selected.';
 });
-let slots=new Map();
+let slots=new Map(),office=emptyCallbackQueue();
 try{
- const desk=readDesk(localStorage);slots=desk.slots;
+ const desk=readDesk(localStorage);slots=desk.slots;office=desk.office;
  saved=slots.get(desk.active)??null;
  if(slotState(saved)!=='resume')saved=[...slots.values()].reverse().find(s=>slotState(s)==='resume')??saved;
 }catch{}
@@ -86,7 +87,7 @@ function save(){
  if(testSession){updateCount();return;}
  saved={run,phase,move,help};updateCount();
  const key=slotFor(run);slots.delete(key);slots.set(key,saved);
- try{writeDesk(localStorage,slots,key);}catch{}
+ try{writeDesk(localStorage,slots,key,office);}catch{}
 }
 const sentence=s=>s.charAt(0)+s.slice(1).toLowerCase();
 const lanes={
@@ -180,7 +181,7 @@ function enter(next,nextPhase='ticket',draft={}){
 }
 function home(target='title'){
  if(testSession){exitTest();return;}
- box.hidden=true;board.hidden=false;shown=false;controls();syncNavigation(false);closeMenu();
+ box.hidden=true;board.hidden=false;shown=false;document.documentElement.classList.remove('on-review');controls();syncNavigation(false);closeMenu();
  const destination=$(target);destination.focus({preventScroll:true});
  if(target==='title')window.scrollTo(0,0);else destination.scrollIntoView({block:'nearest'});
 }
@@ -205,7 +206,7 @@ function setForce(face){
 testButtons.onclick=e=>{const pick=e.target.closest('[data-force]');if(testSession&&pick)setForce(Number(pick.dataset.force));};
 $('clearTestFace').onclick=()=>setForce(null);
 function resetTest(){
- run=playable({rules:currentRules,wild:true,chains:true,setting:localSetting()});
+ run=playable({rules:currentRules,wild:true,queue:true,carry:office,setting:localSetting()});
  phase='ticket';move=null;help=false;setForce(null);updateCount();render();focusHeading();
 }
 function startTest(){
@@ -216,7 +217,7 @@ function startTest(){
  sidebar.inert=true;menu.disabled=true;
  document.documentElement.classList.add('test-mode');
  closeMenu();syncNavigation(true);
- run=source?.config?.rules===currentRules&&!done(source)?source:playable({rules:currentRules,wild:true,chains:true,setting:localSetting()});
+ run=source?.config?.rules===currentRules&&!done(source)?source:playable({rules:currentRules,wild:true,queue:true,carry:office,setting:localSetting()});
  phase='ticket';move=null;help=false;shown=true;
  board.hidden=true;box.hidden=false;
  setForce(null);updateCount();render();focusHeading();
@@ -248,8 +249,8 @@ function resume(entry=saved,{review=false}={}){
 $('resume').onclick=()=>resume(saved,{review:!!saved&&done(saved.run)});
 $('replay').onclick=()=>startRequest(true);
 function startRequest(code){
- if(!code)return viral.startFull(firstFullTrialIntro(slots.get('trial'),slots.get('full')));
- show('Replay a shift','<p>Paste a shift code to get the same tickets, dice and rules.</p><form id="startForm"><label for="seed">Shift code</label><input id="seed" name="seed" required maxlength="15" autocomplete="off" spellcheck="false" placeholder="P4-A1B2C3D4E5F6"><div class="action-bar"><button class="primary" type="submit">Clock in with code</button></div><p id="formError" class="error" role="status"></p></form>');
+ if(!code)return viral.startFull(firstFullTrialIntro(slots.get('trial'),slots.get('full')),office);
+ show('Replay a shift','<p>Paste a shift code to replay the route and dice. For a shift with carryover cases, use its exact replay link.</p><form id="startForm"><label for="seed">Shift code</label><input id="seed" name="seed" required maxlength="15" autocomplete="off" spellcheck="false" placeholder="P5-A1B2C3D4E5F6"><div class="action-bar"><button class="primary" type="submit">Clock in with code</button></div><p id="formError" class="error" role="status"></p></form>');
  $('startForm').onsubmit=e=>{
   e.preventDefault();const config=readShiftCode($('seed').value);
   if(!config){$('formError').textContent='Enter the shift code, including its prefix, if present.';return;}
@@ -271,7 +272,9 @@ function acceptAssignment(next,{restart=false,after=()=>{}}={}){
 $('how').onclick=()=>show('Knowledge base','<p>Pick a response, then roll the d20. The response changes your odds. A natural 1 always fails and a natural 20 always succeeds at the chosen action.</p><p>Dev takes you off the queue at three natural 1s without a natural 20 to clear them. A natural 20 clears all warnings and earns an extra call to Dev. A call improves your odds if you use it before rolling.</p><p>Points, trust, heat and roll math are filed in your performance review. This browser saves each assignment separately, including your selected response before you roll. Older shift codes keep their original rules.</p>');
 function stats(){return '<div class="meters" aria-label="Shift scores"><span>Points <b>'+run.points+'</b></span><span>Trust <b>'+run.trust+'</b></span><span>Heat <b>'+run.heat+'</b></span></div>';}
 function log(r,detailed=false){return r.entries.length?r.entries.map((e,i)=>'<div class="logrow"><strong>'+(i+1)+'. '+esc(e.title)+'</strong><p>'+esc(e.action)+' · '+esc(ticketDisposition(e))+' · '+(detailed?esc(rollMath(e)):'Rolled '+e.face)+'</p></div>').join(''):'<p>No tickets attempted yet.</p>';}
-$('logbook').onclick=()=>{const r=run??saved?.run;show('Shift log',r?(r.config.mode==='trial'?'':'<p>Shift code <code>'+formattedShiftCode(r)+'</code></p>')+log(r,deskFocus(r,saved?.phase)==='after-shift'):'<p>Clock in to start your incident record.</p>');};
+$('logbook').onclick=()=>{const r=run??saved?.run,waiting=office.pending.length;
+ show('Shift log',(waiting?'<p>'+waiting+' case'+(waiting===1?'':'s')+' waiting in your follow-up queue.</p>':'')+
+ (r?(r.config.mode==='trial'?'':'<p>'+(r.config.carry?'Fresh-desk code ':'Shift code ')+'<code>'+formattedShiftCode(r)+'</code></p>')+log(r,deskFocus(r,saved?.phase)==='after-shift'):'<p>Clock in to start your incident record.</p>'));};
 function icon(name){return '<svg class="icon" aria-hidden="true"><use href="#i-'+name+'"/></svg>';}
 function die(face='?',framed=false){
  const mesh=settledDie(face==='?'?20:face,60,60,56);
@@ -322,11 +325,37 @@ function trialReview(){
   '<div class="action-bar"><button data-act="reviewShare">Share my review</button><button data-act="challenge">Create Same Shift challenge</button>'+
   '<button data-act="compare">Compare results</button><button data-act="copyTrial">Copy trial replay link</button><span id="copyStatus" role="status"></span></div></details>';
 }
+const reviewTip={
+ ENDED:'Dev took over the queue.',
+ EXTEND:'You kept things moving. Close a few more tickets next time.',
+ SHADOW:'Try the safer fix first, and call Dev on the hard ones.',
+ PASS:'You kept the queue moving and left a good record.'
+};
+function performanceReview(){
+ const v=resultFor(run),next=recommendation(run),finale=lastTicketPayoff(run);
+ const hired=run.deck.length===10&&v.grade==='PASS',count=run.entries.length;
+ const calls=run.entries.filter(e=>e.assist).length,handoffs=run.entries.filter(e=>e.approach==='handoff').length,naturals=run.entries.filter(e=>e.face===20).length;
+ const tone=v.grade==='PASS'?'good':v.grade==='EXTEND'?'warning':'bad';
+ const shareControl=run.config.queue?'<button data-act="copyReplay">Copy exact replay link</button>':'<button data-act="copy">Copy shift code</button>';
+ return '<div class="shift-head review-toolbar"><span class="shift-mode">'+esc(modeName(run.config.mode))+'</span><button data-act="desk">'+(testSession?'Exit test mode':'Back to desk')+'</button></div>'+
+  '<article class="card performance-review"><div class="review-label"><span class="review-stamp '+tone+'">'+esc(v.grade)+'</span><span class="eyebrow">Performance review</span></div>'+
+  '<h2 tabindex="-1">'+esc(v.title)+'</h2><p class="review-summary">'+esc(hired?'Permanent badge approved.':reviewTip[v.grade]??v.sub)+'</p>'+
+  '<p class="review-count"><strong>'+v.closed+' of '+count+'</strong> '+(count===1?'ticket':'tickets')+' closed</p>'+
+  (testSession?'<div class="action-bar review-actions"><button class="primary" data-act="resetTest">Start a fresh test shift</button></div>':
+  '<div class="action-bar review-actions"><button class="primary" data-act="recommended">'+esc(next.cta)+'</button>'+
+  '<button data-act="reviewShare">'+(hired?'Share my badge':'Share my review')+'</button></div>')+
+  '<details class="face-detail review-drawer"><summary>Score breakdown</summary>'+stats()+
+  '<p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to Dev · '+naturals+' natural 20'+(naturals===1?'':'s')+'</p>'+
+  '<p><strong>'+esc(v.sub)+'</strong> · '+esc(award(run))+'</p><p>'+esc(v.note)+'</p>'+
+  (finale?'<p class="lead-callback"><strong>Dev’s note:</strong> '+esc(finale.review)+'</p>':'')+'</details>'+
+  '<details class="face-detail review-drawer"><summary>Ticket record</summary>'+log(run,true)+'</details>'+
+  (testSession?'':'<details class="face-detail review-drawer"><summary>Challenge or replay</summary><div class="action-bar"><button data-act="challenge">Create Same Shift challenge</button><button data-act="compare">Compare results</button>'+shareControl+'<span id="copyStatus" role="status"></span></div></details>')+'</article>';
+}
 function render(){
+ document.documentElement.classList.toggle('on-review',!!(shown&&run&&phase!=='result'&&done(run)));
  if(!shown||!run)return;
-
- const top=progress();
  if(phase==='result'){
+  const top=progress();
   const e=run.entries.at(-1),[tone,marker]=outcomeStyle(e),note=effectText(e);
   const filed=run.config?.rules===currentRules,reward=filed&&e.face===20;
   const cue=rollCue(e,{filed,ended:run.ended,priorStrikes:priorWarnings(run.entries)});
@@ -335,19 +364,17 @@ function render(){
  }
  if(done(run)){
   if(run.config?.mode==='trial'&&!testSession){box.innerHTML=trialReview();return;}
-  const v=resultFor(run),next=recommendation(run),finale=lastTicketPayoff(run);
-  const hired=run.deck.length===10&&v.grade==='PASS';
-  const badge=hired?'<div class="hire-badge"><div><span>PERSONNEL / SERVICE DESK</span><strong>Permanent badge approved</strong></div><small>HIRED</small></div>':'';
-  const calls=run.entries.filter(e=>e.assist).length, handoffs=run.entries.filter(e=>e.approach==='handoff').length;
-  box.innerHTML=top+'<div class="card"><div class="review-label"><div class="review-stamp '+(v.grade==='PASS'?'good':v.grade==='EXTEND'?'warning':'bad')+'">'+v.grade+'</div><div class="eyebrow">'+'Dev’s performance review'+'</div></div><h2 tabindex="-1">'+v.title+'</h2>'+(hired?'':'<p><strong>'+v.sub+'</strong></p>')+(run.deck.length===10?'<span class="tag">'+esc(award(run))+'</span>':'')+'<p>'+v.note+'</p>'+(finale?'<p class="lead-callback"><strong>Dev’s note:</strong> '+esc(finale.review)+'</p>':'')+badge+stats()+'<div class="result"><strong>'+v.closed+' of '+run.entries.length+' attempted tickets closed</strong><p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to your lead · '+run.entries.filter(e=>e.face===20).length+' natural 20s</p></div>'+(testSession?'<div class="action-bar"><button class="primary" data-act="resetTest">Start a fresh test shift</button><button data-act="desk">Exit test mode</button></div>':'<div class="review-next"><div><h3>What’s next?</h3><p>'+esc(next.body)+'</p></div><button data-act="recommended" class="primary">'+esc(next.cta)+'</button></div><div class="action-bar"><button data-act="reviewShare">'+(hired?'Share my badge':'Share my review')+'</button></div><details class="face-detail"><summary>Challenge, compare, or copy a shift code</summary><div class="action-bar"><button data-act="challenge">Create Same Shift challenge</button><button data-act="compare">Compare results</button><button data-act="copy">Copy shift code</button><span id="copyStatus" role="status"></span></div></details>')+'<details class="face-detail"><summary>Open the complete ticket record</summary>' +log(run,true)+'</details></div>';return;
+  box.innerHTML=performanceReview();return;
  }
+ const top=progress();
  const t=currentTicket(run),index=run.entries.length,[,line]=beats[index];
  const printer=run.config?.mode==='trial'&&t.id===classicTrialId;
  const callback=openingBrief(run),context=officeContext(run.config,t,index),followUp=sceneFollowUp(run),linked=linkedUpdate(run,t);
  const lead=printer?printerLead:run.config?.mode==='trial'?'Dev: Read the ticket, pick one response, then roll. If you need me, call before you roll.':!callback&&run.config?.intro&&index===0?run.config.intro:line;
  box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading"><span class="tag">Ticket '+(index+1)+' of '+run.deck.length+' / '+esc(t.desk)+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<div class="brief-copy"><p class="ticket-description">'+esc(timeAwareBrief(run.config,t,printer?printerBrief:t.brief))+'</p>'+
- (context?'<p class="office-context"><strong>'+esc(context.label)+'</strong> '+esc(context.line)+'</p>':'')+
- (linked?'<div class="lead-callback linked-ticket"><strong>'+esc(linked.label)+': '+esc(linked.previousTitle)+'</strong><p>You chose: '+esc(linked.previousAction)+'. '+esc(linked.line)+'</p></div>':'')+
+ (context?'<p class="office-context"><strong>'+esc(context.label)+'</strong> '+esc(context.line)+'</p>'+
+ '<details class="phone-office-context"><summary>'+esc(context.label)+'<span class="sr-only"> office context</span></summary><p>'+esc(context.line)+'</p></details>':'')+
+ (linked?'<div class="lead-callback linked-ticket"><strong>'+esc(linked.label)+': '+esc(linked.previousTitle)+'</strong><p>'+esc(linked.line)+'</p><details><summary>Your earlier choice</summary><p>'+esc(linked.previousAction)+'</p></details></div>':'')+
  (followUp?'<p class="lead-callback"><strong>'+esc(followUp.label)+':</strong> '+esc(followUp.line)+'</p>':'')+(callback?'<p class="lead-callback"><strong>Dev:</strong> '+esc(callback)+'</p>':'')+'</div><div class="ticket-actions"><h3 class="choice-title">What do you do?</h3><div class="shift-choices">'+approaches.map(a=>{
  const c=wildcardChoice(t,a.id)??linkedChoices(t,a.id)??(printer?printerChoice(a.id):null);
  const action=c?.action??(a.id==='careful'?t.safe:a.id==='bold'?t.bold:'Hand off to '+t.lead);
@@ -372,11 +399,12 @@ box.addEventListener('click',async e=>{
  case 'next':phase='ticket';move=null;help=false;save();render();focusHeading();return;
  case 'recommended':return launchAssignment(run);
  case 'trialFull':return openLane('full',{newFull:true});
- case 'copyTrial':{
-   const link=viral.trialReplayLink(run),status=$('copyStatus'),anchor=document.createElement('a');
+ case 'copyTrial':
+ case 'copyReplay':{
+   const link=viral.replayLink(run),status=$('copyStatus'),anchor=document.createElement('a');
    anchor.href=link;anchor.textContent='Open replay link';
    let message='Copy the link from its menu. ';
-   try{await navigator.clipboard.writeText(link);message='Trial replay link copied. ';}catch{}
+   try{await navigator.clipboard.writeText(link);message='Replay link copied. ';}catch{}
    status.replaceChildren(message,anchor);return;
  }
  case 'copy':{
@@ -391,6 +419,7 @@ function playRoll(){
  const override=testSession?forcedFace:null,priorStrikes=run.strikes??0;
  run=override===null?resolve(run,move,help):resolveTestRoll(run,move,help,override);
  if(override!==null){setForce(null);$('testStatus').textContent='Used '+override+'. The next roll is normal.';}
+ office=rememberCallbacks(office,run,{testing:!!testSession});
  const entry=run.entries.at(-1);
  const reduced=skipMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
  phase='result';save();render();

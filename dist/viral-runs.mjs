@@ -1,19 +1,23 @@
-import {withTicketChain} from './ticket-chains.mjs?v=p4-1';
+import {dealCallbackQueue,emptyCallbackQueue,readCallbackQueue} from './callback-queue.mjs?v=p5-1';
+import {withTicketChain} from './ticket-chains.mjs?v=p5-1';
 import {validSetting} from './office-clock.mjs?v=office-story-1';
 import {withWildcard} from './wild-tickets.mjs?v=office-story-1';
 import {isTrialIntro} from './trial-callbacks.mjs?v=office-story-1';
-import {currentRules} from './probation.mjs?v=p4-1';
-import {allTickets,createShift,createVariant,resolve,review,route,validSeed,makeSeed} from './engine.mjs?v=p4-1';
+import {currentRules} from './probation.mjs?v=p5-1';
+import {allTickets,createShift,createVariant,resolve,review,route,validSeed,makeSeed} from './engine.mjs?v=p5-1';
 import {classicTrialId,trialIds} from './trial-bank.mjs?v=trial-tickets-1';
 import {packs,award} from './viral-content.mjs';
 export const movesOf=r=>r.entries.map(e=>({id:e.approach,assist:e.assist}));
 export const done=r=>r.ended===true||r.entries.length===r.deck.length;
 export function playable(config={}){
- const {seed=makeSeed(),mode='full',pack,tickets,title,intro,rules,setting,wild,chains,trialIntro}=config;
+ const {seed=makeSeed(),mode='full',pack,tickets,title,intro,rules,setting,wild,chains,queue,carry,queueOwned,trialIntro}=config;
  if(rules!==undefined&&rules!==currentRules)throw Error('Unknown shift rules');
  if(setting!==undefined&&!validSetting(setting))throw Error('Unknown office setting');
  if(wild!==undefined&&(wild!==true||mode!=='full'||rules!==currentRules))throw Error('Unknown shift variant');
  if(chains!==undefined&&(chains!==true||wild!==true))throw Error('Unknown chain edition');
+ if(queue!==undefined&&(queue!==true||wild!==true||chains!==undefined))throw Error('Unknown callback edition');
+ if(!queue&&(carry!==undefined||queueOwned!==undefined))throw Error('Unexpected callback state');
+ const opening=queue?readCallbackQueue(carry??emptyCallbackQueue()):undefined;
  if(!validSeed(seed))throw Error('Invalid shift code');
  if(!['full','trial','daily','friday','custom','pack'].includes(mode))throw Error('Unknown shift');
  const known=new Set(allTickets.map(t=>t.id));let deck;
@@ -32,9 +36,10 @@ export function playable(config={}){
  }
  if(wild)deck=withWildcard(seed,route(seed));
  if(chains)deck=withTicketChain(seed,deck);
+ if(queue)deck=dealCallbackQueue(seed,deck,opening);
  const localIntro=mode==='full'?(isTrialIntro(trialIntro)?trialIntro:isTrialIntro(intro)?intro:undefined):undefined;
  const run=deck?createVariant(seed,deck):createShift(seed);
- return {...run,config:{mode,seed:run.seed,...(rules===currentRules?{rules}:{}),...(pack?{pack}:{}),...(mode==='custom'||mode==='trial'&&tickets!==undefined?{tickets:[...deck]}:{}),...(title?{title}:{}),...(intro&&!(mode==='full'&&isTrialIntro(intro))?{intro}:{}),...(localIntro?{trialIntro:localIntro}:{}),...(setting!==undefined?{setting}:{}),...(wild?{wild:true}:{}),...(chains?{chains:true}:{})}};
+ return {...run,config:{mode,seed:run.seed,...(rules===currentRules?{rules}:{}),...(pack?{pack}:{}),...(mode==='custom'||mode==='trial'&&tickets!==undefined?{tickets:[...deck]}:{}),...(title?{title}:{}),...(intro&&!(mode==='full'&&isTrialIntro(intro))?{intro}:{}),...(localIntro?{trialIntro:localIntro}:{}),...(setting!==undefined?{setting}:{}),...(wild?{wild:true}:{}),...(chains?{chains:true}:{}),...(queue?{queue:true}:{}),...(opening?.pending.length?{carry:opening}:{}),...(queueOwned===true?{queueOwned:true}:{})}};
 }
 export function restoreRun(data){
  if(!data||!validSeed(data.seed)||!Array.isArray(data.moves)||data.config&&data.config.seed!==data.seed)throw Error('Invalid shift save');

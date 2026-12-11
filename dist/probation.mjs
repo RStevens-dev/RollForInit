@@ -26,9 +26,9 @@ export function comicFailure(ticket,entry){
 }
 
 export function formattedShiftCode(run){
- return (run.config?.chains?'P4-':run.config?.wild?'P3-':run.config?.rules===currentRules?'P2-':'')+run.seed;
+ return (run.config?.queue?'P5-':run.config?.chains?'P4-':run.config?.wild?'P3-':run.config?.rules===currentRules?'P2-':'')+run.seed;
 }
 export function readShiftCode(raw){
- const match=String(raw).trim().toUpperCase().match(/^(P[234]-)?([A-F0-9]{12})$/);
- return match?{seed:match[2],...(match[1]?{rules:currentRules}:{}),...(['P3-','P4-'].includes(match[1])?{wild:true}:{}),...(match[1]==='P4-'?{chains:true}:{})}:null;
+ const match=String(raw).trim().toUpperCase().match(/^(P[2345]-)?([A-F0-9]{12})$/);
+ return match?{seed:match[2],...(match[1]?{rules:currentRules}:{}),...(['P3-','P4-','P5-'].includes(match[1])?{wild:true}:{}),...(match[1]==='P4-'?{chains:true}:{}),...(match[1]==='P5-'?{queue:true}:{})}:null;
 }

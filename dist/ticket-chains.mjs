@@ -8,7 +8,9 @@ const chapterById=new Map(catalog.chains.flatMap(({rootId,chapters})=>chapters.m
  const root=originals.get(rootId);
  return [chapter.id,Object.freeze({...chapter,rootId,part:index+2,parts:chapters.length+1,desk:root.desk,lead:root.lead,icon:root.icon,difficulty:Math.min(15,root.difficulty+(index>=2?1:0))})];
 })));
+const successors=new Map([...chapterById.values()].map(c=>[c.previousId,c.id]));
 export const linkedTicket=id=>chapterById.get(id);
+export const nextLinkedTicket=id=>successors.get(id);
 export const linkedChoices=(ticket,move)=>linkedTicket(ticket.id)&&({
  careful:{action:ticket.safe,hint:'Verify the new problem. Builds trust.'},
  bold:{action:ticket.bold,hint:'Try a quicker route. More heat if it misses.'},
@@ -51,11 +53,20 @@ export function withTicketChain(seed,deck){
 
 export function linkedUpdate(run,ticket){
  if(!linkedTicket(ticket.id))return null;
- const previous=run.entries.find(e=>e.id===ticket.previousId);
+ let previous=run.entries.find(e=>e.id===ticket.previousId);
+ const carried=!previous&&run.config?.carry?.pending.find(p=>p.id===ticket.id);
+ if(carried){
+  const old=linkedTicket(ticket.previousId)??originals.get(ticket.previousId);
+  const action=linkedChoices(old,carried.move)?.action??{
+   careful:old.safe,bold:old.bold,handoff:'Hand off to '+old.lead
+  }[carried.move];
+  previous={title:old.title,action,approach:carried.move,closed:carried.result==='closed',
+   label:carried.result==='handoff'?'CLEAN HANDOFF':carried.result==='partial'?'WORKAROUND ONLY':'SETBACK'};
+ }
  if(!previous)return null;
  const line=previous.label==='CLEAN HANDOFF'?'Your handoff reached its owner. Their next update is on your desk.':
   previous.label==='WORKAROUND ONLY'||previous.label==='PARTIAL HANDOFF'?'That bought time, but the next report shows what was left.':
   previous.closed?(previous.approach==='bold'?'Your quick fix got them moving. Now the next problem needs a decision.':'Your fix is still on record. A related problem just came in.'):
   'The earlier issue was still open when this report arrived.';
- return {label:ticket.part===ticket.parts?'Final follow-up':'Linked ticket',line,previousTitle:previous.title,previousAction:previous.action};
+ return {label:carried?'From a previous shift':ticket.part===ticket.parts?'Final follow-up':'Linked ticket',line,previousTitle:previous.title,previousAction:previous.action};
 }

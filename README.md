@@ -2,9 +2,9 @@
 
 **Ten tickets. One d20. Try to get hired.** Take the one-roll trial, then work a full shift and find out if Dev signs off on a permanent badge.
 
-The game deals ten different incidents from a bank of **100 authored problems**. Some full shifts swap one incident for an out-of-scope ticket: a goose in reception, a disputed mug, or another problem that absolutely should not belong to IT. Your response comes back a few tickets later. A ten-ticket shift’s final briefing and review also call out one earlier decision. You can work the process, try a quick fix, or hand off cleanly. Roll an animated d20 to resolve each response. You get two calls to your shift lead for +3. The progress bar counts attempts; the separate closed count tracks fixes. A failed or handed-off ticket stays open in the shift log, and the queue moves on. The performance review is where you see points, trust, heat, and roll calculations. Three natural 1s end a new shift early unless a natural 20 clears the warnings first. A natural 20 also earns an extra call to Dev.
+The game deals ten different incidents from a bank of **100 authored problems**. Some full shifts swap one incident for an out-of-scope ticket: a goose in reception, a disputed mug, or another problem that absolutely should not belong to IT. Your response comes back a few tickets later. A ten-ticket shift’s final briefing and review also call out one earlier decision. You can work the process, try a quick fix, or hand off cleanly. Roll an animated d20 to resolve each response. You get two calls to your shift lead for +3. The progress bar counts attempts; the separate closed count tracks fixes. A failed or handed-off ticket stays open in the shift log, and the queue moves on. The performance review puts the verdict and the next assignment first. Open Score breakdown for points, trust and heat, or Ticket record for roll calculations. Three natural 1s end a new shift early unless a natural 20 clears the warnings first. A natural 20 also earns an extra call to Dev.
 
-A shift code reproduces its ticket order, dice, and rules. New Full Shift codes start with `P4-`. These deal one continuing case across two to seven real tickets, with at least two standalone incidents in every ten-ticket queue. Some also get a wild non-IT interrupt. `P3-`, `P2-` and unprefixed codes still repeat their original routes and rules. Your choices still change outcomes. The browser saves your choices and results on this device. The game does not need a database or server-side saves. Reduced-motion preferences skip the tumbling animation.
+A shift code reproduces its ticket order, dice, and rules. New Full Shift codes start with `P5-`. Follow-ups can carry over from earlier shifts. Use an exact replay link to share that starting queue; a bare P5 code starts with an empty desk. `P4-`, `P3-`, `P2-` and unprefixed codes still repeat their original routes and rules. Your choices still change outcomes. The browser saves your choices and results on this device. The game does not need a database or server-side saves. Reduced-motion preferences skip the tumbling animation.
 
 Fresh Trial, Full, and Daily shifts get writing for the weekday and part of day on your device. The setting stays fixed as you play; a Same Shift link carries it without sharing your timezone or exact time. Friday at 4:57 keeps its named time. Plain shift codes reproduce the queue and rolls, not the time flavor.
 
@@ -29,27 +29,9 @@ The `dist/` folder can be served by any static web host.
 
 ## Continuing cases
 
-The 100 original tickets can each open a case. **100** cases reach chapter two, **50** reach three, **25** reach four, **12** reach five, **6** reach six, and **3** reach seven. There are **196 playable follow-ups**. Some arrive immediately; others leave one or two ordinary tickets between chapters. A linked briefing names what you did earlier and what that decision left for the next person. Every chapter has its own problem, choices, and roll; the full shift is still ten tickets.
+The 100 original tickets can each open a case. **100** cases reach chapter two, **50** reach three, **25** reach four, **12** reach five, **6** reach six, and **3** reach seven. There are **196 playable follow-ups**. In P5 a potential follow-up waits for at least two other tickets. An eligible draw starts at 8%, rises 10 percentage points on each miss (up to 68%), and resets when a follow-up is dealt, regardless of the die result. Up to eight unfinished cases carry into future Full Shifts on this browser, even on another day. Existing cases get priority when the queue is full. A trial, scheduled shift, test session, or shared replay does not change your local queue. A linked briefing names what you did earlier and what that decision left for the next person. Every chapter has its own problem, choices, and roll; the full shift is still ten tickets.
 
-Try `P4-00000000007D` for the reply-all case. The separate wild-ticket callback still has its own place in the shift.
-
-## Deploy to Cloudflare
-
-Select the **rollforinit** Worker and connect this repository in **Workers & Pages → Settings → Builds**. Authorize only this repository. The Worker name in the dashboard must match `name` in `wrangler.json`; if yours already has a different name, change that one field before deploying.
-
-| Workers Builds setting | Value |
-| --- | --- |
-| Production branch | `main` |
-| Path / root directory | `/` (or leave blank for the repo root) |
-| Build command | `npm run check` |
-| Deploy command | `npx wrangler deploy` |
-| Preview builds | Off until the first deploy succeeds; optional after that |
-
-`npm run check` validates the compiled ticket catalog and runs the game tests. Wrangler uploads only `dist/`; it does not use a Worker script, database, or storage binding. The source catalog stays in the repo. Do not put an admin editor or secrets in `dist/`. The game Worker can be public; put any future editor on a separate authenticated Worker.
-
-After the first deploy, open the new address while signed out and check the home page, `/trial/`, and a shared challenge. Saved games in the old site's browser storage do not automatically follow a change of hostname. Once the final public URL is chosen, update the social-preview image URL in the three HTML entry pages.
-
-See [Cloudflare Workers Builds settings](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) and [static assets configuration](https://developers.cloudflare.com/workers/static-assets/binding/).
+Try `P4-00000000007D` for the reply-all case. It replays the original P4 pacing. The separate wild-ticket callback still has its own place in the shift.
 
 ## Dice and themes
 

@@ -1,15 +1,15 @@
-import {linkedTicket,linkedChoices} from './ticket-chains.mjs?v=p4-1';
+import {linkedTicket,linkedChoices} from './ticket-chains.mjs?v=p5-1';
 import {officeContext,localSetting,fridaySetting,timeAwareBrief} from './office-clock.mjs?v=office-story-1';
 import {wildTicket,wildcardChoice} from './wild-tickets.mjs?v=office-story-1';
 import {classicTrialId,dealTrial,trialCard} from './trial-bank.mjs?v=one-trial-1';
-import {currentRules,formattedShiftCode} from './probation.mjs?v=p4-1';
-import {slotState} from './shift-saves.mjs?v=p4-1';
+import {currentRules,formattedShiftCode} from './probation.mjs?v=p5-1';
+import {slotState} from './shift-saves.mjs?v=p5-1';
 import {deskFocus} from './desk-status.mjs?v=next-shift-1';
 import {printerBrief,printerChoice} from './printer-trial.mjs?v=office-story-1';
-import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=p4-1';
+import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=p5-1';
 import {award,packs} from './viral-content.mjs';
-import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs?v=p4-1';
-import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=p4-1';
+import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs?v=p5-1';
+import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=p5-1';
 import {canMakeClip,makeCard,makeClip,saveBlob,shareLink} from './share-media.mjs?v=hiring-desk-1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -139,7 +139,7 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
   const v=done(run)?resultFor(run):null,e=run.entries.at(-1);
   const own=kind!=='invite',at=run.entries.length-1;
   const hired=kind==='review'&&run.deck.length===10&&v?.grade==='PASS';
-  const card={kind:kind==='invite'?'challenge':kind,theme:getTheme(),code:run.config.mode==='trial'?null:formattedShiftCode(run),
+  const card={kind:kind==='invite'?'challenge':kind,theme:getTheme(),code:run.config.mode==='trial'||run.config.carry?null:formattedShiftCode(run),
    title:kind==='invite'?'Survive my shift.':kind==='review'?(hired?'Permanent badge approved':v?.title):e?.title,
    subtitle:kind==='invite'?'THE SAME SHIFT CHALLENGE':kind==='review'?(hired?'HIRED / IT SERVICE DESK':award(run)):e?.label,
    quote:kind==='review'?v?.note:e?.summary,face:e?.face,score:kind==='review'?score(run):''};
@@ -203,7 +203,7 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
  }
  window.addEventListener('hashchange',acceptDirect);
  acceptDirect();
- return {sharePanel,compare,startScheduled,startFull:trialIntro=>begin({rules:currentRules,wild:true,chains:true,setting:localSetting(),trialIntro}),startCode:config=>begin(config),trialReplayLink:run=>urlFor(run.config),spectator(){
+ return {sharePanel,compare,startScheduled,startFull:(trialIntro,carry)=>begin({rules:currentRules,wild:true,queue:true,queueOwned:true,setting:localSetting(),trialIntro,carry}),startCode:config=>begin(config),replayLink:run=>urlFor(run.config),spectator(){
   const on=document.documentElement.classList.toggle('spectator');
   document.querySelectorAll('[data-act="spectator"]').forEach(x=>x.setAttribute('aria-pressed',String(on)));
  }};
