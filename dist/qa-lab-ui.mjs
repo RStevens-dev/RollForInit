@@ -1,4 +1,4 @@
-import {itemCatalog,itemInfo,presets,rollBreakdown,scenario,stageItem,ticketCatalog,ticketRun} from './qa-lab.mjs';
+import {itemCatalog,itemInfo,presets,rollBreakdown,scenario,stageItem,ticketCatalog,ticketRun} from './qa-lab.mjs?v=active-badge-1';
 
 export function mountLab(root,api){
  root.innerHTML=`<section class="qa-section" aria-labelledby="qaScenarioTitle">

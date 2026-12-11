@@ -1,15 +1,15 @@
-import {allTickets,bank,createVariant,resolve,seededFace} from '../engine.mjs?v=polish-1';
+import {allTickets,bank,createVariant,resolve,seededFace} from '../engine.mjs?v=active-badge-1';
 import {catalog} from '../chains/catalog-v1.mjs?v=p4-1';
 import {linkedTicket,nextLinkedTicket} from '../ticket-chains.mjs?v=p5-1';
 import {trialIds,trialCards,classicTrialId} from '../trial-bank.mjs?v=trial-tickets-1';
 import {wildTickets} from '../wild-tickets.mjs?v=catalog-1';
 import {galaxyTicket} from '../galaxy-ticket.mjs';
-import {items,deskStyles,deskStyleNames,deskLimit} from '../keepsakes.mjs?v=polish-1';
-import {badgeTicketLimit,returnStory} from '../visitor-badge.mjs';
+import {items,deskStyles,deskStyleNames,deskLimit} from '../keepsakes.mjs?v=active-badge-1';
+import {badgeTicketLimit,returnStory} from '../visitor-badge.mjs?v=active-badge-1';
 import {diceGoals} from '../dice-unlocks.mjs';
 import {unlockTarget} from '../desk-unlocks.mjs';
 import {currentRules} from '../probation.mjs';
-import {ticketBrief,ticketOptions} from '../ticket-options.mjs';
+import {ticketBrief,ticketOptions} from '../ticket-options.mjs?v=active-badge-1';
 
 export {deskStyles,deskStyleNames};
 export const ticketGroups=['Core tickets','Case follow-ups','Interview','Non-IT','Milestone','Legacy'];
@@ -26,12 +26,12 @@ function make(card,group,mode){
  return {id,title:card.title,group,mode,card,brief:ticketBrief(card,{mode}),options:ticketOptions(card,{mode}),
   previous:card.previousId??null,next:mode==='full'?nextLinkedTicket(card.id)??null:null};
 }
-export const objects=Object.freeze([...Object.entries(items).map(([id,item])=>({id,title:item.name,...item})),{
+export const objects=Object.freeze([...Object.entries(items).filter(([id])=>id!=='visitor-badge').map(([id,item])=>({id,title:item.name,...item})),{
  id:'visitor-badge',group:'Interview',title:'Visitor Badge',
  story:'Jules stamps it after your interview. It opens exactly zero doors.',
  earned:'Finish your first interview on any outcome. Shared replays never award it.',
- perk:'No roll modifier and no desk slot.',
- use:'Not a manual sacrifice. Reception takes it back after '+badgeTicketLimit+' attempted personal Full Shift tickets.',
+ perk:'Occupies one of six desk slots. No passive perk.',
+ use:'Use once for +2 on an ordinary Full Shift roll. Natural 1s and 20s don’t consume it. Reception takes it back after '+badgeTicketLimit+' attempted personal Full Shift tickets.',
  spent:returnStory,
  filed:'A very official return receipt stays on your desk.'
 }]);
@@ -46,7 +46,7 @@ export const settings=Object.freeze([
   ['Use simpler dice graphics','Turns off the textured graphics without changing results.'],
   ['QA tools','Ticket utilities includes an unlisted, unsaved test mode. It can force the next face to 1, 4, 10, 16 or 20.']]},
  {id:'desk-rules',group:'Controls',title:'Desk inventory rules',rows:[
-  ['Desk capacity','Keep up to '+deskLimit+' ordinary objects. The Visitor Badge does not take a slot.'],
+  ['Desk capacity','Keep up to '+deskLimit+' objects, including the Visitor Badge.'],
   ['Earn perk','The next eligible action can use an earned perk within three tickets.'],
   ['Sacrifice','Use at most one eligible sacrifice per shift. The listed trade-off applies, if any.'],
   ['Retire','Make room for a new object without activating its sacrifice.']]}

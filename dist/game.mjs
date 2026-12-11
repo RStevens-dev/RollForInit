@@ -1,14 +1,14 @@
-import {makeTicketRepro,readTicketRepro} from './ticket-repro.mjs';
+import {makeTicketRepro,readTicketRepro} from './ticket-repro.mjs?v=active-badge-1';
 import {acceptsDeskCode,libraryTicketHash,qaReport} from './qa-mode.mjs';
-import {ticketBrief,ticketOptions} from './ticket-options.mjs';
-import {visitorBadgeKey,isInterview,awardVisitorBadge,retireTrialOffer,readVisitorBadge,badgeTicketLimit,badgeReturned,recordBadgeRoll,badgeReturnMatches,returnStory} from './visitor-badge.mjs';
+import {ticketBrief,ticketOptions} from './ticket-options.mjs?v=active-badge-1';
+import {visitorBadgeKey,isInterview,awardVisitorBadge,retireTrialOffer,readVisitorBadge,badgeTicketLimit,badgeReturned,recordBadgeRoll,badgeReturnMatches,returnStory,syncBadgeDesk} from './visitor-badge.mjs?v=active-badge-1';
 import {ticketWriting,reviewDecision,returnHandoff} from './ticket-writing.mjs';
 import {keepsakeIllustration} from './keepsake-illustrations.mjs?v=studio-1';
 import {diceProgressKey,diceChoiceKey,diceGoals,readDiceProgress,recordDiceProgress,pendingDice,availableDice,revealDice,shouldDealGalaxy} from './dice-unlocks.mjs';
 import {galaxyTicketId,galaxyTicket} from './galaxy-ticket.mjs';
 import {projectedTexture} from './die-textures.mjs';
 import {styleProgressKey,styleChoiceKey,unlockTarget,countsFor,readStyleProgress,recordStyleProgress,pendingStyles,revealStyles,availableStyles} from './desk-unlocks.mjs?v=desk-6';
-import {deskStyleNames,deskLimit,deskKey,items,cleanDesk,enabled,offerFor,effects,moveForItem,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=polish-1';
+import {deskStyleNames,deskLimit,deskKey,visitorBadgeItem,items,cleanDesk,enabled,offerFor,effects,moveForItem,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=active-badge-1';
 import {emptyCallbackQueue,rememberCallbacks} from './callback-queue.mjs?v=dice-1';
 import {linkedUpdate} from './ticket-chains.mjs?v=p5-1';
 import {officeContext,localSetting,timeAwareBrief} from './office-clock.mjs?v=office-story-1';
@@ -16,8 +16,8 @@ import {lastTicketPayoff,sceneFollowUp} from './shift-finale.mjs?v=office-story-
 import {firstFullTrialIntro,openingBrief} from './trial-callbacks.mjs?v=office-story-1';
 import {classicTrialId} from './trial-bank.mjs?v=trial-tickets-1';
 import {printerBrief,printerLead,rollMath,trialOffer} from './printer-trial.mjs?v=office-story-1';
-import {initVirality} from './viral-ui.mjs?v=interview-1';
-import {done,modeName,resultFor,playable,restoreRun,movesOf} from './viral-runs.mjs?v=interview-1';
+import {initVirality} from './viral-ui.mjs?v=active-badge-1';
+import {done,modeName,resultFor,playable,restoreRun,movesOf} from './viral-runs.mjs?v=active-badge-1';
 import {award} from './viral-content.mjs';
 import {themes} from './themes.mjs?v=hero-d20-1';
 import {portableRoll,settledDie} from './portable-d20.mjs?v=polish-1';
@@ -25,9 +25,9 @@ import {rollCue,priorWarnings} from './roll-stage.mjs?v=stamp-1';
 import {shiftOverview,progressSegments,deskFocus,ticketDisposition} from './desk-status.mjs?v=queue-counts-1';
 import {currentRules,probationLimit,formattedShiftCode,readShiftCode} from './probation.mjs?v=p5-1';
 import {dailySeed,fridaySeed} from './challenge.mjs?v=dice-1';
-import {beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=polish-1';
+import {beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=active-badge-1';
 const $=id=>document.getElementById(id), box=$('run'), board=$('board'), modal=$('modal');
-import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=interview-1';
+import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=active-badge-1';
 let viral;
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
@@ -124,26 +124,38 @@ try{
 let visitorBadge=awardVisitorBadge(null,slots.get('trial')?.run);
 try{visitorBadge=readVisitorBadge(localStorage,slots.get('trial'));}catch{}
 const persistBadge=()=>{if(!testSession&&visitorBadge)try{localStorage.setItem(visitorBadgeKey,JSON.stringify(visitorBadge));}catch{}};
-persistBadge();
-const visitorBadgeDescription='Jules stamped this after your interview. It opens exactly zero doors.';
-const currentVisitorBadge=()=>qaLab?.badge??visitorBadge;
+function syncBadgeInventory(){
+ const next=syncBadgeDesk(desk,currentVisitorBadge());
+ if(next!==desk){desk=next;writeKeepsakes();}
+}
+const currentVisitorBadge=()=>testSession?qaLab?.badge??null:visitorBadge;
 const badgeLabel=badge=>badgeReturned(badge)?'Badge return receipt':'Visitor Badge';
+const badgeStatus=badge=>badgeReturned(badge)?'Returned to reception.':Math.max(0,badgeTicketLimit-badge.tickets.length)+
+ ' Full Shift ticket'+(badgeTicketLimit-badge.tickets.length===1?'':'s')+' left before reception takes it back.';
 function visitorBadgePanel(badge=currentVisitorBadge()){
  const returned=badgeReturned(badge);
- const note=returned?'Returned to reception.':Math.max(0,badgeTicketLimit-badge.tickets.length)+
-  ' Full Shift ticket'+(badgeTicketLimit-badge.tickets.length===1?'':'s')+' left before reception takes it back.';
- return '<div class="visitor-badge-panel">'+deskImage('visitor-badge')+'<div><strong>'+badgeLabel(badge)+'</strong><p>'+
- esc(returned?returnStory:visitorBadgeDescription)+'</p><small>'+esc(note)+(returned?'':' · No desk slot or roll bonus.')+'</small></div></div>';
+ return '<div class="visitor-badge-panel">'+deskImage(visitorBadgeItem)+'<div><strong>'+badgeLabel(badge)+'</strong><p>'+
+ esc(returned?returnStory:items[visitorBadgeItem].story)+'</p><small>'+esc(badgeStatus(badge))+'</small></div></div>';
 }
 function showVisitorBadge(){
  const badge=currentVisitorBadge();
- if(badge)show(badgeLabel(badge),visitorBadgePanel(badge),!!testSession);
+ if(!badge)return;
+ if(desk.held.includes(visitorBadgeItem)&&!badgeReturned(badge))return openKeepsakes(visitorBadgeItem);
+ const waiting=!badgeReturned(badge);
+ const replace=waiting?'<p>The badge takes one slot. Replace an item only if you want to use it.</p><div class="desk-item-list">'+
+  desk.held.map(id=>'<button type="button" data-place-badge="'+id+'">Replace '+esc(items[id].name)+'</button>').join('')+'</div>':'';
+ show(badgeLabel(badge),visitorBadgePanel(badge)+replace,!!testSession);
+ for(const button of $('modalBody').querySelectorAll('[data-place-badge]'))button.onclick=()=>{
+  const old=button.dataset.placeBadge;
+  if(!desk.held.includes(old))return;
+  desk=syncBadgeDesk(desk,badge,old);
+  if(armed===old){armed=null;save();}
+  writeKeepsakes();modal.close();
+  if(shown){render();box.querySelector('[data-act=keepsakes]')?.focus();}
+  else{controls();$('visitorBadge').focus();}
+ };
 }
-function badgeDeskButton(badge,physical=false){
- if(!badge||physical&&badgeReturned(badge))return '';
- return '<button type="button" class="'+(physical?'visitor-desk-prop':'visitor-inventory-button')+
-  '" data-act="visitorBadge">'+deskImage('visitor-badge')+'<span>'+badgeLabel(badge)+'</span></button>';
-}
+syncBadgeInventory();persistBadge();
 $('visitorBadge').onclick=showVisitorBadge;
 const menu=$('menuToggle'), sidebar=$('sidebar'), narrow=matchMedia('(max-width: 820px)'), desktopDesk=matchMedia('(min-width: 970px)');
 desktopDesk.addEventListener('change',()=>{
@@ -186,7 +198,7 @@ function save(){
  saved={run,phase,move,help,armed};updateCount();
  const key=slotFor(run);slots.delete(key);slots.set(key,saved);
  try{writeDesk(localStorage,slots,key,office);}catch{}
- visitorBadge=awardVisitorBadge(visitorBadge,run);persistBadge();
+ visitorBadge=awardVisitorBadge(visitorBadge,run);syncBadgeInventory();persistBadge();
 }
 const sentence=s=>s.charAt(0)+s.slice(1).toLowerCase();
 const lanes={
@@ -368,7 +380,7 @@ async function openQA(){
   const root=$('qaLab');
   root.textContent='Loading scenario tools…';
   try{
-   const {mountLab}=await import('./qa-lab-ui.mjs');
+   const {mountLab}=await import('./qa-lab-ui.mjs?v=active-badge-1');
    if(!testSession)return;
    refreshLab??=mountLab(root,{
     state:()=>({run,phase,desk}),
@@ -388,6 +400,7 @@ function loadQAScenario(next){
  if(!testSession||!next)return;
  if(testPanel.open)testPanel.close();
  ({run,desk,lab:qaLab}=next);
+ syncBadgeInventory();
  phase='ticket';move=null;help=false;armed=null;
  testCheckpoint=null;lastDeskAward='';setForce(null);updateCount();render();focusHeading();
 }
@@ -432,7 +445,8 @@ function startTest(){
  if(testSession)return;
  testSession={run,phase,move,help,shown,armed,desk,lastDeskAward,deskStyle,theme,lightweight,skipMotion};
  // Only the sandbox mutates the copied run or inventory. Nothing survives reload.
- run=structuredClone(run);desk=cleanDesk(desk);testCheckpoint=null;qaLab=null;
+ run=structuredClone(run);desk=cleanDesk(desk);testCheckpoint=null;
+ qaLab=visitorBadge?{label:'Current shift copy',badge:structuredClone(visitorBadge),dice:null}:null;
  testPanel.hidden=false;
  sidebar.inert=true;menu.disabled=true;
  closeMenu();syncNavigation(true);
@@ -472,6 +486,7 @@ $('qaLoadRepro').onsubmit=e=>{
  input.value='';status.textContent='';input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby');
  testPanel.close();
  ({run,phase,move,help,armed,desk,lab:qaLab}=snapshot);
+ syncBadgeInventory();
  const {style,die,simple,skipMotion:skip}=snapshot.appearance;
  deskStyle=style;theme=diceFinishes[die];lightweight=simple;skipMotion=skip;
  document.documentElement.dataset.deskStyle=deskStyle;paintTheme();
@@ -635,7 +650,7 @@ function performanceReview(){
   '<button data-act="reviewShare">'+(hired?'Share my badge':'Share my review')+'</button></div>')+
   (decisionLine?'<p class="decision-note"><strong>On the record:</strong> '+esc(decisionLine)+'</p>':'')+styleNews+dieNews+milestoneHtml+handoffHtml+'<details class="face-detail review-drawer"><summary>Score breakdown</summary>'+stats()+
   '<p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to Dev · '+naturals+' natural 20'+(naturals===1?'':'s')+'</p>'+
-  '<p><strong>'+esc(v.sub)+'</strong> · '+esc(award(run))+'</p><p>'+esc(v.note)+'</p>'+run.entries.filter(e=>e.deskPlay?.spent).map(e=>'<p><strong>Desk note:</strong> You gave up '+esc(items[e.deskPlay.spent].name)+' on “'+esc(e.title)+'.” '+esc(items[e.deskPlay.spent].filed)+'</p>').join('')+
+  '<p><strong>'+esc(v.sub)+'</strong> · '+esc(award(run))+'</p><p>'+esc(v.note)+'</p>'+run.entries.filter(e=>e.deskPlay?.spent).map(e=>'<p><strong>Desk note:</strong> You '+(e.deskPlay.spent===visitorBadgeItem?'used the ':'gave up ')+esc(items[e.deskPlay.spent].name)+' on “'+esc(e.title)+'.” '+esc(items[e.deskPlay.spent].filed)+'</p>').join('')+
   (finale?'<p class="lead-callback"><strong>Dev’s note:</strong> '+esc(finale.review)+'</p>':'')+'</details>'+
   '<details class="face-detail review-drawer"><summary>Ticket record</summary>'+log(run,true)+'</details>'+
   (testSession?'':'<details class="face-detail review-drawer"><summary>Challenge or replay</summary><div class="action-bar"><button data-act="challenge">Create Same Shift challenge</button><button data-act="compare">Compare results</button>'+shareControl+'<span id="copyStatus" role="status"></span></div></details>')+'</article>';
@@ -643,16 +658,22 @@ function performanceReview(){
 function openKeepsakes(id){
  if(id&&!Object.hasOwn(items,id))return;
  const playing=enabled(run)&&phase==='ticket'&&!done(run);
- const item=Object.hasOwn(items,id)?items[id]:null,canArm=playing&&item&&desk.held.includes(id)&&!run.entries.some(e=>e.deskPlay?.spent);
+ const item=Object.hasOwn(items,id)?items[id]:null,badge=currentVisitorBadge(),isBadge=id===visitorBadgeItem;
+ const badgeReady=!!badge&&!badgeReturned(badge)&&!badge.used;
+ const canArm=playing&&item&&desk.held.includes(id)&&(!isBadge||badgeReady)&&!run.entries.some(e=>e.deskPlay?.spent);
  const source=desk.origins?.[id];
- const about=item?'<div class="desk-inspect">'+deskImage(id)+'<div><p class="relic-story">'+esc(item.story)+'</p>'+(source?'<p class="relic-source">From '+esc(source.lead)+' · '+esc(source.title)+'</p>':'')+'</div><p class="relic-rules">'+esc(item.perk)+' <strong>Sacrifice:</strong> '+esc(item.use)+'</p>'+
- (item.catch?'<p class="desk-catch"><strong>The catch:</strong> '+esc(item.catch)+'</p>':'')+
- (canArm?'<button type="button" data-arm-item="'+id+'">'+(armed===id?'Cancel sacrifice':'Choose for the next roll')+'</button>':'')+'</div>':'';
- const held=(enabled(run)?desk.held:[]).map(id=>'<button type="button" data-desk-item="'+id+'">'+deskImage(id)+'<span>'+esc(items[id].name)+(desk.perk?.id===id?' · perk ready':'')+(armed===id?' · selected':'')+'</span></button>').join('');
+ const about=item?'<div class="desk-inspect">'+deskImage(id)+'<div><p class="relic-story">'+esc(item.story)+'</p>'+(source?'<p class="relic-source">From '+esc(source.lead)+' · '+esc(source.title)+'</p>':'')+'</div><p class="relic-rules">'+esc(item.perk)+' <strong>'+(isBadge?'Use:':'Sacrifice:')+'</strong> '+esc(item.use)+'</p>'+
+ (isBadge&&badge?'<p class="relic-rules">'+esc(badgeStatus(badge))+(badge.used?' Bonus already used.':playing?' Bonus ready.':' Bonus can be used on a personal Full Shift.')+'</p>':'')+
+ (item.catch?'<p class="relic-catch"><strong>The catch:</strong> '+esc(item.catch)+'</p>':'')+
+ (canArm?'<button type="button" data-arm-item="'+id+'">'+(armed===id?(isBadge?'Cancel Visitor Badge':'Cancel sacrifice'):(isBadge?'Use on the next roll':'Choose for the next roll'))+'</button>':'')+'</div>':'';
+ const deskItems=enabled(run)?desk.held:desk.held.filter(key=>key===visitorBadgeItem);
+ const held=deskItems.map(id=>'<button type="button" data-desk-item="'+id+'">'+deskImage(id)+'<span>'+esc(items[id].name)+(id===visitorBadgeItem&&badge?.used?' · used':desk.perk?.id===id?' · perk ready':'')+(armed===id?' · selected':'')+'</span></button>').join('');
+ const badgeEntryHtml=!item&&badge&&!deskItems.includes(visitorBadgeItem)?
+  '<button type="button" data-act="visitorBadge">'+deskImage(visitorBadgeItem)+'<span>'+badgeLabel(badge)+(badgeReturned(badge)?'':' · waiting for a slot')+'</span></button>':'';
  const earned=phase==='result'&&run.entries.at(-1)?.deskAward;
  const swap=earned&&desk.held.length===deskLimit&&!desk.held.includes(earned)?'<h3>Make room for '+esc(items[earned].name)+'</h3><p>Keep your current desk by taking the next ticket. Retiring an item here doesn’t trigger its sacrifice.</p>'+desk.held.map(id=>'<button data-retire-item="'+id+'">Retire '+esc(items[id].name)+'</button>').join(''):'';
- const log=(enabled(run)?desk.seen:[]).filter(id=>!desk.held.includes(id)).map(id=>'<button type="button" data-desk-item="'+id+'">'+esc(items[id].name)+'</button>').join('');
- show(item?.name??'Your desk',about+'<div class="desk-item-list">'+(!item?badgeDeskButton(currentVisitorBadge()):'')+held+'</div>'+(held?'':'<p>Close tickets to earn keepsakes. Your first opportunity comes early in a new Full Shift.</p>')+swap+(log?'<details><summary>Desk log</summary><div class="desk-style-options">'+log+'</div></details>':'')+(testSession?'':styleChoices()),true);
+ const log=(enabled(run)?desk.seen:[]).filter(id=>id!==visitorBadgeItem&&!desk.held.includes(id)).map(id=>'<button type="button" data-desk-item="'+id+'">'+esc(items[id].name)+'</button>').join('');
+ show(item?.name??'Your desk',about+'<div class="desk-item-list">'+badgeEntryHtml+held+'</div>'+(held?'':'<p>Close tickets to earn keepsakes. Your first opportunity comes early in a new Full Shift.</p>')+swap+(log?'<details><summary>Desk log</summary><div class="desk-style-options">'+log+'</div></details>':'')+(testSession?'':styleChoices()),true);
  const badgeEntry=$('modalBody').querySelector('[data-act=visitorBadge]');
  if(badgeEntry)badgeEntry.onclick=showVisitorBadge;
  for(const b of $('modalBody').querySelectorAll('[data-desk-item]'))b.onclick=()=>openKeepsakes(b.getAttribute('data-desk-item'));
@@ -689,11 +710,11 @@ function styleScene(){
  stage.insertAdjacentHTML('afterend','<div class="crt-stand" aria-hidden="true"></div>');
  const strikes=box.querySelector('.probation-warning');
  if(strikes){stage.classList.add('has-probation');stage.append(strikes);}
- const active=enabled(run), held=active||run.config?.mode==='full'&&run.config?.queueOwned?desk.held:[];
+ const active=enabled(run), held=active||run.config?.mode==='full'&&run.config?.queueOwned?desk.held:desk.held.filter(id=>id===visitorBadgeItem);
  const row='<div class="desk-controls"><button type="button" data-act="keepsakes">Desk · '+held.length+' / '+deskLimit+'</button>'+
  (active&&armed&&desk.held.includes(armed)?'<span>Selected: '+esc(items[armed].name)+' · '+(moveForItem(armed)==='any'?'any approach':moveForItem(armed)==='handoff'?'handoff only':moveForItem(armed)+' fix')+'</span>':'')+'</div>';
  const props=held.map((id,i)=>'<button type="button" class="desk-prop" data-desk-item="'+id+'" aria-label="'+esc(items[id].name)+'" style="--prop-x:'+([8,87,20,75,3,94][i])+'%;--prop-y:'+([0,0,34,34,61,61][i])+'px">'+deskImage(id)+'</button>').join('');
- article.insertAdjacentHTML('beforeend',row+badgeDeskButton(currentVisitorBadge(),true)+(props?'<div class="desk-props">'+props+'</div>':''));
+ article.insertAdjacentHTML('beforeend',row+(props?'<div class="desk-props">'+props+'</div>':''));
 }
 function callStatus(){return help?'On this roll':run.help?run.help+' left':'No calls left';}
 function ticketRef(text){
@@ -720,7 +741,7 @@ function render(){
   const galaxyNote=e.id===galaxyTicketId&&countsFor(run)&&(!testSession||qaLab?.dice?.earned.galaxy.length)?'<p class="desk-note"><strong>Galaxy die earned'+(testSession?' · QA only':'')+'.</strong> Nora filed a souvenir from the booth.'+(testSession?' This award is not saved.':' Equip it in Preferences.')+'</p>':'';
   const returnedBadge=badgeReturnMatches(qaLab?.badge??visitorBadge,run,{testing:!!testSession&&!qaLab?.badge});
   const badgeNote=returnedBadge?'<aside class="desk-note badge-return" aria-labelledby="badgeReturnTitle"><h3 id="badgeReturnTitle">Visitor Badge returned</h3><p>'+returnStory+'</p></aside>':'';
-  const spentNote=e.deskPlay?.spent?'<p class="desk-note"><strong>Spent:</strong> '+esc(items[e.deskPlay.spent].name)+'. '+esc(items[e.deskPlay.spent].spent)+(items[e.deskPlay.spent].catch?' '+esc(items[e.deskPlay.spent].catch):'')+'</p>':'';
+  const spentNote=e.deskPlay?.spent?'<p class="desk-note"><strong>'+(e.deskPlay.spent===visitorBadgeItem?'Badge used: +2.':'Spent:')+'</strong> '+esc(items[e.deskPlay.spent].name)+'. '+esc(items[e.deskPlay.spent].spent)+(items[e.deskPlay.spent].catch?' '+esc(items[e.deskPlay.spent].catch):'')+'</p>':'';
   box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading">'+ticketRef('Ticket '+run.entries.length+' of '+run.deck.length+' · Result')+'<h2 tabindex="-1" aria-describedby="rollDisposition'+(returnedBadge?' badgeReturnTitle':'')+'"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p>'+badgeNote+itemNote+galaxyNote+spentNote+'<p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong id="rollDisposition">'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.config.mode==='trial'&&!testSession?'Read trial result':'Read performance review'):'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';styleScene();return;
  }
  if(done(run)){
@@ -783,7 +804,7 @@ function playRoll(){
  if(testSession)testCheckpoint={run,move,help,armed,desk,lastDeskAward,qaLab};
  // Commit and paint the result before handing anything to a visual renderer.
  const override=testSession?forcedFace:null,priorStrikes=run.strikes??0;
- const t=currentTicket(run),earned=offerFor(t,run.entries.length,run,desk),deskPlay=effects(desk,run,move,armed);
+ const t=currentTicket(run),earned=offerFor(t,run.entries.length,run,desk),deskPlay=effects(desk,run,move,armed===visitorBadgeItem&&(!currentVisitorBadge()||currentVisitorBadge().used||badgeReturned(currentVisitorBadge()))?null:armed);
  run=override===null?resolve(run,move,help,deskPlay):resolveTestRoll(run,move,help,override,deskPlay);
  if(!testSession)visitorBadge=recordBadgeRoll(visitorBadge,run);
  else if(qaLab?.badge)qaLab={...qaLab,badge:recordBadgeRoll(qaLab.badge,run)};
@@ -791,7 +812,10 @@ function playRoll(){
  const filedEntry=run.entries.at(-1);
  lastDeskAward=earned&&filedEntry.closed?earned:'';
  if(lastDeskAward){filedEntry.deskAward=lastDeskAward;filedEntry.deskSource={title:t.title,lead:t.lead};}
- if(enabled(run)){desk=settleDesk(desk,deskPlay,lastDeskAward,filedEntry.deskSource);writeKeepsakes();}
+ if(enabled(run)){
+  // A due badge frees its slot before this ticket’s award is filed.
+  syncBadgeInventory();desk=settleDesk(desk,filedEntry.deskPlay,lastDeskAward,filedEntry.deskSource);writeKeepsakes();
+ }
  armed=null;
  if(override!==null){setForce(null);$('testStatus').textContent='Used '+override+'. The next roll is normal.';}
  office=rememberCallbacks(office,run,{testing:!!testSession});

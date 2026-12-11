@@ -1,11 +1,11 @@
 // Loaded only after the local desk-code prompt is accepted.
-import {tickets} from './content-library/data.mjs';
-import {approaches,createVariant,resolveTestRoll} from './engine.mjs?v=polish-1';
+import {tickets} from './content-library/data.mjs?v=active-badge-1';
+import {approaches,createVariant,resolveTestRoll} from './engine.mjs?v=active-badge-1';
 import {currentRules} from './probation.mjs';
-import {playable} from './viral-runs.mjs?v=interview-1';
+import {playable} from './viral-runs.mjs?v=active-badge-1';
 import {galaxyAt,readDiceProgress} from './dice-unlocks.mjs';
-import {badgeTicketLimit} from './visitor-badge.mjs';
-import {acceptItem,cleanDesk,deskLimit,deskModifiers,items,moveForItem} from './keepsakes.mjs?v=polish-1';
+import {badgeTicketLimit} from './visitor-badge.mjs?v=active-badge-1';
+import {acceptItem,cleanDesk,deskLimit,deskModifiers,items,moveForItem,visitorBadgeItem} from './keepsakes.mjs?v=active-badge-1';
 
 const seed='00000000DE37';
 const queue=()=>playable({seed,rules:currentRules,wild:true,queue:true,queueOwned:true,keepsakes:true});
@@ -33,7 +33,7 @@ export function scenario(id){
 }
 const byId=new Map(tickets.map(row=>[row.id,row]));
 export const ticketCatalog=()=>tickets;
-export const itemCatalog=()=>Object.entries(items);
+export const itemCatalog=()=>Object.entries(items).filter(([id])=>id!==visitorBadgeItem);
 
 const earlierOutcomes=Object.freeze({
  closed:['careful',20],handoff:['handoff',20],open:['bold',1]

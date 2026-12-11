@@ -15,7 +15,7 @@ test('the library indexes all current tickets, compatible legacy routes, and pla
  const {tickets,objects}=records;
  assert.equal(tickets.length,allTickets.length+trialIds.length+wildTickets.length+1+catalog.chains.flatMap(r=>r.chapters).length);
  assert.equal(new Set(tickets.map(r=>r.id)).size,tickets.length);
- assert.equal(objects.length,Object.keys(items).length+1);
+ assert.equal(objects.length,Object.keys(items).length);
  assert.ok(objects.some(r=>r.id==='visitor-badge'&&r.use.includes('15')));
  for(const {id} of objects.filter(o=>o.id!=='visitor-badge')){
   for(const style of deskStyles){

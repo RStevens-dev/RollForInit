@@ -72,7 +72,7 @@ test('breakdown reports actual bonuses and records the sacrifice catch',()=>{
 });
 test('the advanced tools load only through the guarded QA panel',()=>{
  const js=readFileSync(new URL('../dist/game.mjs',import.meta.url),'utf8');
- assert.match(js,/async function openQA\(\)\{\s*if\(!testSession\|\|testPanel\.open\)return;[\s\S]*?await import\('\.\/qa-lab-ui\.mjs'\)/);
+ assert.match(js,/async function openQA\(\)\{\s*if\(!testSession\|\|testPanel\.open\)return;[\s\S]*?await import\('\.\/qa-lab-ui\.mjs(?:\?v=[^']+)?'\)/);
  assert.match(js,/const persistBadge=\(\)=>\{if\(!testSession&&visitorBadge\)/);
  for(const route of ['index.html','trial/index.html','challenge/index.html']){
   const html=readFileSync(new URL('../dist/'+route,import.meta.url),'utf8');

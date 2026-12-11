@@ -1,13 +1,13 @@
 // Versioned, local-game-only bug reports. Deliberately no account, full save,
 // URL, freeform notes, or history from other shifts.
-import {createVariant,currentTicket,resolve,resolveTestRoll,seededFace,testFaces} from './engine.mjs?v=polish-1';
+import {createVariant,currentTicket,resolve,resolveTestRoll,seededFace,testFaces} from './engine.mjs?v=active-badge-1';
 import {readCallbackQueue} from './callback-queue.mjs?v=dice-1';
-import {cleanDesk,deskStyles,items,normalizePlay} from './keepsakes.mjs?v=polish-1';
+import {cleanDesk,deskStyles,items,normalizePlay} from './keepsakes.mjs?v=active-badge-1';
 import {currentRules} from './probation.mjs';
 import {validSetting} from './office-clock.mjs?v=office-story-1';
 import {isTrialIntro} from './trial-callbacks.mjs?v=office-story-1';
 import {readDiceProgress} from './dice-unlocks.mjs';
-import {badgeReturnMatches,badgeTicketLimit} from './visitor-badge.mjs';
+import {badgeReturnMatches,badgeTicketLimit} from './visitor-badge.mjs?v=active-badge-1';
 
 const prefix='RFI-REPRO-1.';
 export const reproLimit=8000;
@@ -46,7 +46,7 @@ export function makeTicketRepro({run,phase,move,help,armed,desk,appearance,badge
   phase:phase==='result'?'result':'ticket',
   move:moves.includes(move)?move:null,help:help===true,armed:item(armed)?armed:null,items:gameItems,
   fixed:testFaces.includes(forcedFace)?forcedFace:null,appearance:look(appearance),
-  badge:badge?badge.tickets.length:null,badgeHere:phase==='result'&&badgeReturnMatches(badge,run),
+  badge:badge?badge.tickets.length:null,badgeUsed:badge?.used===true,badgeHere:phase==='result'&&badgeReturnMatches(badge,run),
   galaxyAttempts:diceProgress?.attempts.length??null,galaxyEarned:!!diceProgress?.earned.galaxy.length
  };
  const code=prefix+packed(record);
@@ -80,7 +80,7 @@ export function readTicketRepro(raw){
  }
  const desk=cleanDesk(deskSnapshot(x.items));
  const badgeCount=validCount(x.badge,badgeTicketLimit)?x.badge:null;
- const badge=badgeCount===null?null:{tickets:keys(badgeCount)};
+ const badge=badgeCount===null?null:{tickets:keys(badgeCount),...(x.badgeUsed===true?{used:true}:{})};
  if(badge&&x.badgeHere===true&&badgeCount===badgeTicketLimit&&x.phase==='result')badge.tickets[badgeCount-1]=run.seed+':'+run.entries.length;
  const attempts=validCount(x.galaxyAttempts,37)?x.galaxyAttempts:null;
  const dice=attempts===null?null:readDiceProgress({attempts:keys(attempts),earned:x.galaxyEarned===true?{galaxy:['00000000DE37:1']}:{}});

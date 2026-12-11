@@ -1,12 +1,12 @@
 import {galaxyTicketId} from './galaxy-ticket.mjs';
-import {items} from './keepsakes.mjs?v=polish-1';
+import {items} from './keepsakes.mjs?v=active-badge-1';
 import {dealCallbackQueue,emptyCallbackQueue,readCallbackQueue} from './callback-queue.mjs?v=dice-1';
 import {withTicketChain} from './ticket-chains.mjs?v=p5-1';
 import {validSetting} from './office-clock.mjs?v=office-story-1';
 import {withWildcard} from './wild-tickets.mjs?v=office-story-1';
 import {isTrialIntro} from './trial-callbacks.mjs?v=office-story-1';
 import {currentRules} from './probation.mjs?v=p5-1';
-import {allTickets,createShift,createVariant,resolve,review,route,validSeed,makeSeed} from './engine.mjs?v=polish-1';
+import {allTickets,createShift,createVariant,resolve,review,route,validSeed,makeSeed} from './engine.mjs?v=active-badge-1';
 import {classicTrialId,trialIds} from './trial-bank.mjs?v=trial-tickets-1';
 import {packs,award} from './viral-content.mjs';
 export const movesOf=r=>r.entries.map(e=>({id:e.approach,assist:e.assist,...(e.deskPlay?{deskPlay:e.deskPlay}:{}),...(e.deskAward?{deskAward:e.deskAward,deskSource:e.deskSource}:{})}));

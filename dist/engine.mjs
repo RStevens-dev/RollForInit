@@ -1,5 +1,5 @@
 import {galaxyTicketId,galaxyTicket,galaxyOutcome} from './galaxy-ticket.mjs';
-import {normalizePlay,deskModifiers,enabled} from './keepsakes.mjs?v=polish-1';
+import {normalizePlay,deskModifiers,visitorBadgeItem,enabled} from './keepsakes.mjs?v=active-badge-1';
 import {linkedTicket,linkedChoices} from './ticket-chains.mjs?v=p5-1';
 import {wildTicket,wildcardOutcome} from './wild-tickets.mjs?v=office-story-1';
 import {probationState,comicFailure,currentRules} from './probation.mjs?v=p5-1';
@@ -70,6 +70,7 @@ export function resolveTestRoll(run,id,assist,face,deskPlay=null){
 }
 function resolveFace(run,id,assist,face,deskPlay){
  deskPlay=enabled(run)?normalizePlay(deskPlay):null;
+ if(deskPlay?.spent===visitorBadgeItem&&(face===1||face===20))deskPlay=normalizePlay({debt:deskPlay.debt});
  const move=approaches.find(a=>a.id===id),t=currentTicket(run);
  if(!move||!t||assist&&run.help<1)throw Error('Check unavailable');
  const {bonus:itemBonus,relief,audit,trustBonus}=deskModifiers(deskPlay,face,id);

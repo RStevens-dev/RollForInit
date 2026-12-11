@@ -1,4 +1,4 @@
-import {approaches} from './engine.mjs?v=polish-1';
+import {approaches} from './engine.mjs?v=active-badge-1';
 import {galaxyTicketId,galaxyTicket} from './galaxy-ticket.mjs';
 import {linkedChoices} from './ticket-chains.mjs?v=p5-1';
 import {wildcardChoice} from './wild-tickets.mjs?v=catalog-1';

@@ -14,6 +14,6 @@ Galaxy is secret until the 37th played ticket across personal Full Shifts. That 
 
 ## Collection
 
-There are 40 items, with six spaces on the desk. The next reward favors something you haven’t collected from the ticket’s department. Close a ticket to earn the reward; a workaround or handoff does not earn one. If the desk is full, retire something in the Desk view or keep playing without accepting the new item. Retiring never triggers a sacrifice. The log keeps items you’ve owned and the record of who gave them to you when that information is available.
+There are 40 regular keepsakes and one Visitor Badge, with six spaces on the desk. The badge grants +2 on one ordinary Full Shift roll if selected and stays in its slot until reception collects it after 15 attempts. It has no holding perk. The next reward favors something you haven’t collected from the ticket’s department. Close a ticket to earn the reward; a workaround or handoff does not earn one. If the desk is full, retire something in the Desk view or keep playing without accepting the new item. Retiring never triggers a sacrifice. The log keeps items you’ve owned and the record of who gave them to you when that information is available.
 
 Eight items disclose a catch before you agree to give them up. That complication can appear later; it never changes the face rolled or adds a probation strike. The new items can help with careful fixes, bold fixes, handoffs, heat, or trust. Picks are local cosmetics and optional game effects, not requirements for passing probation.

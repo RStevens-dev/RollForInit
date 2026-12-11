@@ -1,3 +1,4 @@
+import {acceptItem,visitorBadgeItem} from './keepsakes.mjs?v=active-badge-1';
 import {countsFor} from './desk-unlocks.mjs';
 
 export const visitorBadgeKey='roll-for-init.visitor-badge.v1';
@@ -19,7 +20,7 @@ export function retireTrialOffer(save){
 
 export function badgeState(raw){
  if(!raw||typeof raw!=='object'||!Array.isArray(raw.tickets))return null;
- return {tickets:[...new Set(raw.tickets.filter(id=>typeof id==='string'&&/^[0-9a-f]{12}:[1-9][0-9]?$/i.test(id)))].slice(0,badgeTicketLimit)};
+ return {tickets:[...new Set(raw.tickets.filter(id=>typeof id==='string'&&/^[0-9a-f]{12}:[1-9][0-9]?$/i.test(id)))].slice(0,badgeTicketLimit),...(raw.used===true?{used:true}:{})};
 }
 export function readVisitorBadge(storage,trialSave){
  let badge=null;
@@ -33,9 +34,17 @@ export const badgeReturned=badge=>badge?.tickets.length===badgeTicketLimit;
 export function recordBadgeRoll(badge,run,{testing=false}={}){
  if(!badge||badgeReturned(badge)||testing||!countsFor(run)||!run.entries.length)return badge;
  const id=rollId(run);
- return badge.tickets.includes(id)?badge:{tickets:[...badge.tickets,id]};
+ const used=badge.used||run.entries.at(-1)?.deskPlay?.spent===visitorBadgeItem;
+ return badge.tickets.includes(id)&&!!badge.used===!!used?badge:{...badge,tickets:badge.tickets.includes(id)?badge.tickets:[...badge.tickets,id],...(used?{used:true}:{})};
 }
 
 export function badgeReturnMatches(badge,run,{testing=false}={}){
  return !testing&&countsFor(run)&&badgeReturned(badge)&&badge.tickets.at(-1)===rollId(run);
+}
+
+// Place the loan automatically only when there's room; replacement is explicit.
+export function syncBadgeDesk(desk,badge,replace=null){
+ if(badge&&!badgeReturned(badge))return acceptItem(desk,visitorBadgeItem,replace);
+ if(!desk.held.includes(visitorBadgeItem))return desk;
+ return {...desk,held:desk.held.filter(id=>id!==visitorBadgeItem),perk:desk.perk?.id===visitorBadgeItem?null:desk.perk};
 }

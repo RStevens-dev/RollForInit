@@ -6,10 +6,10 @@ import {keepsakeIllustration,keepsakeSprite} from '../dist/keepsake-illustration
 import {playable} from '../dist/viral-runs.mjs';
 import {currentTicket,resolveTestRoll} from '../dist/engine.mjs';
 const config={seed:'000000000004',rules:2,mode:'full',wild:true,queue:true,queueOwned:true,keepsakes:true};
-test('all forty keepsakes have stable names and unique accessibly-decorative art across styles',()=>{
- assert.equal(Object.keys(items).length,40);
+test('all 41 desk items have stable names and unique accessibly-decorative art across styles',()=>{
+ assert.equal(Object.keys(items).length,41);
  assert.equal(Object.values(items).filter(i=>i.catch).length,8);
- assert.equal(new Set(Object.values(items).map(i=>i.name)).size,40);
+ assert.equal(new Set(Object.values(items).map(i=>i.name)).size,41);
  for(const style of ['professional','cartoon','pencil']){
   const art=[];
   for(const [id,item] of Object.entries(items)){
@@ -17,9 +17,8 @@ test('all forty keepsakes have stable names and unique accessibly-decorative art
    const img=keepsakeIllustration(id,style);
    assert.match(img,/<svg.*aria-hidden=/s);assert.ok(!/<script|<foreignObject|\bonload\s*=/i.test(img));art.push(img);
   }
-  art.push(keepsakeIllustration('visitor-badge',style));
   assert.equal(new Set(art).size,41);
-  for(const id of [...Object.keys(items),'visitor-badge']){
+  for(const id of Object.keys(items)){
    const tile=keepsakeSprite(id,style);
    assert.ok(tile.x>=0&&tile.y>=0&&tile.x+tile.size<=tile.width&&tile.y+tile.size<=tile.height);
    const data=readFileSync(tile.url);

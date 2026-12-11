@@ -3,13 +3,13 @@ import {officeContext,localSetting,fridaySetting,timeAwareBrief} from './office-
 import {wildTicket,wildcardChoice} from './wild-tickets.mjs?v=office-story-1';
 import {classicTrialId,dealTrial,trialCard} from './trial-bank.mjs?v=one-trial-1';
 import {currentRules,formattedShiftCode} from './probation.mjs?v=p5-1';
-import {slotState} from './shift-saves.mjs?v=interview-1';
+import {slotState} from './shift-saves.mjs?v=active-badge-1';
 import {deskFocus} from './desk-status.mjs?v=next-shift-1';
 import {printerBrief,printerChoice} from './printer-trial.mjs?v=office-story-1';
-import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=p5-1';
+import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=active-badge-1';
 import {award,packs} from './viral-content.mjs';
 import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs?v=dice-1';
-import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=interview-1';
+import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=active-badge-1';
 import {canMakeClip,makeCard,makeClip,saveBlob,shareLink} from './share-media.mjs?v=hiring-desk-1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));

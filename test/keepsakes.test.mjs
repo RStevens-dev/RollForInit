@@ -47,7 +47,7 @@ test('sacrifices do not change natural faces or probation, and saved results rec
 test('every existing keepsake has its own art in each style and story beats',async()=>{
  const {readFile}=await import('node:fs/promises');
  const {items,deskStyles}=await import('../dist/keepsakes.mjs');
- assert.equal(Object.keys(items).length,40);
+ assert.equal(Object.keys(items).length,41);
  for(const id of ['mug','clip','key']){const item=items[id];
   for(const field of ['earned','story','spent','filed'])assert.ok(item[field].length>30);
   for(const style of deskStyles){

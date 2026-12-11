@@ -2,6 +2,7 @@ import {extraItems} from './keepsake-catalog.mjs';
 export const deskStyles=['professional','cartoon','pencil'];
 export const deskStyleNames={professional:'Professional',cartoon:'Cartoon',pencil:'Pencil Drawn'};
 export const deskLimit=6;
+export const visitorBadgeItem='visitor-badge';
 export const deskKey='roll-for-init.keepsakes.v1';
 export const items=Object.freeze({
  mug:{group:'Management',kind:'relief',callback:'Dev is calling in that mug favor. Their paperwork is attached to this ticket.',name:'Dev’s NOT IT Mug',earned:'Dev slides over the NOT IT mug, turning the lettering toward you. “You’re on the rota now.”',
@@ -21,7 +22,12 @@ export const items=Object.freeze({
   catch:'The override goes on your record, even if the fix fails. Expect a later audit.',
   spent:'You surrender the key. The orange tag sticks out of the return box, right next to your name on the sign-out sheet.',
   filed:'Compliance found an entry for a key that officially does not exist. They’ve opened a folder.'},
- ...extraItems
+ ...extraItems,
+ [visitorBadgeItem]:{group:'Interview',kind:'badge',name:'Visitor Badge',
+  story:'Jules stamped this after your interview. It opens exactly zero doors, but it’ll get someone to answer the phone.',
+  perk:'No passive perk.',use:'Show it for +2 on one ordinary roll. Natural 1s and 20s don’t use it up.',
+  earned:'Jules lends you the Visitor Badge.',spent:'Reception initials the back. Keep the badge until it’s due.',
+  filed:'Reception checked the sign-in sheet and agreed you were technically supposed to be there.'}
 });
 const valid=id=>typeof id==='string'&&Object.hasOwn(items,id);
 const unique=xs=>[...new Set(Array.isArray(xs)?xs.filter(valid):[])];
@@ -43,7 +49,7 @@ const stableKey=value=>{
 };
 export function offerFor(t,index,run,desk){
  if(!enabled(run)||!t||index>=run.deck.length-1||run.entries.filter(e=>e.deskAward).length>=2)return '';
- const candidate=id=>!desk.held.includes(id)&&!run.entries.some(e=>e.deskAward===id);
+ const candidate=id=>id!==visitorBadgeItem&&!desk.held.includes(id)&&!run.entries.some(e=>e.deskAward===id);
  const group=groupFor(t);
  if(index<2&&!desk.seen.includes('mug')&&candidate('mug'))return 'mug';
  const pool=Object.keys(items).filter(id=>items[id].group===group&&candidate(id));
@@ -70,20 +76,20 @@ export function normalizePlay(play){
 export function deskModifiers(play,face,move){
  const safe=normalizePlay(play),id=safe?.spent??safe?.perk;
  const ordinary=face!==1&&face!==20, active=ordinary&&valid(id)&&fits(id,move), big=!!safe?.spent,kind=items[id]?.kind;
- return {bonus:active&&['careful','bold','handoff'].includes(kind)?(big?4:2):0, relief:active&&kind==='relief'?(big?3:1):0,trustBonus:active&&kind==='trust'?(big?3:1):0,
+ return {bonus:active&&kind==='badge'&&big?2:active&&['careful','bold','handoff'].includes(kind)?(big?4:2):0, relief:active&&kind==='relief'?(big?3:1):0,trustBonus:active&&kind==='trust'?(big?3:1):0,
   audit:ordinary&&!!safe?.debt&&move==='bold'?1:0};
 }
 export function acceptItem(desk,id,retire,src){
  if(!valid(id)||desk.held.includes(id)||desk.held.length===deskLimit&&!desk.held.includes(retire))return desk;
  const source=safeSource(src);
- return {...desk,held:[...desk.held.filter(x=>x!==retire),id],seen:unique([...desk.seen,id]),perk:{id,left:3},origins:{...desk.origins,...(source?{[id]:source}:{})}};
+ return {...desk,held:[...desk.held.filter(x=>x!==retire),id],seen:unique([...desk.seen,id]),perk:id===visitorBadgeItem?(desk.perk?.id===retire?null:desk.perk):{id,left:3},origins:{...desk.origins,...(source?{[id]:source}:{})}};
 }
 export function settleDesk(desk,play,award,src){
  let consumed=false;
  const debts=desk.debts.filter(d=>{if(!consumed&&d.wait===0&&d.id===play?.debt){consumed=true;return false;}return true;})
  .map(d=>({...d,wait:Math.max(0,d.wait-1)}));
  if(items[play?.spent]?.catch&&debts.length<6)debts.push({id:play.spent,wait:2});
- const next={...desk,debts,held:desk.held.filter(id=>id!==play?.spent),
+ const next={...desk,debts,held:desk.held.filter(id=>id!==play?.spent||id===visitorBadgeItem),
   perk:desk.perk&&desk.perk.id!==play?.perk&&desk.perk.id!==play?.spent&&desk.perk.left>1?{...desk.perk,left:desk.perk.left-1}:null};
  return award&&next.held.length<deskLimit?acceptItem(next,award,null,src):next;
 }
