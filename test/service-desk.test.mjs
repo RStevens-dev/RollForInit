@@ -115,3 +115,11 @@ test('the d20 is the only roll action and the Call Dev button sits beside the op
  assert.match(game,/<button type="button" class="roll-die physical-tray" data-act="roll" aria-label="Roll d20"/);
  assert.match(game,/<div class="dev-notes"><details class="lead-note" open>[\s\S]*?<button type="button" class="call-note" data-act="help"/);
 });
+
+test('the real performance review can continue to Full Shift without a die throw or replacing a draft',()=>{
+ const game=readFileSync(new URL('../dist/game.mjs',import.meta.url),'utf8');
+ assert.match(game,/data-act="rollNextShift"[\s\S]*?resumeFull\?'Resume Full Shift':'Roll into the next shift'/);
+ assert.match(game,/case 'rollNextShift':if\(!testSession&&phase!=='result'&&done\(run\)\)return openLane\('full',\{newFull:true\}\)/);
+ assert.match(game,/if\(entry&&!.+slotState\(entry\)==='review'\)\)return resume\(entry\)/);
+ assert.match(game,/<summary>Tickets left open<\/summary>/);
+});

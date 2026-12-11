@@ -514,7 +514,7 @@ $('logbook').onclick=()=>{const r=run??saved?.run,waiting=office.pending.length;
  show('Shift log',(waiting?'<p>'+waiting+' case'+(waiting===1?'':'s')+' waiting in your follow-up queue.</p>':'')+
  (r?(r.config.mode==='trial'?'':'<p>'+(r.config.carry?'Fresh-desk code ':'Shift code ')+'<code>'+formattedShiftCode(r)+'</code></p>')+log(r,deskFocus(r,saved?.phase)==='after-shift'):'<p>Clock in to start your incident record.</p>'));};
 function icon(name){return '<svg class="icon" aria-hidden="true"><use href="#i-'+name+'"/></svg>';}
-function die(face='?',framed=false,interactive=false){
+function die(face='?',framed=false,interactive=false,inline=false){
  const mesh=settledDie(face==='?'?20:face,60,60,56);
  const polygons=mesh.map(f=>{
   const main=f.normal[2]>.99;
@@ -524,7 +524,7 @@ function die(face='?',framed=false,interactive=false){
   const texture=lightweight?'':projectedTexture(theme.texture,f.number,f.screen).map(mark=>'<line stroke="'+mark.color+'" stroke-width="'+mark.width+'" stroke-linecap="round" x1="'+mark.from[0]+'" y1="'+mark.from[1]+'" x2="'+mark.to[0]+'" y2="'+mark.to[1]+'"/>').join('');
   return '<polygon points="'+vertices+'" class="die-'+facet+'"/>'+texture+(main?'<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central">'+face+'</text>':'');
  }).join('');
- const tag=interactive?'span':'div';
+ const tag=interactive||inline?'span':'div';
  const tray='<'+tag+' class="dice-tray" '+(face==='?'||framed?'aria-hidden="true"':'role="img" aria-label="D20 rolled '+face+'"')+'><'+tag+' class="dice-viewport"><svg class="die3" viewBox="0 0 120 120" aria-hidden="true">'+polygons+'</svg></'+tag+'>'+(framed?'':'<'+tag+' class="die-caption">'+(face==='?'?(interactive&&!move?'Choose a response':'Roll d20'):'d20 · '+face)+'</'+tag+'>')+'</'+tag+'>';
  return interactive?'<button type="button" class="roll-die physical-tray" data-act="roll" aria-label="Roll d20" '+(!move?'disabled':'')+'>'+tray+'</button>':tray;
 }
@@ -575,10 +575,11 @@ const reviewTip={
  PASS:'You kept the queue moving and left a good record.'
 };
 function performanceReview(){
- const v=resultFor(run),next=recommendation(run),finale=lastTicketPayoff(run);
+ const v=resultFor(run),finale=lastTicketPayoff(run);
+ const nextFull=slots.get('full'),resumeFull=slotState(nextFull)==='resume';
  const decisionLine=reviewDecision(run);
  const unresolved=run.entries.filter(e=>!e.closed);
- const handoffHtml=unresolved.length?'<details class="face-detail review-drawer"><summary>Leave for the next shift</summary><ul>'+unresolved.map(e=>'<li><strong>'+esc(e.title)+'</strong> · '+esc(ticketDisposition(e))+'</li>').join('')+'</ul></details>':'';
+ const handoffHtml=unresolved.length?'<details class="face-detail review-drawer"><summary>Tickets left open</summary><ul>'+unresolved.map(e=>'<li><strong>'+esc(e.title)+'</strong> · '+esc(ticketDisposition(e))+'</li>').join('')+'</ul></details>':'';
 
  const personal=!testSession&&countsFor(run);
  if(personal){
@@ -602,7 +603,10 @@ function performanceReview(){
   '<h2 tabindex="-1">'+esc(v.title)+'</h2><p class="review-summary">'+esc(hired?'Permanent badge approved.':reviewTip[v.grade]??v.sub)+'</p>'+
   '<p class="review-count"><strong>'+v.closed+' of '+count+'</strong> '+(count===1?'ticket':'tickets')+' closed</p>'+
   (testSession?'<div class="action-bar review-actions"><button class="primary" data-act="resetTest">Start a fresh test shift</button></div>':
-  '<div class="action-bar review-actions"><button class="primary" data-act="recommended">'+esc(next.cta)+'</button>'+
+  '<div class="action-bar review-actions"><button type="button" class="primary next-shift-roll" data-act="rollNextShift">'+
+  '<span class="next-shift-die" aria-hidden="true">'+die('?',true,false,true)+'</span><span><strong>'+(
+   resumeFull?'Resume Full Shift':'Roll into the next shift')+'</strong><small>'+(
+   resumeFull?'Pick up where you left off.':'Start a new 10-ticket Full Shift.')+'</small></span></button>'+
   '<button data-act="reviewShare">'+(hired?'Share my badge':'Share my review')+'</button></div>')+
   (decisionLine?'<p class="decision-note"><strong>On the record:</strong> '+esc(decisionLine)+'</p>':'')+styleNews+dieNews+milestoneHtml+handoffHtml+'<details class="face-detail review-drawer"><summary>Score breakdown</summary>'+stats()+
   '<p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to Dev · '+naturals+' natural 20'+(naturals===1?'':'s')+'</p>'+
@@ -730,7 +734,7 @@ box.addEventListener('click',async e=>{
  case 'help':if(!run.help)return;help=!help;save();b.setAttribute('aria-pressed',String(help));b.querySelector('.call-state').textContent=callStatus();return;
  case 'keepsakes':return openKeepsakes();
  case 'next':phase='ticket';move=null;help=false;armed=null;save();render();focusHeading();return;
- case 'recommended':return launchAssignment(run);
+ case 'rollNextShift':if(!testSession&&phase!=='result'&&done(run))return openLane('full',{newFull:true});return;
  case 'trialFull':return openLane('full',{newFull:true});
  case 'copyTrial':
  case 'copyReplay':{

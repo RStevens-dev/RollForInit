@@ -552,3 +552,15 @@ body:has(#run:not([hidden])) .top-progress { display: none; }
  .phone-office-context summary { min-height: 44px; padding-block: .55rem; box-sizing: border-box; }
  .phone-office-context p { margin: .2rem 0; }
 }
+
+
+/* Keep playing is the main action on a filed performance review. */
+.review-actions .next-shift-roll {
+ display:inline-flex;align-items:center;gap:.55rem;text-align:start;padding:.44rem .73rem .44rem .5rem;
+}
+.review-actions .next-shift-roll strong,.review-actions .next-shift-roll small {display:block;color:inherit}
+.review-actions .next-shift-roll small {font-size:.83rem;line-height:1.3;margin-top:.1rem}
+.next-shift-die,.next-shift-die .dice-tray {display:block;flex:none;width:2.8rem;height:2.8rem}
+.next-shift-die .dice-tray {background:#1c2027;border:0;border-radius:.35rem;padding:0}
+.next-shift-die .dice-viewport {display:grid;place-items:center;min-height:0;height:100%;padding:0;background:none;border:0}
+.next-shift-die .die3 {width:2.4rem;height:2.4rem}
