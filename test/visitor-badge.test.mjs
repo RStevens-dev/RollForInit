@@ -62,3 +62,12 @@ test('the badge comes due once after fifteen personal tickets, across shifts and
  assert.equal(badgeReturnMatches(badge,retirement),true);
  assert.equal(awardVisitorBadge(badge,resolve(trial(),'careful')),badge);
 });
+
+test('the active badge is an inspectable prop outside the desk limit, while its receipt stays in the Desk list',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const game=readFileSync(new URL('../dist/game.mjs',import.meta.url),'utf8');
+ assert.match(game,/if\(!badge\|\|physical&&badgeReturned\(badge\)\)return '';/);
+ assert.match(game,/row\+badgeDeskButton\(currentVisitorBadge\(\),true\)\+\(props/);
+ assert.match(game,/!item\?badgeDeskButton\(currentVisitorBadge\(\)\):''\)\+held/);
+ assert.match(game,/case 'visitorBadge':return showVisitorBadge\(\)/);
+});

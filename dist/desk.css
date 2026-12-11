@@ -410,3 +410,26 @@
  #run .crt-workstation .roll-die .die3 {position:static;width:66px;height:66px;transform:none}
 }
 @media(prefers-reduced-motion:reduce){#run .crt-workstation .roll-die .die3 {transition:none}}
+
+
+/* The badge has its own place on the desk, outside the six prop slots. */
+#run .crt-workstation .visitor-desk-prop {
+ display:inline-flex;min-height:44px;align-items:center;gap:.42rem;padding:.2rem .55rem .2rem .3rem;
+ text-align:start;line-height:1.2;
+}
+.visitor-desk-prop .keepsake-vector {display:block;flex:none;width:38px;height:38px}
+.visitor-desk-prop span {font-size:.85rem;font-weight:700}
+@media(max-width:969px){
+ #run .crt-workstation .visitor-desk-prop {margin-block-start:.5rem}
+}
+@media(min-width:970px){
+ #run .crt-workstation .visitor-desk-prop {
+  position:absolute;z-index:3;bottom:calc(var(--desk-front) + .4rem);
+  inset-inline-start:29%;transform:translateX(-50%) rotate(-7deg);
+  display:grid;justify-items:center;width:clamp(58px,6.2vw,82px);padding:0;border:1px solid transparent;
+  background:#1b1a181c;text-align:center;
+ }
+ #run .crt-workstation .visitor-desk-prop .keepsake-vector {width:100%;height:auto;filter:drop-shadow(0 4px 3px #0008)}
+ #run .crt-workstation .visitor-desk-prop span {color:#fff0dc;background:#2b241f;padding:.16rem .25rem;border-radius:.22rem}
+ #run .crt-workstation .visitor-desk-prop:is(:hover,:focus-visible) {border-color:#f5d4a5;background:#29221bd9}
+}
