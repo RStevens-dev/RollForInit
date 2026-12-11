@@ -9,7 +9,7 @@ import {printerBrief,printerChoice} from './printer-trial.mjs?v=office-story-1';
 import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=p5-1';
 import {award,packs} from './viral-content.mjs';
 import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs?v=p5-1';
-import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=p5-1';
+import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=desk-1';
 import {canMakeClip,makeCard,makeClip,saveBlob,shareLink} from './share-media.mjs?v=hiring-desk-1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -203,7 +203,7 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
  }
  window.addEventListener('hashchange',acceptDirect);
  acceptDirect();
- return {sharePanel,compare,startScheduled,startFull:(trialIntro,carry)=>begin({rules:currentRules,wild:true,queue:true,queueOwned:true,setting:localSetting(),trialIntro,carry}),startCode:config=>begin(config),replayLink:run=>urlFor(run.config),spectator(){
+ return {sharePanel,compare,startScheduled,startFull:(trialIntro,carry)=>begin({rules:currentRules,wild:true,queue:true,queueOwned:true,keepsakes:true,setting:localSetting(),trialIntro,carry}),startCode:config=>begin(config),replayLink:run=>urlFor(run.config),spectator(){
   const on=document.documentElement.classList.toggle('spectator');
   document.querySelectorAll('[data-act="spectator"]').forEach(x=>x.setAttribute('aria-pressed',String(on)));
  }};

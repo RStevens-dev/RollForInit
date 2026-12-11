@@ -1,3 +1,4 @@
+import {deskStyles,deskStyleNames,deskLimit,deskKey,items,cleanDesk,enabled,offerFor,effects,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=desk-1';
 import {emptyCallbackQueue,rememberCallbacks} from './callback-queue.mjs?v=p5-1';
 import {linkedChoices,linkedUpdate} from './ticket-chains.mjs?v=p5-1';
 import {officeContext,localSetting,timeAwareBrief} from './office-clock.mjs?v=office-story-1';
@@ -6,8 +7,8 @@ import {wildcardChoice} from './wild-tickets.mjs?v=office-story-1';
 import {firstFullTrialIntro,openingBrief} from './trial-callbacks.mjs?v=office-story-1';
 import {classicTrialId} from './trial-bank.mjs?v=trial-tickets-1';
 import {printerBrief,printerLead,printerChoice,rollMath,trialOffer} from './printer-trial.mjs?v=office-story-1';
-import {initVirality} from './viral-ui.mjs?v=p5-1';
-import {done,modeName,resultFor,playable} from './viral-runs.mjs?v=p5-1';
+import {initVirality} from './viral-ui.mjs?v=desk-1';
+import {done,modeName,resultFor,playable} from './viral-runs.mjs?v=desk-1';
 import {award} from './viral-content.mjs';
 import {themes,getTheme} from './themes.mjs?v=hero-d20-1';
 import {portableRoll,settledDie} from './portable-d20.mjs?v=stamp-1';
@@ -15,13 +16,34 @@ import {rollCue,priorWarnings} from './roll-stage.mjs?v=stamp-1';
 import {shiftOverview,progressSegments,deskFocus,nextAssignment,ticketDisposition} from './desk-status.mjs?v=queue-counts-1';
 import {currentRules,probationLimit,formattedShiftCode,readShiftCode} from './probation.mjs?v=p5-1';
 import {dailySeed,fridaySeed} from './challenge.mjs?v=p5-1';
-import {approaches,beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=p5-1';
+import {approaches,beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=desk-1';
 const $=id=>document.getElementById(id), box=$('run'), board=$('board'), modal=$('modal');
-import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=p5-1';
+import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=desk-1';
 let viral;
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
-let testSession=null,forcedFace=null;
+let testSession=null,forcedFace=null,armed=null,lastDeskAward='';
+let desk=cleanDesk(),deskStyle='professional';
+try{
+ desk=cleanDesk(JSON.parse(localStorage.getItem(deskKey)));
+ const preference=localStorage.getItem('roll-for-init.desk-style.v1');if(deskStyles.includes(preference))deskStyle=preference;
+}catch{}
+const writeKeepsakes=()=>{if(!testSession)try{localStorage.setItem(deskKey,JSON.stringify(desk));}catch{}};
+const setDeskStyle=id=>{
+ if(!deskStyles.includes(id))return;
+ deskStyle=id;document.documentElement.dataset.deskStyle=id;
+ try{localStorage.setItem('roll-for-init.desk-style.v1',id);}catch{}
+};
+setDeskStyle(deskStyle);
+const deskImage=id=>'<img alt="" width="152" height="152" src="'+new URL('./desk-art/'+deskStyle+'-'+id+'.webp',import.meta.url).href+'">';
+const styleChoices=()=>'<div class="desk-style-options" aria-label="Desk style">'+deskStyles.map(id=>'<button type="button" data-desk-style="'+id+'" aria-pressed="'+(id===deskStyle)+'">'+deskStyleNames[id]+'</button>').join('')+'</div>';
+const debtLine=id=>id==='key'?'Compliance wants your override note. Attach it before making another shortcut.':'Dev is calling in that mug favor. Their paperwork is attached to this ticket.';
+const stakesFor=t=>({
+ 'The printer demands cyan':'Finance can’t sign off on the black-and-white packet until it’s printed.',
+ 'The legal-size traffic jam':'The only signed page of the contract is trapped in the rollers.',
+ 'The crooked name badges':'The people due at the door in six minutes need legible badges to get in.'
+}[t.title]??'');
+
 let theme=getTheme(),lightweight=false,skipMotion=false;
 try{lightweight=localStorage.getItem('roll-for-init.lightweight.v1')==='true';}catch{}
 try{theme=getTheme(localStorage.getItem('roll-for-init.theme.v1'));skipMotion=localStorage.getItem('roll-for-init.skip-roll.v1')==='true';}catch{}
@@ -32,13 +54,15 @@ function paintTheme(){
 }
 paintTheme();
 $('theme').onclick=()=>{
- show('Appearance','<div class="theme-list">'+themes.map(t=>'<button class="theme-card" data-theme-id="'+t.id+'" aria-pressed="'+(t.id===theme.id)+'" style="--swatch:'+t.swatch+';--mini-die:'+t.background+';--mini-ink:'+t.foreground+'"><span class="theme-mini" aria-hidden="true">20</span><span><strong>'+t.name+'</strong><small>'+t.desc+'</small></span></button>').join('')+'</div><label class="roll-preference"><input type="checkbox" id="lightRoll" '+(lightweight?'checked':'')+'> Use simpler dice graphics</label><label class="roll-preference"><input type="checkbox" id="skipRoll" '+(skipMotion?'checked':'')+'> Skip roll animation</label>');
+ show('Appearance','<h3>Desk art</h3>'+styleChoices()+'<h3>Page and dice preferences</h3><div class="theme-list">'+themes.map(t=>'<button class="theme-card" data-theme-id="'+t.id+'" aria-pressed="'+(t.id===theme.id)+'" style="--swatch:'+t.swatch+';--mini-die:'+t.background+';--mini-ink:'+t.foreground+'"><span class="theme-mini" aria-hidden="true">20</span><span><strong>'+t.name+'</strong><small>'+t.desc+'</small></span></button>').join('')+'</div><label class="roll-preference"><input type="checkbox" id="lightRoll" '+(lightweight?'checked':'')+'> Use simpler dice graphics</label><label class="roll-preference"><input type="checkbox" id="skipRoll" '+(skipMotion?'checked':'')+'> Skip roll animation</label>');
 };
 $('modalBody').addEventListener('change',e=>{
  if(e.target.id==='lightRoll'){lightweight=e.target.checked;try{localStorage.setItem('roll-for-init.lightweight.v1',String(lightweight));}catch{}}
  if(e.target.id==='skipRoll'){skipMotion=e.target.checked;try{localStorage.setItem('roll-for-init.skip-roll.v1',String(skipMotion));}catch{}}
 });
 $('modalBody').addEventListener('click',e=>{
+ const appearance=e.target.closest('[data-desk-style]');
+ if(appearance){setDeskStyle(appearance.dataset.deskStyle);render();$('modalBody').querySelectorAll('[data-desk-style]').forEach(b=>b.setAttribute('aria-pressed',String(b===appearance)));return;}
  const option=e.target.closest('[data-theme-id]');
  if(!option)return;
  theme=getTheme(option.dataset.themeId);
@@ -85,7 +109,7 @@ function updateCount(){
 }
 function save(){
  if(testSession){updateCount();return;}
- saved={run,phase,move,help};updateCount();
+ saved={run,phase,move,help,armed};updateCount();
  const key=slotFor(run);slots.delete(key);slots.set(key,saved);
  try{writeDesk(localStorage,slots,key,office);}catch{}
 }
@@ -175,13 +199,13 @@ function syncNavigation(playing){
 function focusHeading(){window.scrollTo(0,0);box.querySelector('h2')?.focus({preventScroll:true});}
 function enter(next,nextPhase='ticket',draft={}){
  if(testSession)return;
- run=next;phase=nextPhase;move=draft.move??null;help=draft.help??false;shown=true;board.hidden=true;box.hidden=false;
+ run=next;phase=nextPhase;move=draft.move??null;help=draft.help??false;armed=draft.armed??null;shown=true;board.hidden=true;box.hidden=false;
  if(!testSession)$('sidebarRole').textContent='On the roster';
  closeMenu();syncNavigation(true);save();render();focusHeading();
 }
 function home(target='title'){
  if(testSession){exitTest();return;}
- box.hidden=true;board.hidden=false;shown=false;document.documentElement.classList.remove('on-review');controls();syncNavigation(false);closeMenu();
+ box.hidden=true;board.hidden=false;shown=false;document.documentElement.classList.remove('on-review','on-crt');controls();syncNavigation(false);closeMenu();
  const destination=$(target);destination.focus({preventScroll:true});
  if(target==='title')window.scrollTo(0,0);else destination.scrollIntoView({block:'nearest'});
 }
@@ -207,12 +231,13 @@ testButtons.onclick=e=>{const pick=e.target.closest('[data-force]');if(testSessi
 $('clearTestFace').onclick=()=>setForce(null);
 function resetTest(){
  run=playable({rules:currentRules,wild:true,queue:true,carry:office,setting:localSetting()});
- phase='ticket';move=null;help=false;setForce(null);updateCount();render();focusHeading();
+ phase='ticket';move=null;help=false;armed=null;setForce(null);updateCount();render();focusHeading();
 }
 function startTest(){
  if(testSession)return;
  const source=shown?run:saved?.run;
- testSession={run,phase,move,help,shown};
+ testSession={run,phase,move,help,shown,armed,desk};
+ desk=cleanDesk(desk);armed=null;
  testPanel.hidden=false;
  sidebar.inert=true;menu.disabled=true;
  document.documentElement.classList.add('test-mode');
@@ -224,7 +249,7 @@ function startTest(){
 }
 function exitTest(){
  if(!testSession)return;
- ({run,phase,move,help,shown}=testSession);testSession=null;
+ ({run,phase,move,help,shown,armed,desk}=testSession);testSession=null;
  testToggle.checked=false;testPanel.hidden=true;setForce(null);
  sidebar.inert=false;menu.disabled=false;
  document.documentElement.classList.remove('test-mode');
@@ -232,8 +257,8 @@ function exitTest(){
  testToggle.focus({preventScroll:true});
 }
 testToggle.onchange=()=>testToggle.checked?startTest():exitTest();
-function show(title,body){
- if(testSession)return;
+function show(title,body,testing=false){
+ if(testSession&&!testing)return;
  if(sidebar.classList.contains('open'))closeMenu(true);
  $('modalTitle').textContent=title;$('modalBody').innerHTML=body;
  if(!modal.open)modal.showModal();
@@ -336,7 +361,7 @@ function performanceReview(){
  const hired=run.deck.length===10&&v.grade==='PASS',count=run.entries.length;
  const calls=run.entries.filter(e=>e.assist).length,handoffs=run.entries.filter(e=>e.approach==='handoff').length,naturals=run.entries.filter(e=>e.face===20).length;
  const tone=v.grade==='PASS'?'good':v.grade==='EXTEND'?'warning':'bad';
- const shareControl=run.config.queue?'<button data-act="copyReplay">Copy exact replay link</button>':'<button data-act="copy">Copy shift code</button>';
+ const shareControl=run.config.queue?'<button data-act="copyReplay">'+(enabled(run)?'Copy fresh-desk replay link':'Copy exact replay link')+'</button>':'<button data-act="copy">Copy shift code</button>';
  return '<div class="shift-head review-toolbar"><span class="shift-mode">'+esc(modeName(run.config.mode))+'</span><button data-act="desk">'+(testSession?'Exit test mode':'Back to desk')+'</button></div>'+
   '<article class="card performance-review"><div class="review-label"><span class="review-stamp '+tone+'">'+esc(v.grade)+'</span><span class="eyebrow">Performance review</span></div>'+
   '<h2 tabindex="-1">'+esc(v.title)+'</h2><p class="review-summary">'+esc(hired?'Permanent badge approved.':reviewTip[v.grade]??v.sub)+'</p>'+
@@ -346,21 +371,57 @@ function performanceReview(){
   '<button data-act="reviewShare">'+(hired?'Share my badge':'Share my review')+'</button></div>')+
   '<details class="face-detail review-drawer"><summary>Score breakdown</summary>'+stats()+
   '<p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to Dev · '+naturals+' natural 20'+(naturals===1?'':'s')+'</p>'+
-  '<p><strong>'+esc(v.sub)+'</strong> · '+esc(award(run))+'</p><p>'+esc(v.note)+'</p>'+
+  '<p><strong>'+esc(v.sub)+'</strong> · '+esc(award(run))+'</p><p>'+esc(v.note)+'</p>'+run.entries.filter(e=>e.deskPlay?.spent).map(e=>'<p><strong>Desk note:</strong> You gave up '+esc(items[e.deskPlay.spent].name)+' on “'+esc(e.title)+'.”</p>').join('')+
   (finale?'<p class="lead-callback"><strong>Dev’s note:</strong> '+esc(finale.review)+'</p>':'')+'</details>'+
   '<details class="face-detail review-drawer"><summary>Ticket record</summary>'+log(run,true)+'</details>'+
   (testSession?'':'<details class="face-detail review-drawer"><summary>Challenge or replay</summary><div class="action-bar"><button data-act="challenge">Create Same Shift challenge</button><button data-act="compare">Compare results</button>'+shareControl+'<span id="copyStatus" role="status"></span></div></details>')+'</article>';
 }
+function openKeepsakes(id){
+ if(id&&!Object.hasOwn(items,id))return;
+ const playing=enabled(run)&&phase==='ticket'&&!done(run);
+ const item=items[id],canArm=playing&&item&&desk.held.includes(id)&&!run.entries.some(e=>e.deskPlay?.spent);
+ const about=item?'<div class="desk-inspect">'+deskImage(id)+'<p>'+esc(item.perk)+' <strong>Sacrifice:</strong> '+esc(item.use)+'</p>'+
+ (item.catch?'<p class="desk-catch"><strong>The catch:</strong> '+esc(item.catch)+'</p>':'')+
+ (canArm?'<button type="button" data-arm-item="'+id+'">'+(armed===id?'Cancel sacrifice':'Choose for the next roll')+'</button>':'')+'</div>':'';
+ const held=(enabled(run)?desk.held:[]).map(id=>'<button type="button" data-desk-item="'+id+'">'+deskImage(id)+'<span>'+esc(items[id].name)+(desk.perk?.id===id?' · perk ready':'')+(armed===id?' · selected':'')+'</span></button>').join('');
+ const earned=phase==='result'&&run.entries.at(-1)?.deskAward;
+ const swap=earned&&desk.held.length===deskLimit&&!desk.held.includes(earned)&&(!desk.seen.includes(earned)||lastDeskAward===earned)?'<h3>Make room for '+esc(items[earned].name)+'</h3><p>Retiring an item never triggers its sacrifice.</p>'+desk.held.map(id=>'<button data-retire-item="'+id+'">Retire '+esc(items[id].name)+'</button>').join(''):'';
+ const log=(enabled(run)?desk.seen:[]).filter(id=>!desk.held.includes(id)).map(id=>esc(items[id].name)).join(', ');
+ show(item?.name??'Your desk',about+'<div class="desk-item-list">'+held+'</div>'+(held?'':'<p>Close tickets to earn keepsakes. Your first opportunity comes early in a new Full Shift.</p>')+swap+(log?'<details><summary>Desk log</summary><p>'+log+'</p></details>':'')+'<h3>Desk style</h3>'+styleChoices(),true);
+ for(const b of $('modalBody').querySelectorAll('[data-desk-item]'))b.onclick=()=>openKeepsakes(b.getAttribute('data-desk-item'));
+ for(const b of $('modalBody').querySelectorAll('[data-arm-item]'))b.onclick=()=>{
+  const pick=b.getAttribute('data-arm-item');armed=armed===pick?null:pick;
+  save();modal.close();render();box.querySelector('[data-act=keepsakes]')?.focus();
+ };
+ for(const b of $('modalBody').querySelectorAll('[data-retire-item]'))b.onclick=()=>{
+  if(!earned||phase!=='result'||desk.held.includes(earned))return;
+  desk=acceptItem(desk,earned,b.getAttribute('data-retire-item'));writeKeepsakes();
+  modal.close();render();box.querySelector('[data-act=keepsakes]')?.focus();
+ };
+}
+function styleScene(){
+ const article=box.querySelector('.ticket-card,.roll-result');
+ if(!article)return;
+ article.classList.add('crt-workstation');
+ const active=enabled(run), held=active||run.config?.mode==='full'&&run.config?.queueOwned?desk.held:[];
+ const row='<div class="desk-controls"><button type="button" data-act="keepsakes">Desk · '+held.length+' / '+deskLimit+'</button>'+
+ (active&&armed&&desk.held.includes(armed)?'<span>Selected: '+esc(items[armed].name)+' · '+(armed==='key'?'bold fix':armed==='clip'?'careful fix':'any approach')+'</span>':'')+'</div>';
+ const props=held.map((id,i)=>'<button type="button" class="desk-prop" data-desk-item="'+id+'" aria-label="'+esc(items[id].name)+'" style="--prop-slot:'+i+'">'+deskImage(id)+'</button>').join('');
+ article.insertAdjacentHTML('beforeend',row+(props?'<div class="desk-props">'+props+'</div>':''));
+}
 function render(){
  document.documentElement.classList.toggle('on-review',!!(shown&&run&&phase!=='result'&&done(run)));
  if(!shown||!run)return;
+ document.documentElement.classList.toggle('on-crt',phase==='result'||!done(run));
  if(phase==='result'){
   const top=progress();
   const e=run.entries.at(-1),[tone,marker]=outcomeStyle(e),note=effectText(e);
   const filed=run.config?.rules===currentRules,reward=filed&&e.face===20;
   const cue=rollCue(e,{filed,ended:run.ended,priorStrikes:priorWarnings(run.entries)});
   const label=sentence(e.label.replace(/^NATURAL (?:1|20) · /,''));
-  box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p><p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong>'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.config.mode==='trial'&&!testSession?'See Dev’s offer':'Read performance review'):'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';return;
+  const itemNote=e.deskAward?'<p class="desk-note"><strong>Desk:</strong> '+esc(desk.held.includes(e.deskAward)?items[e.deskAward].earned:'Your desk is full. Open Desk to make room for '+items[e.deskAward].name+'.')+'</p>':'';
+  const spentNote=e.deskPlay?.spent?'<p class="desk-note"><strong>Spent:</strong> '+esc(items[e.deskPlay.spent].name)+'.'+(items[e.deskPlay.spent].catch?' '+esc(items[e.deskPlay.spent].catch):'')+'</p>':'';
+  box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p>'+itemNote+spentNote+'<p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong>'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.config.mode==='trial'&&!testSession?'See Dev’s offer':'Read performance review'):'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';styleScene();return;
  }
  if(done(run)){
   if(run.config?.mode==='trial'&&!testSession){box.innerHTML=trialReview();return;}
@@ -368,10 +429,12 @@ function render(){
  }
  const top=progress();
  const t=currentTicket(run),index=run.entries.length,[,line]=beats[index];
+ const debt=enabled(run)?dueDebt(desk):null;
  const printer=run.config?.mode==='trial'&&t.id===classicTrialId;
  const callback=openingBrief(run),context=officeContext(run.config,t,index),followUp=sceneFollowUp(run),linked=linkedUpdate(run,t);
  const lead=printer?printerLead:run.config?.mode==='trial'?'Dev: Read the ticket, pick one response, then roll. If you need me, call before you roll.':!callback&&run.config?.intro&&index===0?run.config.intro:line;
- box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading"><span class="tag">Ticket '+(index+1)+' of '+run.deck.length+' / '+esc(t.desk)+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<div class="brief-copy"><p class="ticket-description">'+esc(timeAwareBrief(run.config,t,printer?printerBrief:t.brief))+'</p>'+
+ box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading"><span class="tag">Ticket '+(index+1)+' of '+run.deck.length+' / '+esc(t.desk)+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<div class="brief-copy"><p class="ticket-description">'+esc(timeAwareBrief(run.config,t,printer?printerBrief:stakesFor(t)||t.brief))+'</p>'+
+ (debt?'<p class="desk-note"><strong>Follow-up:</strong> '+esc(debtLine(debt))+' A bold fix brings extra scrutiny.</p>':'')+
  (context?'<p class="office-context"><strong>'+esc(context.label)+'</strong> '+esc(context.line)+'</p>'+
  '<details class="phone-office-context"><summary>'+esc(context.label)+'<span class="sr-only"> office context</span></summary><p>'+esc(context.line)+'</p></details>':'')+
  (linked?'<div class="lead-callback linked-ticket"><strong>'+esc(linked.label)+': '+esc(linked.previousTitle)+'</strong><p>'+esc(linked.line)+'</p><details><summary>Your earlier choice</summary><p>'+esc(linked.previousAction)+'</p></details></div>':'')+
@@ -380,10 +443,11 @@ function render(){
  const action=c?.action??(a.id==='careful'?t.safe:a.id==='bold'?t.bold:'Hand off to '+t.lead);
  return '<button class="shift-choice" data-move="'+a.id+'" aria-pressed="'+(move===a.id)+'">'+
   '<strong>'+esc(action)+'</strong><small>'+esc(c?.hint??a.hint)+'</small></button>';
- }).join('')+'</div><div class="action-bar"><button class="primary" data-act="roll" '+(!move?'disabled':'')+'>Roll d20</button><button class="assist" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'>Call Dev'+(run.help?' ('+run.help+' left)':' (unavailable)')+'</button></div></div></div><details class="lead-note"><summary>Note from Dev</summary><p>'+esc(lead)+'</p></details></div>';
+ }).join('')+'</div><div class="action-bar"><button class="primary" data-act="roll" '+(!move?'disabled':'')+'>Roll d20</button><button class="assist" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'>Call Dev'+(run.help?' ('+run.help+' left)':' (unavailable)')+'</button></div></div></div><details class="lead-note"><summary>Note from Dev</summary><p>'+esc(lead)+'</p></details></div>';styleScene();
 }
 box.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.deskItem)return openKeepsakes(b.dataset.deskItem);
  if(b.dataset.move){move=b.dataset.move;save();
   box.querySelectorAll('[data-move]').forEach(choice=>choice.setAttribute('aria-pressed',String(choice===b)));
   box.querySelector('[data-act=roll]').disabled=false;return;}
@@ -396,7 +460,8 @@ box.addEventListener('click',async e=>{
  case 'challenge':return viral.sharePanel(run,'invite');
  case 'compare':return viral.compare(run);
  case 'help':help=!help;save();b.setAttribute('aria-pressed',String(help));return;
- case 'next':phase='ticket';move=null;help=false;save();render();focusHeading();return;
+ case 'keepsakes':return openKeepsakes();
+ case 'next':phase='ticket';move=null;help=false;armed=null;save();render();focusHeading();return;
  case 'recommended':return launchAssignment(run);
  case 'trialFull':return openLane('full',{newFull:true});
  case 'copyTrial':
@@ -417,7 +482,13 @@ box.addEventListener('click',async e=>{
 function playRoll(){
  // Commit and paint the result before handing anything to a visual renderer.
  const override=testSession?forcedFace:null,priorStrikes=run.strikes??0;
- run=override===null?resolve(run,move,help):resolveTestRoll(run,move,help,override);
+ const t=currentTicket(run),earned=offerFor(t,run.entries.length,run,desk),deskPlay=effects(desk,run,move,armed);
+ run=override===null?resolve(run,move,help,deskPlay):resolveTestRoll(run,move,help,override,deskPlay);
+ const filedEntry=run.entries.at(-1);
+ lastDeskAward=earned&&filedEntry.closed?earned:'';
+ if(lastDeskAward)filedEntry.deskAward=lastDeskAward;
+ if(enabled(run)){desk=settleDesk(desk,deskPlay,lastDeskAward);writeKeepsakes();}
+ armed=null;
  if(override!==null){setForce(null);$('testStatus').textContent='Used '+override+'. The next roll is normal.';}
  office=rememberCallbacks(office,run,{testing:!!testSession});
  const entry=run.entries.at(-1);
@@ -437,7 +508,7 @@ function playRoll(){
  };
  stage.dataset.rollState='rolling';
  try{
-  if(!portableRoll(slot,entry.face,theme,{duration:cue.duration,kind:cue.kind,simple:lightweight,onLand:land}))land();
+  if(!portableRoll(slot,entry.face,deskStyle==='cartoon'?getTheme('red'):deskStyle==='pencil'?getTheme('amber'):theme,{duration:cue.duration,kind:cue.kind,simple:lightweight,onLand:land}))land();
  }catch{land();}
  // The written result and Next never depend on the renderer or this timer.
  window.setTimeout(land,cue.duration+140);

@@ -1,16 +1,17 @@
+import {items} from './keepsakes.mjs?v=desk-1';
 import {dealCallbackQueue,emptyCallbackQueue,readCallbackQueue} from './callback-queue.mjs?v=p5-1';
 import {withTicketChain} from './ticket-chains.mjs?v=p5-1';
 import {validSetting} from './office-clock.mjs?v=office-story-1';
 import {withWildcard} from './wild-tickets.mjs?v=office-story-1';
 import {isTrialIntro} from './trial-callbacks.mjs?v=office-story-1';
 import {currentRules} from './probation.mjs?v=p5-1';
-import {allTickets,createShift,createVariant,resolve,review,route,validSeed,makeSeed} from './engine.mjs?v=p5-1';
+import {allTickets,createShift,createVariant,resolve,review,route,validSeed,makeSeed} from './engine.mjs?v=desk-1';
 import {classicTrialId,trialIds} from './trial-bank.mjs?v=trial-tickets-1';
 import {packs,award} from './viral-content.mjs';
-export const movesOf=r=>r.entries.map(e=>({id:e.approach,assist:e.assist}));
+export const movesOf=r=>r.entries.map(e=>({id:e.approach,assist:e.assist,...(e.deskPlay?{deskPlay:e.deskPlay}:{}),...(e.deskAward?{deskAward:e.deskAward}:{})}));
 export const done=r=>r.ended===true||r.entries.length===r.deck.length;
 export function playable(config={}){
- const {seed=makeSeed(),mode='full',pack,tickets,title,intro,rules,setting,wild,chains,queue,carry,queueOwned,trialIntro}=config;
+ const {seed=makeSeed(),mode='full',pack,tickets,title,intro,rules,setting,wild,chains,queue,carry,queueOwned,trialIntro,keepsakes}=config;
  if(rules!==undefined&&rules!==currentRules)throw Error('Unknown shift rules');
  if(setting!==undefined&&!validSetting(setting))throw Error('Unknown office setting');
  if(wild!==undefined&&(wild!==true||mode!=='full'||rules!==currentRules))throw Error('Unknown shift variant');
@@ -39,12 +40,16 @@ export function playable(config={}){
  if(queue)deck=dealCallbackQueue(seed,deck,opening);
  const localIntro=mode==='full'?(isTrialIntro(trialIntro)?trialIntro:isTrialIntro(intro)?intro:undefined):undefined;
  const run=deck?createVariant(seed,deck):createShift(seed);
- return {...run,config:{mode,seed:run.seed,...(rules===currentRules?{rules}:{}),...(pack?{pack}:{}),...(mode==='custom'||mode==='trial'&&tickets!==undefined?{tickets:[...deck]}:{}),...(title?{title}:{}),...(intro&&!(mode==='full'&&isTrialIntro(intro))?{intro}:{}),...(localIntro?{trialIntro:localIntro}:{}),...(setting!==undefined?{setting}:{}),...(wild?{wild:true}:{}),...(chains?{chains:true}:{}),...(queue?{queue:true}:{}),...(opening?.pending.length?{carry:opening}:{}),...(queueOwned===true?{queueOwned:true}:{})}};
+ return {...run,config:{mode,seed:run.seed,...(rules===currentRules?{rules}:{}),...(pack?{pack}:{}),...(mode==='custom'||mode==='trial'&&tickets!==undefined?{tickets:[...deck]}:{}),...(title?{title}:{}),...(intro&&!(mode==='full'&&isTrialIntro(intro))?{intro}:{}),...(localIntro?{trialIntro:localIntro}:{}),...(setting!==undefined?{setting}:{}),...(wild?{wild:true}:{}),...(chains?{chains:true}:{}),...(queue?{queue:true}:{}),...(opening?.pending.length?{carry:opening}:{}),...(queueOwned===true?{queueOwned:true}:{}) ,...(keepsakes===true&&queueOwned===true&&mode==='full'?{keepsakes:true}:{})}};
 }
 export function restoreRun(data){
  if(!data||!validSeed(data.seed)||!Array.isArray(data.moves)||data.config&&data.config.seed!==data.seed)throw Error('Invalid shift save');
  const r=playable(data.config??{seed:data.seed});if(data.moves.length>r.deck.length)throw Error('Invalid shift length');
- return data.moves.reduce((run,m)=>resolve(run,m.id,m.assist===true),r);
+ return data.moves.reduce((run,m)=>{
+  const next=resolve(run,m.id,m.assist===true,m.deskPlay);
+  if(next.config.keepsakes&&next.entries.at(-1).closed&&typeof m.deskAward==='string'&&Object.hasOwn(items,m.deskAward))next.entries.at(-1).deskAward=m.deskAward;
+  return next;
+ },r);
 }
 export function resultFor(run){
  if(run.ended)return {closed:run.entries.filter(e=>e.closed).length,grade:'ENDED',title:'Shift ended early',sub:'Badge returned to reception',note:'Dev takes the queue. HR has already sent you a calendar invite titled “Quick chat.”'};

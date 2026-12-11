@@ -1,3 +1,4 @@
+import {normalizePlay,deskModifiers,enabled} from './keepsakes.mjs?v=desk-1';
 import {linkedTicket,linkedChoices} from './ticket-chains.mjs?v=p5-1';
 import {wildTicket,wildcardOutcome} from './wild-tickets.mjs?v=office-story-1';
 import {probationState,comicFailure,currentRules} from './probation.mjs?v=p5-1';
@@ -59,17 +60,19 @@ export function createVariant(seed,deck){
  return {...r,deck:[...deck],help:Math.min(2,deck.length)};
 }
 export const testFaces=Object.freeze([1,4,10,16,20]);
-export function resolve(run,id,assist=false){
- return resolveFace(run,id,assist,seededFace(run.seed,run.entries.length));
+export function resolve(run,id,assist=false,deskPlay=null){
+ return resolveFace(run,id,assist,seededFace(run.seed,run.entries.length),deskPlay);
 }
-export function resolveTestRoll(run,id,assist,face){
+export function resolveTestRoll(run,id,assist,face,deskPlay=null){
  if(!testFaces.includes(face))throw Error('Invalid test face');
- return resolveFace(run,id,assist,face);
+ return resolveFace(run,id,assist,face,deskPlay);
 }
-function resolveFace(run,id,assist,face){
+function resolveFace(run,id,assist,face,deskPlay){
+ deskPlay=enabled(run)?normalizePlay(deskPlay):null;
  const move=approaches.find(a=>a.id===id),t=currentTicket(run);
  if(!move||!t||assist&&run.help<1)throw Error('Check unavailable');
- const bonus=move.bonus+(assist?3:0), total=face+bonus;
+ const {bonus:itemBonus,relief,audit}=deskModifiers(deskPlay,face,id);
+ const bonus=move.bonus+(assist?3:0)+itemBonus, total=face+bonus;
  const hit=face===20||face!==1&&total>=t.difficulty;
  const near=!hit&&face!==1&&total>=t.difficulty-3;
  let label,summary,points,heat,trust;
@@ -89,8 +92,10 @@ function resolveFace(run,id,assist,face){
   points=0;heat=id==='bold'?4:2;trust=0;
  }
  if(face===20)points++;
+ if(!hit)heat=Math.max(0,heat-relief);
+ heat+=audit;
  const action=linkedChoices(t,id)?.action??(id==='careful'?t.safe:id==='bold'?t.bold:'Hand off to '+t.lead);
- let entry={id:t.id,title:t.title,action,approach:id,face,bonus,total,target:t.difficulty,label,summary,points,heat,trust,assist,closed:hit&&id!=='handoff'};
+ let entry={id:t.id,title:t.title,action,approach:id,face,bonus,total,target:t.difficulty,label,summary,points,heat,trust,assist,...(deskPlay?{deskPlay}:{}),closed:hit&&id!=='handoff'};
  if(wildTicket(t.id))entry=wildcardOutcome(t,entry);
  else if(run.config?.mode==='trial'&&t.id===classicTrialId)entry=printerOutcome(entry);
  else if(run.config?.mode==='trial'&&trialCard(t.id))entry=alternateTrialOutcome(entry,t);

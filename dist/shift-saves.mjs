@@ -1,6 +1,6 @@
 import {emptyCallbackQueue,readCallbackQueue} from './callback-queue.mjs?v=p5-1';
 import {deskFocus} from './desk-status.mjs';
-import {movesOf,restoreRun} from './viral-runs.mjs?v=p5-1';
+import {movesOf,restoreRun} from './viral-runs.mjs?v=desk-1';
 
 export const libraryKey='roll-for-init.desk.v1';
 export const oldShiftKey='roll-for-init.shift.v2';
@@ -10,7 +10,7 @@ export function slotFor(run){
  return mode;
 }
 export function sameShift(a,b){
- return !!a&&!!b&&a.config.mode===b.config.mode&&a.seed===b.seed&&a.config.rules===b.config.rules&&a.config.wild===b.config.wild&&a.config.chains===b.config.chains&&a.config.queue===b.config.queue&&
+ return !!a&&!!b&&a.config.mode===b.config.mode&&a.seed===b.seed&&a.config.rules===b.config.rules&&a.config.wild===b.config.wild&&a.config.chains===b.config.chains&&a.config.queue===b.config.queue&&a.config.keepsakes===b.config.keepsakes&&
   JSON.stringify(a.config.carry??null)===JSON.stringify(b.config.carry??null)&&
   (a.config.setting===undefined||b.config.setting===undefined||a.config.setting===b.config.setting)&&
   a.deck.length===b.deck.length&&a.deck.every((id,i)=>b.deck[i]===id);
@@ -18,14 +18,14 @@ export function sameShift(a,b){
 export function slotState(saved){
  return !saved?'new':deskFocus(saved.run,saved.phase)==='resume'?'resume':'review';
 }
-export function packSave({run,phase,move=null,help=false}){
- return {seed:run.seed,config:run.config,moves:movesOf(run),phase,move,help};
+export function packSave({run,phase,move=null,help=false,armed=null}){
+ return {seed:run.seed,config:run.config,moves:movesOf(run),phase,move,help,armed};
 }
 export function unpackSave(data){
  const run=restoreRun(data);
  const phase=data.phase==='result'&&run.entries.length?'result':'ticket';
  return {run,phase,move:phase==='ticket'&&['careful','bold','handoff'].includes(data.move)?data.move:null,
-  help:phase==='ticket'&&run.help>0&&data.help===true};
+  ...(phase==='ticket'&&typeof data.armed==='string'?{armed:data.armed}:{}),help:phase==='ticket'&&run.help>0&&data.help===true};
 }
 export function readDesk(storage){
  const slots=new Map();
