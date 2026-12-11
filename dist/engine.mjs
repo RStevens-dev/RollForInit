@@ -1,5 +1,5 @@
 import {galaxyTicketId,galaxyTicket,galaxyOutcome} from './galaxy-ticket.mjs';
-import {normalizePlay,deskModifiers,enabled} from './keepsakes.mjs?v=desk-1';
+import {normalizePlay,deskModifiers,enabled} from './keepsakes.mjs?v=polish-1';
 import {linkedTicket,linkedChoices} from './ticket-chains.mjs?v=p5-1';
 import {wildTicket,wildcardOutcome} from './wild-tickets.mjs?v=office-story-1';
 import {probationState,comicFailure,currentRules} from './probation.mjs?v=p5-1';
@@ -72,7 +72,7 @@ function resolveFace(run,id,assist,face,deskPlay){
  deskPlay=enabled(run)?normalizePlay(deskPlay):null;
  const move=approaches.find(a=>a.id===id),t=currentTicket(run);
  if(!move||!t||assist&&run.help<1)throw Error('Check unavailable');
- const {bonus:itemBonus,relief,audit}=deskModifiers(deskPlay,face,id);
+ const {bonus:itemBonus,relief,audit,trustBonus}=deskModifiers(deskPlay,face,id);
  const bonus=move.bonus+(assist?3:0)+itemBonus, total=face+bonus;
  const hit=face===20||face!==1&&total>=t.difficulty;
  const near=!hit&&face!==1&&total>=t.difficulty-3;
@@ -95,6 +95,7 @@ function resolveFace(run,id,assist,face,deskPlay){
  if(face===20)points++;
  if(!hit)heat=Math.max(0,heat-relief);
  heat+=audit;
+ if(hit)trust+=trustBonus;
  const action=linkedChoices(t,id)?.action??(id==='careful'?t.safe:id==='bold'?t.bold:'Hand off to '+t.lead);
  let entry={id:t.id,title:t.title,action,approach:id,face,bonus,total,target:t.difficulty,label,summary,points,heat,trust,assist,...(deskPlay?{deskPlay}:{}),closed:hit&&id!=='handoff'};
  if(t.id===galaxyTicketId)entry=galaxyOutcome(entry);

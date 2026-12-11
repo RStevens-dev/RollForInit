@@ -252,3 +252,61 @@
  #run .desk-prop[data-desk-item=key] {right:clamp(1.6rem,5%,8rem)}
  #run .desk-prop img {width:clamp(68px,8vw,124px);height:clamp(68px,8vw,124px)}
 }
+
+/* Keep text and faces readable even when a desk looks like paper or felt. */
+.die3 text {paint-order:stroke fill;stroke:#151821;stroke-width:2.2px;stroke-linejoin:round}
+.crt-workstation .tag {font-size:.83rem}
+#run .crt-workstation .shift-choice small {font-size:.88rem;line-height:1.42}
+#run .crt-workstation .result,#run .crt-workstation .lead-callback,#run .crt-workstation .desk-note {
+ background:color-mix(in srgb,var(--desk-screen) 90%,var(--desk-ink));
+ color:var(--desk-ink);border-inline-start-color:var(--desk-line);
+}
+#run .crt-workstation .result p,#run .crt-workstation .lead-callback strong {color:inherit}
+#run .crt-workstation .result.good {border-inline-start-color:#3c9265}
+#run .crt-workstation .result.bad {border-inline-start-color:#b54e49}
+#run .crt-workstation .result.warning {border-inline-start-color:#bf8d38}
+[data-desk-style=pencil] #run .crt-workstation .result.good .icon {color:#216748}
+[data-desk-style=pencil] #run .crt-workstation .result.bad .icon {color:#8b2829}
+[data-desk-style=pencil] #run .crt-workstation .result.warning .icon {color:#76500f}
+.dice-preview-controls {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
+.dice-preview-stage {width:min(100%,240px)}
+.dice-preview-stage .dice-viewport {min-height:83px;height:83px}
+.dice-preview-stage .dice-tray {padding:0}
+.dice-preview-stage .die3 {width:70px}
+
+.relic-source {font-size:.86rem;color:var(--muted)}
+.desk-inspect>svg,.desk-item-list button>svg {display:block;flex:none;width:100%;height:auto;max-width:92px}
+.desk-item-list button>svg {width:56px;height:56px}
+.desk-item-list {max-height:19rem;overflow:auto;scrollbar-width:thin}
+@media(min-width:970px){
+ #run .desk-prop[data-desk-item]{
+  left:var(--prop-x);right:auto;bottom:calc(var(--desk-front) + var(--prop-y));
+  transform:translateX(-50%);width:clamp(60px,6.8vw,103px);height:clamp(60px,6.8vw,103px)
+ }
+ #run .desk-prop img,#run .desk-prop svg {width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 5px 2px #0008)}
+ #run .desk-prop:hover svg,#run .desk-prop:focus-visible svg{filter:drop-shadow(0 4px 2px #0008) drop-shadow(0 0 4px var(--desk-warm))}
+}
+
+/* Keep interaction geometry and focus distinct from the art treatment. */
+#run button:not(.desk-prop),#modal button {min-width:24px;min-height:44px}
+#run summary,#modal summary {min-height:24px}
+#modal,#run .crt-screen-content {scroll-padding-block:12px}
+#run :focus-visible,#modal :focus-visible {outline:3px solid #ffd2ad;outline-offset:2px;scroll-margin-block:10px}
+[data-desk-style=pencil] #run .crt-screen-content :focus-visible {outline-color:#782b2a}
+#run .desk-prop:focus-visible {outline-offset:3px;outline-color:#fff7ef;background:#252934c9;border-radius:.35rem}
+#run .decision-note {margin:.6rem 0;font-size:.92rem}
+#run .review-drawer ul {padding-inline-start:1.25rem}
+#run .review-drawer li {margin-block:.35rem}
+@media(max-width:400px){
+ #run .crt-workstation .action-bar {flex-wrap:wrap}
+ #run .shift-head .shift-tools {flex-wrap:wrap;justify-content:flex-end}
+}
+@media(forced-colors:active){
+ #run .die3 text {stroke:Canvas;fill:CanvasText}
+ #run .crt-workstation button:focus-visible,#modal button:focus-visible {outline:3px solid Highlight}
+ #run .crt-workstation button[aria-pressed=true] {border:2px solid ButtonText}
+}
+@media(min-width:970px){
+ #run .crt-workstation .desk-controls {bottom:.45rem}
+ #run .desk-prop[data-desk-item] {left:clamp(42px,var(--prop-x),calc(100% - 45px))}
+}

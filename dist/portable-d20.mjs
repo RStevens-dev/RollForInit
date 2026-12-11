@@ -110,7 +110,9 @@ export function portableRoll(slot,face,theme,{duration=880,travel=.23,hero=false
    ctx.save();ctx.clip();
    ctx.font='bold '+fontSize+'px Georgia, serif';
    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=theme.foreground;
-   if(kind&&z[2]<.95)ctx.globalAlpha=.64;
+   if(kind&&z[2]<.95)ctx.globalAlpha=.82;
+   ctx.lineJoin='round';ctx.strokeStyle='#151821';ctx.lineWidth=Math.max(1,fontSize*.115);
+   ctx.strokeText(String(number),x,y);
    ctx.fillText(String(number),x,y);
    ctx.restore();
   }

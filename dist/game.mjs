@@ -1,8 +1,10 @@
+import {ticketWriting,reviewDecision,returnHandoff} from './ticket-writing.mjs';
+import {keepsakeIllustration} from './keepsake-illustrations.mjs';
 import {diceProgressKey,diceChoiceKey,diceGoals,readDiceProgress,recordDiceProgress,pendingDice,availableDice,revealDice,shouldDealGalaxy} from './dice-unlocks.mjs';
 import {galaxyTicketId,galaxyTicket} from './galaxy-ticket.mjs';
 import {projectedTexture} from './die-textures.mjs';
 import {styleProgressKey,styleChoiceKey,unlockTarget,countsFor,readStyleProgress,recordStyleProgress,pendingStyles,revealStyles,availableStyles} from './desk-unlocks.mjs?v=desk-6';
-import {deskStyleNames,deskLimit,deskKey,items,cleanDesk,enabled,offerFor,effects,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=desk-5';
+import {deskStyleNames,deskLimit,deskKey,items,cleanDesk,enabled,offerFor,effects,moveForItem,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=polish-1';
 import {emptyCallbackQueue,rememberCallbacks} from './callback-queue.mjs?v=dice-1';
 import {linkedChoices,linkedUpdate} from './ticket-chains.mjs?v=p5-1';
 import {officeContext,localSetting,timeAwareBrief} from './office-clock.mjs?v=office-story-1';
@@ -11,18 +13,18 @@ import {wildcardChoice} from './wild-tickets.mjs?v=office-story-1';
 import {firstFullTrialIntro,openingBrief} from './trial-callbacks.mjs?v=office-story-1';
 import {classicTrialId} from './trial-bank.mjs?v=trial-tickets-1';
 import {printerBrief,printerLead,printerChoice,rollMath,trialOffer} from './printer-trial.mjs?v=office-story-1';
-import {initVirality} from './viral-ui.mjs?v=dice-1';
-import {done,modeName,resultFor,playable,restoreRun,movesOf} from './viral-runs.mjs?v=dice-1';
+import {initVirality} from './viral-ui.mjs?v=polish-1';
+import {done,modeName,resultFor,playable,restoreRun,movesOf} from './viral-runs.mjs?v=polish-1';
 import {award} from './viral-content.mjs';
 import {themes} from './themes.mjs?v=hero-d20-1';
-import {portableRoll,settledDie} from './portable-d20.mjs?v=dice-1';
+import {portableRoll,settledDie} from './portable-d20.mjs?v=polish-1';
 import {rollCue,priorWarnings} from './roll-stage.mjs?v=stamp-1';
 import {shiftOverview,progressSegments,deskFocus,nextAssignment,ticketDisposition} from './desk-status.mjs?v=queue-counts-1';
 import {currentRules,probationLimit,formattedShiftCode,readShiftCode} from './probation.mjs?v=p5-1';
 import {dailySeed,fridaySeed} from './challenge.mjs?v=dice-1';
-import {approaches,beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=dice-1';
+import {approaches,beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=polish-1';
 const $=id=>document.getElementById(id), box=$('run'), board=$('board'), modal=$('modal');
-import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=dice-1';
+import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=polish-1';
 let viral;
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
@@ -58,10 +60,10 @@ function pickDeskStyle(id){
 }
 const diceFinishes=Object.fromEntries(themes.map(t=>[t.id,{...t,texture:diceGoals[t.id]?.texture}]));
 diceFinishes.night={...diceFinishes.night,name:'Office Resin',desc:'Standard-issue terracotta',background:'#a6533e',foreground:'#fff1d7',edge:'#542b26'};
-diceFinishes.amber={...diceFinishes.amber,desc:'Translucent amber with resin wisps'};
-diceFinishes.helpdesk={...diceFinishes.helpdesk,name:'Teal Speckle',desc:'Teal plastic with pale flecks'};
-diceFinishes.red={...diceFinishes.red,desc:'Red enamel over brushed metal'};
-diceFinishes.blueprint={...diceFinishes.blueprint,desc:'Cobalt with a fine drafting grid'};
+diceFinishes.amber={...diceFinishes.amber,background:'#9c581f',foreground:'#fff6cf',edge:'#4b2313',desc:'Translucent amber with resin wisps'};
+diceFinishes.helpdesk={...diceFinishes.helpdesk,background:'#086665',foreground:'#fff5dd',name:'Teal Speckle',desc:'Teal plastic with pale flecks'};
+diceFinishes.red={...diceFinishes.red,background:'#982934',desc:'Red enamel over brushed metal'};
+diceFinishes.blueprint={...diceFinishes.blueprint,background:'#214e8f',desc:'Cobalt with a fine drafting grid'};
 diceFinishes.galaxy={id:'galaxy',name:'Galaxy',desc:'Midnight resin, violet nebula and silver stars',background:'#39316d',foreground:'#fff4e2',edge:'#1e1738',texture:'galaxy',swatch:'#623d9f'};
 const liveDieTheme=()=>theme;
 const setDiceProgress=next=>{
@@ -69,8 +71,10 @@ const setDiceProgress=next=>{
  diceProgress=next;
  try{localStorage.setItem(diceProgressKey,JSON.stringify(next));}catch{}
 };
-const deskImage=id=>'<img alt="" width="152" height="152" src="'+new URL('./desk-art/'+deskStyle+'-'+id+'-relic.webp'+(id==='mug'?'?v=mug-2':''),import.meta.url).href+'">';
-const debtLine=id=>id==='key'?'Compliance wants your override note. Attach it before making another shortcut.':'Dev is calling in that mug favor. Their paperwork is attached to this ticket.';
+let artworkInstance=0;
+const deskImage=id=>{const scope='relic-'+deskStyle+'-'+id;
+ return keepsakeIllustration(id,deskStyle).replaceAll(scope,scope+'-'+(++artworkInstance))||'<img alt="" width="152" height="152" src="'+new URL('./desk-art/'+deskStyle+'-'+id+'-relic.webp'+(id==='mug'?'?v=mug-2':''),import.meta.url).href+'">';};
+const debtLine=id=>items[id]?.callback??'The desk favor you owe has come back around.';
 const stakesFor=t=>({
  'The printer demands cyan':'Finance can’t sign off on the black-and-white packet until it’s printed.',
  'The legal-size traffic jam':'The only signed page of the contract is trapped in the rollers.',
@@ -88,13 +92,21 @@ function paintTheme(){
 }
 paintTheme();
 $('theme').onclick=()=>{
- show('Appearance',styleChoices()+'<h3>Dice finishes</h3><div class="theme-list">'+availableDice(diceProgress).map(id=>diceFinishes[id]).map(t=>'<button class="theme-card" data-dice-id="'+t.id+'" aria-pressed="'+(t.id===theme.id)+'" style="--swatch:'+t.swatch+';--mini-die:'+t.background+';--mini-ink:'+t.foreground+'"><span class="theme-mini" aria-hidden="true">20</span><span><strong>'+t.name+'</strong><small>'+t.desc+'</small></span></button>').join('')+'</div><details class="face-detail"><summary>How to earn dice finishes</summary>'+Object.keys(diceGoals).filter(id=>!diceProgress.revealed.includes(id)&&id!=='galaxy').map(id=>'<p>'+esc(diceFinishes[id].name)+': '+esc(diceGoals[id].hint)+'.</p>').join('')+'</details><label class="roll-preference"><input type="checkbox" id="lightRoll" '+(lightweight?'checked':'')+'> Use simpler dice graphics</label><label class="roll-preference"><input type="checkbox" id="skipRoll" '+(skipMotion?'checked':'')+'> Skip roll animation</label>');
+ show('Appearance',styleChoices()+'<h3>Dice finishes</h3><div class="theme-list">'+availableDice(diceProgress).map(id=>diceFinishes[id]).map(t=>'<button class="theme-card" data-dice-id="'+t.id+'" aria-pressed="'+(t.id===theme.id)+'" style="--swatch:'+t.swatch+';--mini-die:'+t.background+';--mini-ink:'+t.foreground+'"><span class="theme-mini" aria-hidden="true">20</span><span><strong>'+t.name+'</strong><small>'+t.desc+'</small></span></button>').join('')+'</div><div class="dice-preview-controls"><button type="button" data-preview-die>Preview equipped die</button><div class="dice-preview-stage" hidden></div></div><details class="face-detail"><summary>How to earn dice finishes</summary>'+Object.keys(diceGoals).filter(id=>!diceProgress.revealed.includes(id)&&id!=='galaxy').map(id=>'<p>'+esc(diceFinishes[id].name)+': '+esc(diceGoals[id].hint)+'.</p>').join('')+'</details><label class="roll-preference"><input type="checkbox" id="lightRoll" '+(lightweight?'checked':'')+'> Use simpler dice graphics</label><label class="roll-preference"><input type="checkbox" id="skipRoll" '+(skipMotion?'checked':'')+'> Skip roll animation</label>');
 };
 $('modalBody').addEventListener('change',e=>{
  if(e.target.id==='lightRoll'){lightweight=e.target.checked;try{localStorage.setItem('roll-for-init.lightweight.v1',String(lightweight));}catch{}}
  if(e.target.id==='skipRoll'){skipMotion=e.target.checked;try{localStorage.setItem('roll-for-init.skip-roll.v1',String(skipMotion));}catch{}}
 });
 $('modalBody').addEventListener('click',e=>{
+ if(e.target.closest('[data-preview-die]')){
+  const stage=$('modalBody').querySelector('.dice-preview-stage');
+  stage.hidden=false;stage.innerHTML=die(16);
+  const slot=stage.querySelector('.dice-viewport');
+  const staticOnly=skipMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!staticOnly)try{portableRoll(slot,16,liveDieTheme(),{duration:700,kind:'plain',simple:lightweight});}catch{}
+  return;
+ }
  const appearance=e.target.closest('[data-desk-style-choice]');
  if(appearance&&pickDeskStyle(appearance.dataset.deskStyleChoice)){
   $('modalBody').querySelectorAll('[data-desk-style-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b===appearance)));
@@ -208,7 +220,7 @@ function controls(){
   const atResult=saved.phase==='result',end=done(r),entry=r.entries.at(-1),ticket=atResult?null:currentTicket(r);
   $('deskKicker').textContent='Service desk / Your shift';
   $('title').textContent='Back on the clock.';
-  $('deskIntro').textContent='Pick up where you left off. Your shift is saved on this device.';
+  $('deskIntro').textContent=returnHandoff(r)||'Pick up where you left off. Your shift is saved on this device.';
   $('focusLabel').textContent=atResult?(end?'Final roll recorded':'Result ready'):'Next in your queue';
   $('trialTitle').textContent=atResult?entry.title:ticket.title;
   $('focusMeta').textContent=modeName(r.config?.mode)+' · Ticket '+(atResult?r.entries.length:r.entries.length+1)+' of '+r.deck.length+(ticket?' · '+ticket.desk:'');
@@ -295,14 +307,22 @@ function exitTest(){
  testToggle.focus({preventScroll:true});
 }
 testToggle.onchange=()=>testToggle.checked?startTest():exitTest();
+let dialogInvoker=null;
 function show(title,body,testing=false){
  if(testSession&&!testing)return;
+ if(!modal.open)dialogInvoker=document.activeElement;
  if(sidebar.classList.contains('open'))closeMenu(true);
  $('modalTitle').textContent=title;$('modalBody').innerHTML=body;
  if(!modal.open)modal.showModal();
  $('modalTitle').focus();
 }
 $('closeModal').onclick=()=>modal.close();
+modal.addEventListener('close',()=>{
+ const isVisible=el=>el?.isConnected&&el.getClientRects().length>0;
+ if(isVisible(document.activeElement)&&document.activeElement!==document.body)return;
+ const target=isVisible(dialogInvoker)?dialogInvoker:isVisible(menu)?menu:box.querySelector('h2')??$('title');
+ target?.focus({preventScroll:true});
+});
 $('start').onclick=$('queueFull').onclick=()=>startRequest(false);
 $('suggested').onclick=()=>launchAssignment(saved?.run);
 function resume(entry=saved,{review=false}={}){
@@ -397,6 +417,10 @@ const reviewTip={
 };
 function performanceReview(){
  const v=resultFor(run),next=recommendation(run),finale=lastTicketPayoff(run);
+ const decisionLine=reviewDecision(run);
+ const unresolved=run.entries.filter(e=>!e.closed);
+ const handoffHtml=unresolved.length?'<details class="face-detail review-drawer"><summary>Leave for the next shift</summary><ul>'+unresolved.map(e=>'<li><strong>'+esc(e.title)+'</strong> · '+esc(ticketDisposition(e))+'</li>').join('')+'</ul></details>':'';
+
  const personal=!testSession&&countsFor(run);
  if(personal){
   const earned=pendingStyles(styleProgress);
@@ -421,7 +445,7 @@ function performanceReview(){
   (testSession?'<div class="action-bar review-actions"><button class="primary" data-act="resetTest">Start a fresh test shift</button></div>':
   '<div class="action-bar review-actions"><button class="primary" data-act="recommended">'+esc(next.cta)+'</button>'+
   '<button data-act="reviewShare">'+(hired?'Share my badge':'Share my review')+'</button></div>')+
-  styleNews+dieNews+milestoneHtml+'<details class="face-detail review-drawer"><summary>Score breakdown</summary>'+stats()+
+  (decisionLine?'<p class="decision-note"><strong>On the record:</strong> '+esc(decisionLine)+'</p>':'')+styleNews+dieNews+milestoneHtml+handoffHtml+'<details class="face-detail review-drawer"><summary>Score breakdown</summary>'+stats()+
   '<p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to Dev · '+naturals+' natural 20'+(naturals===1?'':'s')+'</p>'+
   '<p><strong>'+esc(v.sub)+'</strong> · '+esc(award(run))+'</p><p>'+esc(v.note)+'</p>'+run.entries.filter(e=>e.deskPlay?.spent).map(e=>'<p><strong>Desk note:</strong> You gave up '+esc(items[e.deskPlay.spent].name)+' on “'+esc(e.title)+'.” '+esc(items[e.deskPlay.spent].filed)+'</p>').join('')+
   (finale?'<p class="lead-callback"><strong>Dev’s note:</strong> '+esc(finale.review)+'</p>':'')+'</details>'+
@@ -431,13 +455,14 @@ function performanceReview(){
 function openKeepsakes(id){
  if(id&&!Object.hasOwn(items,id))return;
  const playing=enabled(run)&&phase==='ticket'&&!done(run);
- const item=items[id],canArm=playing&&item&&desk.held.includes(id)&&!run.entries.some(e=>e.deskPlay?.spent);
- const about=item?'<div class="desk-inspect">'+deskImage(id)+'<p class="relic-story">'+esc(item.story)+'</p><p class="relic-rules">'+esc(item.perk)+' <strong>Sacrifice:</strong> '+esc(item.use)+'</p>'+
+ const item=Object.hasOwn(items,id)?items[id]:null,canArm=playing&&item&&desk.held.includes(id)&&!run.entries.some(e=>e.deskPlay?.spent);
+ const source=desk.origins?.[id];
+ const about=item?'<div class="desk-inspect">'+deskImage(id)+'<div><p class="relic-story">'+esc(item.story)+'</p>'+(source?'<p class="relic-source">From '+esc(source.lead)+' · '+esc(source.title)+'</p>':'')+'</div><p class="relic-rules">'+esc(item.perk)+' <strong>Sacrifice:</strong> '+esc(item.use)+'</p>'+
  (item.catch?'<p class="desk-catch"><strong>The catch:</strong> '+esc(item.catch)+'</p>':'')+
  (canArm?'<button type="button" data-arm-item="'+id+'">'+(armed===id?'Cancel sacrifice':'Choose for the next roll')+'</button>':'')+'</div>':'';
  const held=(enabled(run)?desk.held:[]).map(id=>'<button type="button" data-desk-item="'+id+'">'+deskImage(id)+'<span>'+esc(items[id].name)+(desk.perk?.id===id?' · perk ready':'')+(armed===id?' · selected':'')+'</span></button>').join('');
  const earned=phase==='result'&&run.entries.at(-1)?.deskAward;
- const swap=earned&&desk.held.length===deskLimit&&!desk.held.includes(earned)&&(!desk.seen.includes(earned)||lastDeskAward===earned)?'<h3>Make room for '+esc(items[earned].name)+'</h3><p>Retiring an item never triggers its sacrifice.</p>'+desk.held.map(id=>'<button data-retire-item="'+id+'">Retire '+esc(items[id].name)+'</button>').join(''):'';
+ const swap=earned&&desk.held.length===deskLimit&&!desk.held.includes(earned)?'<h3>Make room for '+esc(items[earned].name)+'</h3><p>Keep your current desk by taking the next ticket. Retiring an item here doesn’t trigger its sacrifice.</p>'+desk.held.map(id=>'<button data-retire-item="'+id+'">Retire '+esc(items[id].name)+'</button>').join(''):'';
  const log=(enabled(run)?desk.seen:[]).filter(id=>!desk.held.includes(id)).map(id=>'<button type="button" data-desk-item="'+id+'">'+esc(items[id].name)+'</button>').join('');
  show(item?.name??'Your desk',about+'<div class="desk-item-list">'+held+'</div>'+(held?'':'<p>Close tickets to earn keepsakes. Your first opportunity comes early in a new Full Shift.</p>')+swap+(log?'<details><summary>Desk log</summary><div class="desk-style-options">'+log+'</div></details>':'')+styleChoices(),true);
  for(const b of $('modalBody').querySelectorAll('[data-desk-item]'))b.onclick=()=>openKeepsakes(b.getAttribute('data-desk-item'));
@@ -447,7 +472,7 @@ function openKeepsakes(id){
  };
  for(const b of $('modalBody').querySelectorAll('[data-retire-item]'))b.onclick=()=>{
   if(!earned||phase!=='result'||desk.held.includes(earned))return;
-  desk=acceptItem(desk,earned,b.getAttribute('data-retire-item'));writeKeepsakes();
+  desk=acceptItem(desk,earned,b.getAttribute('data-retire-item'),run.entries.at(-1)?.deskSource);writeKeepsakes();
   modal.close();render();box.querySelector('[data-act=keepsakes]')?.focus();
  };
 }
@@ -473,8 +498,8 @@ function styleScene(){
  if(strikes){stage.classList.add('has-probation');stage.append(strikes);}
  const active=enabled(run), held=active||run.config?.mode==='full'&&run.config?.queueOwned?desk.held:[];
  const row='<div class="desk-controls"><button type="button" data-act="keepsakes">Desk · '+held.length+' / '+deskLimit+'</button>'+
- (active&&armed&&desk.held.includes(armed)?'<span>Selected: '+esc(items[armed].name)+' · '+(armed==='key'?'bold fix':armed==='clip'?'careful fix':'any approach')+'</span>':'')+'</div>';
- const props=held.map((id,i)=>'<button type="button" class="desk-prop" data-desk-item="'+id+'" aria-label="'+esc(items[id].name)+'" style="--prop-slot:'+i+'">'+deskImage(id)+'</button>').join('');
+ (active&&armed&&desk.held.includes(armed)?'<span>Selected: '+esc(items[armed].name)+' · '+(moveForItem(armed)==='any'?'any approach':moveForItem(armed)==='handoff'?'handoff only':moveForItem(armed)+' fix')+'</span>':'')+'</div>';
+ const props=held.map((id,i)=>'<button type="button" class="desk-prop" data-desk-item="'+id+'" aria-label="'+esc(items[id].name)+'" style="--prop-x:'+([8,87,20,75,3,94][i])+'%;--prop-y:'+([0,0,34,34,61,61][i])+'px">'+deskImage(id)+'</button>').join('');
  article.insertAdjacentHTML('beforeend',row+(props?'<div class="desk-props">'+props+'</div>':''));
 }
 function render(){
@@ -504,19 +529,20 @@ function render(){
  const top=progress();
  const t=currentTicket(run),index=run.entries.length,[,line]=beats[index];
  const debt=enabled(run)?dueDebt(desk):null;
+ const edited=ticketWriting(t,run);
  const printer=run.config?.mode==='trial'&&t.id===classicTrialId;
  const callback=openingBrief(run),context=officeContext(run.config,t,index),followUp=sceneFollowUp(run),linked=linkedUpdate(run,t);
  const lead=printer?printerLead:run.config?.mode==='trial'?'Dev: Read the ticket, pick one response, then roll. If you need me, call before you roll.':!callback&&run.config?.intro&&index===0?run.config.intro:line;
- box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading"><span class="tag">Ticket '+(index+1)+' of '+run.deck.length+' / '+(t.id===galaxyTicketId?'Career ticket 37 · ':'')+esc(t.desk)+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<div class="brief-copy"><p class="ticket-description">'+esc(timeAwareBrief(run.config,t,printer?printerBrief:stakesFor(t)||t.brief))+'</p>'+
+ box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading"><span class="tag">Ticket '+(index+1)+' of '+run.deck.length+' / '+(t.id===galaxyTicketId?'Career ticket 37 · ':'')+esc(t.desk)+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<div class="brief-copy"><p class="ticket-description">'+esc(timeAwareBrief(run.config,t,printer?printerBrief:(edited?.brief??(stakesFor(t)||t.brief))))+'</p>'+
  (debt?'<p class="desk-note"><strong>Follow-up:</strong> '+esc(debtLine(debt))+' A bold fix brings extra scrutiny.</p>':'')+
  (context?'<p class="office-context"><strong>'+esc(context.label)+'</strong> '+esc(context.line)+'</p>'+
  '<details class="phone-office-context"><summary>'+esc(context.label)+'<span class="sr-only"> office context</span></summary><p>'+esc(context.line)+'</p></details>':'')+
- (linked?'<div class="lead-callback linked-ticket"><strong>'+esc(linked.label)+': '+esc(linked.previousTitle)+'</strong><p>'+esc(linked.line)+'</p><details><summary>Your earlier choice</summary><p>'+esc(linked.previousAction)+'</p></details></div>':'')+
+ (linked?'<div class="lead-callback linked-ticket"><strong>'+esc(linked.label)+': '+esc(linked.previousTitle)+'</strong><p>'+esc(edited?.callback??linked.line)+'</p><details><summary>Your earlier choice</summary><p>'+esc(linked.previousAction)+'</p></details></div>':'')+
  (followUp?'<p class="lead-callback"><strong>'+esc(followUp.label)+':</strong> '+esc(followUp.line)+'</p>':'')+(callback?'<p class="lead-callback"><strong>Dev:</strong> '+esc(callback)+'</p>':'')+'</div><div class="ticket-actions"><h3 class="choice-title">What do you do?</h3><div class="shift-choices">'+approaches.map(a=>{
  const c=wildcardChoice(t,a.id)??linkedChoices(t,a.id)??(printer?printerChoice(a.id):null);
  const action=c?.action??(a.id==='careful'?t.safe:a.id==='bold'?t.bold:t.id===galaxyTicketId?galaxyTicket.handoff:'Hand off to '+t.lead);
  return '<button class="shift-choice" data-move="'+a.id+'" aria-pressed="'+(move===a.id)+'">'+
-  '<strong>'+esc(action)+'</strong><small>'+esc(c?.hint??a.hint)+'</small></button>';
+  '<strong>'+esc(action)+'</strong><small>'+esc(edited?.hints?.[a.id]??c?.hint??a.hint)+'</small></button>';
  }).join('')+'</div><div class="action-bar"><button class="primary" data-act="roll" '+(!move?'disabled':'')+'>Roll d20</button><button class="assist" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'>Call Dev'+(run.help?' ('+run.help+' left)':' (unavailable)')+'</button></div></div></div><details class="lead-note"><summary>Note from Dev</summary><p>'+esc(lead)+'</p></details></div>';styleScene();
 }
 box.addEventListener('click',async e=>{
@@ -560,8 +586,8 @@ function playRoll(){
  run=override===null?resolve(run,move,help,deskPlay):resolveTestRoll(run,move,help,override,deskPlay);
  const filedEntry=run.entries.at(-1);
  lastDeskAward=earned&&filedEntry.closed?earned:'';
- if(lastDeskAward)filedEntry.deskAward=lastDeskAward;
- if(enabled(run)){desk=settleDesk(desk,deskPlay,lastDeskAward);writeKeepsakes();}
+ if(lastDeskAward){filedEntry.deskAward=lastDeskAward;filedEntry.deskSource={title:t.title,lead:t.lead};}
+ if(enabled(run)){desk=settleDesk(desk,deskPlay,lastDeskAward,filedEntry.deskSource);writeKeepsakes();}
  armed=null;
  if(override!==null){setForce(null);$('testStatus').textContent='Used '+override+'. The next roll is normal.';}
  office=rememberCallbacks(office,run,{testing:!!testSession});

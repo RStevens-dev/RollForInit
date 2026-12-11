@@ -17,7 +17,7 @@ function marks(type,face){
    let u=.09+.71*rand(),v=.09+.71*rand();
    if(u+v>.88){u=.89-u;v=.89-v;}
    const galaxy=type==='galaxy',bright=galaxy&&j%4===0,grain=type==='speckle';
-   const color=galaxy?(bright?'#fff6dbb0':j%3?'#a88aff9c':'#68baf78c'):grain?(j%2?'#c8f0d06b':'#09241c88'):'#ffe7a166';
+   const color=galaxy?(bright?'#fff6dbb0':j%3?'#a88aff75':'#68baf766'):grain?(j%2?'#c8f0d06b':'#09241c88'):'#ffe7a166';
    const width=bright?1.29:grain?1.1:type==='resin'?1:.7;
    line(u,v,Math.min(u+(type==='resin'?.12:bright?.025:.006),.96-v),v,color,width);
    if(bright)line(u,v-.02,u,v+.02,color,.65);

@@ -1,15 +1,15 @@
 import {galaxyTicketId} from './galaxy-ticket.mjs';
-import {items} from './keepsakes.mjs?v=desk-1';
+import {items} from './keepsakes.mjs?v=polish-1';
 import {dealCallbackQueue,emptyCallbackQueue,readCallbackQueue} from './callback-queue.mjs?v=dice-1';
 import {withTicketChain} from './ticket-chains.mjs?v=p5-1';
 import {validSetting} from './office-clock.mjs?v=office-story-1';
 import {withWildcard} from './wild-tickets.mjs?v=office-story-1';
 import {isTrialIntro} from './trial-callbacks.mjs?v=office-story-1';
 import {currentRules} from './probation.mjs?v=p5-1';
-import {allTickets,createShift,createVariant,resolve,review,route,validSeed,makeSeed} from './engine.mjs?v=dice-1';
+import {allTickets,createShift,createVariant,resolve,review,route,validSeed,makeSeed} from './engine.mjs?v=polish-1';
 import {classicTrialId,trialIds} from './trial-bank.mjs?v=trial-tickets-1';
 import {packs,award} from './viral-content.mjs';
-export const movesOf=r=>r.entries.map(e=>({id:e.approach,assist:e.assist,...(e.deskPlay?{deskPlay:e.deskPlay}:{}),...(e.deskAward?{deskAward:e.deskAward}:{})}));
+export const movesOf=r=>r.entries.map(e=>({id:e.approach,assist:e.assist,...(e.deskPlay?{deskPlay:e.deskPlay}:{}),...(e.deskAward?{deskAward:e.deskAward,deskSource:e.deskSource}:{})}));
 export const done=r=>r.ended===true||r.entries.length===r.deck.length;
 export function playable(config={}){
  const {seed=makeSeed(),mode='full',pack,tickets,title,intro,rules,setting,wild,chains,queue,carry,queueOwned,trialIntro,keepsakes,galaxyAt}=config;
@@ -50,7 +50,10 @@ export function restoreRun(data){
  const r=playable(data.config??{seed:data.seed});if(data.moves.length>r.deck.length)throw Error('Invalid shift length');
  return data.moves.reduce((run,m)=>{
   const next=resolve(run,m.id,m.assist===true,m.deskPlay);
-  if(next.config.keepsakes&&next.entries.at(-1).closed&&typeof m.deskAward==='string'&&Object.hasOwn(items,m.deskAward))next.entries.at(-1).deskAward=m.deskAward;
+  if(next.config.keepsakes&&next.entries.at(-1).closed&&typeof m.deskAward==='string'&&Object.hasOwn(items,m.deskAward)){
+   next.entries.at(-1).deskAward=m.deskAward;
+   if(typeof m.deskSource?.title==='string'&&typeof m.deskSource?.lead==='string')next.entries.at(-1).deskSource={title:m.deskSource.title.slice(0,100),lead:m.deskSource.lead.slice(0,60)};
+  }
   return next;
  },r);
 }
