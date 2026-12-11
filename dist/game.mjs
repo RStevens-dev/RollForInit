@@ -1,7 +1,7 @@
 import {ticketBrief,ticketOptions} from './ticket-options.mjs';
 import {visitorBadgeKey,isInterview,awardVisitorBadge,retireTrialOffer,readVisitorBadge,badgeTicketLimit,badgeReturned,recordBadgeRoll,badgeReturnMatches,returnStory} from './visitor-badge.mjs';
 import {ticketWriting,reviewDecision,returnHandoff} from './ticket-writing.mjs';
-import {keepsakeIllustration} from './keepsake-illustrations.mjs';
+import {keepsakeIllustration} from './keepsake-illustrations.mjs?v=studio-1';
 import {diceProgressKey,diceChoiceKey,diceGoals,readDiceProgress,recordDiceProgress,pendingDice,availableDice,revealDice,shouldDealGalaxy} from './dice-unlocks.mjs';
 import {galaxyTicketId,galaxyTicket} from './galaxy-ticket.mjs';
 import {projectedTexture} from './die-textures.mjs';
@@ -72,9 +72,7 @@ const setDiceProgress=next=>{
  diceProgress=next;
  try{localStorage.setItem(diceProgressKey,JSON.stringify(next));}catch{}
 };
-let artworkInstance=0;
-const deskImage=id=>{const scope='relic-'+deskStyle+'-'+id;
- return keepsakeIllustration(id,deskStyle).replaceAll(scope,scope+'-'+(++artworkInstance))||'<img alt="" width="152" height="152" src="'+new URL('./desk-art/'+deskStyle+'-'+id+'-relic.webp'+(id==='mug'?'?v=mug-2':''),import.meta.url).href+'">';};
+const deskImage=id=>keepsakeIllustration(id,deskStyle);
 const debtLine=id=>items[id]?.callback??'The desk favor you owe has come back around.';
 let theme=diceFinishes.night,lightweight=false,skipMotion=false;
 try{lightweight=localStorage.getItem('roll-for-init.lightweight.v1')==='true';}catch{}
@@ -125,13 +123,12 @@ let visitorBadge=awardVisitorBadge(null,slots.get('trial')?.run);
 try{visitorBadge=readVisitorBadge(localStorage,slots.get('trial'));}catch{}
 const persistBadge=()=>{if(visitorBadge)try{localStorage.setItem(visitorBadgeKey,JSON.stringify(visitorBadge));}catch{}};
 persistBadge();
-const visitorBadgeArtwork='<img src="'+new URL('./desk-art/visitor-badge.svg',import.meta.url).href+'" width="80" height="66" alt="">';
 const visitorBadgeDescription='Jules stamped this after your interview. It opens exactly zero doors.';
 function visitorBadgePanel(){
  const returned=badgeReturned(visitorBadge);
  const note=returned?'Returned to reception. This is your very official receipt.':
   'On loan from reception. Due after '+badgeTicketLimit+' Full Shift tickets ('+visitorBadge.tickets.length+' attempted since the interview).';
- return '<div class="visitor-badge-panel">'+visitorBadgeArtwork+'<div><strong>Visitor Badge'+(returned?' · Returned':'')+'</strong><p>'+
+ return '<div class="visitor-badge-panel">'+deskImage('visitor-badge')+'<div><strong>Visitor Badge'+(returned?' · Returned':'')+'</strong><p>'+
  (returned?note:visitorBadgeDescription)+'</p>'+(returned?'':'<small>'+note+'</small>')+'</div></div>';
 }
 function showVisitorBadge(){

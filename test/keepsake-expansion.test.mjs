@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {items,cleanDesk,offerFor,acceptItem,effects,deskModifiers,dueDebt,settleDesk} from '../dist/keepsakes.mjs';
-import {keepsakeIllustration} from '../dist/keepsake-illustrations.mjs';
+import {readFileSync} from 'node:fs';
+import {keepsakeIllustration,keepsakeSprite} from '../dist/keepsake-illustrations.mjs';
 import {playable} from '../dist/viral-runs.mjs';
 import {currentTicket,resolveTestRoll} from '../dist/engine.mjs';
 const config={seed:'000000000004',rules:2,mode:'full',wild:true,queue:true,queueOwned:true,keepsakes:true};
@@ -13,11 +14,18 @@ test('all forty keepsakes have stable names and unique accessibly-decorative art
   const art=[];
   for(const [id,item] of Object.entries(items)){
    assert.ok(item.filed&&item.spent&&item.story);
-   if(['mug','clip','key'].includes(id))continue;
    const img=keepsakeIllustration(id,style);
    assert.match(img,/<svg.*aria-hidden=/s);assert.ok(!/<script|<foreignObject|\bonload\s*=/i.test(img));art.push(img);
   }
-  assert.equal(new Set(art).size,37);
+  art.push(keepsakeIllustration('visitor-badge',style));
+  assert.equal(new Set(art).size,41);
+  for(const id of [...Object.keys(items),'visitor-badge']){
+   const tile=keepsakeSprite(id,style);
+   assert.ok(tile.x>=0&&tile.y>=0&&tile.x+tile.size<=tile.width&&tile.y+tile.size<=tile.height);
+   const data=readFileSync(tile.url);
+   assert.equal(data.toString('ascii',8,12),'WEBP');
+  }
+
  }
 });
 test('all forty keepsakes are reachable in the seeded rotating pool without farming',()=>{

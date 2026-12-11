@@ -1,5 +1,5 @@
 import {records,groupNames,findRecords,outcomes,deskStyles,deskStyleNames} from './data.mjs';
-import {keepsakeIllustration} from '../keepsake-illustrations.mjs';
+import {keepsakeIllustration} from '../keepsake-illustrations.mjs?v=studio-1';
 
 const $=id=>document.getElementById(id);
 const search=$('search'),select=$('group'),list=$('results'),article=$('record');
@@ -38,7 +38,7 @@ function restoreRoute({focus=false}={}){
   if(a.dataset.collection===collection)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  }
  drawList();drawRecord();
- if(focus&&r)focusRecord();
+ if(focus&&(r||page==='objects'&&id==='art-board'))focusRecord();
 }
 function focusRecord(){
  article.querySelector('h2')?.focus();
@@ -53,6 +53,11 @@ function drawList(){
   li.append(a);return li;
  }));
  if(!rows.length)list.append(el('li','No matches. Try a different search or category.'));
+ if(collection==='objects'){
+  const li=el('li'),a=link(path('objects','art-board'),'Art board: compare all three styles');
+  if(location.hash===path('objects','art-board'))a.setAttribute('aria-current','true');
+  li.append(a);list.prepend(li);
+ }
 }
 function filterRecords(){
  filters[collection]={typed:search.value,group:select.value};drawList();
@@ -75,17 +80,10 @@ function addField(list,label,value){
 }
 function objectArt(r){
  const gallery=el('div',null,'artifact-grid');
- for(const style of r.id==='visitor-badge'?['badge']:deskStyles){
-  const f=el('figure');
-  // The illustrator ships static SVG from the game's authored sprite module.
-  const svg=style==='badge'?'':keepsakeIllustration(r.id,style);
-  if(svg){const t=document.createElement('template');t.innerHTML=svg;f.append(t.content);}
-  else{
-   const image=el('img');
-   image.alt='';image.src='../desk-art/'+(style==='badge'?'visitor-badge.svg':style+'-'+r.id+'-relic.webp');
-   f.append(image);
-  }
-  f.append(el('figcaption',style==='badge'?'Interview badge':deskStyleNames[style]));gallery.append(f);
+ for(const style of deskStyles){
+  const f=el('figure'),t=document.createElement('template');
+  t.innerHTML=keepsakeIllustration(r.id,style);
+  f.append(t.content,el('figcaption',deskStyleNames[style]));gallery.append(f);
  }
  return gallery;
 }
@@ -141,6 +139,17 @@ function showTicket(r){
 function drawRecord(){
  article.replaceChildren();
  const r=selected;
+ if(collection==='objects'&&location.hash===path('objects','art-board')){
+  const heading=title('recordTitle','Object art board');
+  article.append(heading,el('p','All 41 objects. Select a name to open its reference entry.','lead'));
+  article.setAttribute('aria-labelledby',heading.id);
+  const board=el('ul',null,'art-board');
+  for(const r of records.objects){
+   const item=el('li');
+   item.append(link(path('objects',r.id),r.title),objectArt(r));board.append(item);
+  }
+  article.append(board);return;
+ }
  if(!r){
   const heading=title('recordTitle','Choose a '+({tickets:'ticket',objects:'desk object',options:'group of options'})[collection]);
   article.append(heading,el('p','Search or filter the list, then select a record. You can bookmark the URL for any record.','lead'));

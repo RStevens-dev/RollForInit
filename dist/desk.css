@@ -367,3 +367,4 @@
 #modalBody>.visitor-badge-panel {margin-bottom:.75rem}
 #run .badge-return h3 {font-size:1rem;margin:0 0 .3rem}
 #run .badge-return p {color:inherit}
+.visitor-badge-panel .keepsake-vector {display:block;width:clamp(45px,19vw,88px);height:auto}

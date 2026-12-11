@@ -17,7 +17,7 @@ test('the expansion has 37 stable keepsakes, eight catches with the base three, 
   const svgs=ids.map(id=>keepsakeIllustration(id,style));
   assert.equal(new Set(svgs).size,37);
   for(const svg of svgs){
-   assert.match(svg,/^<svg .*viewBox="0 0 64 64".*aria-hidden="true"/);
+   assert.match(svg,/^<svg .*viewBox="\d+ \d+ 176 176".*aria-hidden="true"/);
    assert.doesNotMatch(svg,/<script|onload=|<foreignObject/);
   }
  }
