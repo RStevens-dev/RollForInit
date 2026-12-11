@@ -35,6 +35,12 @@ const setDeskStyle=id=>{
  try{localStorage.setItem('roll-for-init.desk-style.v1',id);}catch{}
 };
 setDeskStyle(deskStyle);
+const deskDiePalettes={
+ professional:{background:'#a6533e',foreground:'#fff1d7',edge:'#542b26'},
+ cartoon:{background:'#df5838',foreground:'#fff2cc',edge:'#291d2d'},
+ pencil:{background:'#b95045',foreground:'#fff4dc',edge:'#5a332e'}
+};
+const liveDieTheme=()=>theme.id==='night'?deskDiePalettes[deskStyle]:theme;
 const deskImage=id=>'<img alt="" width="152" height="152" src="'+new URL('./desk-art/'+deskStyle+'-'+id+'.webp',import.meta.url).href+'">';
 const styleChoices=()=>'<div class="desk-style-options" aria-label="Desk style">'+deskStyles.map(id=>'<button type="button" data-desk-style="'+id+'" aria-pressed="'+(id===deskStyle)+'">'+deskStyleNames[id]+'</button>').join('')+'</div>';
 const debtLine=id=>id==='key'?'Compliance wants your override note. Attach it before making another shortcut.':'Dev is calling in that mug favor. Their paperwork is attached to this ticket.';
@@ -80,7 +86,7 @@ const menu=$('menuToggle'), sidebar=$('sidebar'), narrow=matchMedia('(max-width:
 function closeMenu(restoreFocus=false){
  sidebar.classList.remove('open');
  menu.setAttribute('aria-expanded','false');
- if(restoreFocus&&narrow.matches)menu.focus();
+ if(restoreFocus&&(narrow.matches||document.documentElement.classList.contains('on-crt')))menu.focus();
 }
 menu.onclick=()=>{
  if(testSession)return;
@@ -403,6 +409,16 @@ function styleScene(){
  const article=box.querySelector('.ticket-card,.roll-result');
  if(!article)return;
  article.classList.add('crt-workstation');
+ const palette=liveDieTheme();
+ for(const [key,value] of Object.entries({ink:palette.foreground,base:palette.background,edge:palette.edge}))article.style.setProperty('--desk-die-'+key,value);
+ const stage=article.querySelector('.stage');
+ stage.insertAdjacentHTML('beforeend','<div class="crt-controls" aria-hidden="true"><i class="crt-speaker"></i><i class="crt-led"></i><i class="crt-power"></i></div>');
+ stage.insertAdjacentHTML('afterend','<div class="crt-stand" aria-hidden="true"></div>');
+ if(phase==='result')article.querySelector('.throw-stage').classList.add('physical-tray');
+ else article.querySelector('.briefing>.dice-tray').classList.add('physical-tray');
+ const strikes=box.querySelector('.probation-warning');
+ if(strikes){stage.classList.add('has-probation');stage.append(strikes);}
+
  const active=enabled(run), held=active||run.config?.mode==='full'&&run.config?.queueOwned?desk.held:[];
  const row='<div class="desk-controls"><button type="button" data-act="keepsakes">Desk · '+held.length+' / '+deskLimit+'</button>'+
  (active&&armed&&desk.held.includes(armed)?'<span>Selected: '+esc(items[armed].name)+' · '+(armed==='key'?'bold fix':armed==='clip'?'careful fix':'any approach')+'</span>':'')+'</div>';
@@ -508,7 +524,7 @@ function playRoll(){
  };
  stage.dataset.rollState='rolling';
  try{
-  if(!portableRoll(slot,entry.face,deskStyle==='cartoon'?getTheme('red'):deskStyle==='pencil'?getTheme('amber'):theme,{duration:cue.duration,kind:cue.kind,simple:lightweight,onLand:land}))land();
+  if(!portableRoll(slot,entry.face,liveDieTheme(),{duration:cue.duration,kind:cue.kind,simple:lightweight,onLand:land}))land();
  }catch{land();}
  // The written result and Next never depend on the renderer or this timer.
  window.setTimeout(land,cue.duration+140);
