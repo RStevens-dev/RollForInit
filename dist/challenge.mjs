@@ -1,7 +1,7 @@
-import {encodeCallbackQueue,decodeCallbackQueue,readCallbackQueue} from './callback-queue.mjs?v=p5-1';
+import {encodeCallbackQueue,decodeCallbackQueue,readCallbackQueue} from './callback-queue.mjs?v=chat-exit-2';
 import {validSetting} from './office-clock.mjs?v=office-story-1';
 import {isTrialIntro} from './trial-callbacks.mjs?v=office-story-1';
-import {currentRules} from './probation.mjs?v=p5-1';
+import {currentRules} from './probation.mjs?v=chat-exit-2';
 // The bounded payload is a self-contained invitation or unverified local receipt.
 const MODES=['full','trial','daily','friday','custom','pack'];
 const MOVE=['careful','bold','handoff'];
@@ -43,6 +43,7 @@ function clean(c){
  if(c.wild!==undefined){if(c.wild!==true||c.mode!=='full'||c.rules!==currentRules)invalid();r.wild=true;}
  if(c.chains!==undefined){if(c.chains!==true||r.wild!==true)invalid();r.chains=true;}
  if(c.queue!==undefined){if(c.queue!==true||r.wild!==true||r.chains)invalid();r.queue=true;}
+ if(c.wildEdition!==undefined){if(!r.queue||c.wildEdition!==2)invalid();r.wildEdition=2;}
  if(c.carry!==undefined){if(!r.queue)invalid();const carry=readCallbackQueue(c.carry);if(carry.pending.length)r.carry=carry;}
  if(c.galaxyAt!==undefined){if(!r.queue||!Number.isInteger(c.galaxyAt)||c.galaxyAt<0||c.galaxyAt>=10)invalid();r.galaxyAt=c.galaxyAt;}
  if(c.scene!==undefined){
@@ -69,7 +70,7 @@ function unpackMoves(s){
 export function encodeChallenge(config){
  const c=clean(config);
  const wire=[c.rules??1,c.seed,MODES.indexOf(c.mode),c.tickets,c.title,c.intro,c.moves&&packMoves(c.moves),c.scene,
-  c.vote===undefined?undefined:MOVE.indexOf(c.vote),c.rivals?.map(r=>[r.name,packMoves(r.moves)]),c.pack,c.name,c.ballot,c.setting,c.wild,c.chains,c.queue,c.carry&&encodeCallbackQueue(c.carry),c.galaxyAt];
+  c.vote===undefined?undefined:MOVE.indexOf(c.vote),c.rivals?.map(r=>[r.name,packMoves(r.moves)]),c.pack,c.name,c.ballot,c.setting,c.wild,c.chains,c.queue,c.carry&&encodeCallbackQueue(c.carry),c.galaxyAt,c.wildEdition];
  while(wire.at(-1)===undefined)wire.pop();
  const bytes=new TextEncoder().encode(JSON.stringify(wire));
  const fragment='#c='+btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
@@ -82,8 +83,8 @@ export function decodeChallenge(fragment){
   const encoded=fragment.slice(3).replaceAll('-','+').replaceAll('_','/');
   const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   const wire=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-  if(!Array.isArray(wire)||wire.length<3||wire.length>19||![1,currentRules].includes(wire[0]))invalid();
-  const [version,seed,mode,tickets,title,intro,moves,scene,vote,rivals,pack,name,ballot,setting,wild,chains,queue,carry,galaxyAt]=wire;
+  if(!Array.isArray(wire)||wire.length<3||wire.length>20||![1,currentRules].includes(wire[0]))invalid();
+  const [version,seed,mode,tickets,title,intro,moves,scene,vote,rivals,pack,name,ballot,setting,wild,chains,queue,carry,galaxyAt,wildEdition]=wire;
   if(!Number.isInteger(mode)||vote!=null&&(!Number.isInteger(vote)||!MOVE[vote]))invalid();
   if(rivals!=null&&(!Array.isArray(rivals)||rivals.length>MAX_ENTRIES))invalid();
   return clean({seed,...(version===currentRules?{rules:version}:{}),mode:MODES[mode],tickets:tickets??undefined,title:title??undefined,intro:intro??undefined,
@@ -91,7 +92,7 @@ export function decodeChallenge(fragment){
    rivals:rivals?.map(r=>{
     if(!Array.isArray(r)||r.length!==2)invalid();
     return {name:r[0],moves:unpackMoves(r[1])};
-   }),pack:pack??undefined,name:name??undefined,ballot:ballot??undefined,setting:setting??undefined,wild:wild??undefined,chains:chains??undefined,queue:queue??undefined,carry:carry==null?undefined:decodeCallbackQueue(carry),galaxyAt:galaxyAt??undefined});
+   }),pack:pack??undefined,name:name??undefined,ballot:ballot??undefined,setting:setting??undefined,wild:wild??undefined,chains:chains??undefined,queue:queue??undefined,carry:carry==null?undefined:decodeCallbackQueue(carry),galaxyAt:galaxyAt??undefined,wildEdition:wildEdition??undefined});
  }catch{return null;}
 }
 // FNV-1a across UTF-8 bytes with a second, domain-separated pass for 48 bits.

@@ -1,4 +1,4 @@
-import {wildFollowUp} from './wild-tickets.mjs?v=office-story-1';
+import {wildFollowUp} from './wild-tickets.mjs?v=chat-exit-2';
 
 function disposition(entry){
  if(entry.label==='CLEAN HANDOFF')return 'handoff';

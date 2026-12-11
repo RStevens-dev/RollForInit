@@ -1,33 +1,33 @@
-import {makeTicketRepro,readTicketRepro} from './ticket-repro.mjs?v=active-badge-1';
+import {makeTicketRepro,readTicketRepro} from './ticket-repro.mjs?v=chat-exit-2';
 import {acceptsDeskCode,libraryTicketHash,qaReport} from './qa-mode.mjs';
-import {ticketBrief,ticketOptions} from './ticket-options.mjs?v=active-badge-1';
-import {visitorBadgeKey,isInterview,awardVisitorBadge,retireTrialOffer,readVisitorBadge,badgeTicketLimit,badgeReturned,recordBadgeRoll,badgeReturnMatches,returnStory,syncBadgeDesk} from './visitor-badge.mjs?v=active-badge-1';
+import {ticketBrief,ticketOptions} from './ticket-options.mjs?v=chat-exit-2';
+import {visitorBadgeKey,isInterview,awardVisitorBadge,retireTrialOffer,readVisitorBadge,badgeTicketLimit,badgeReturned,recordBadgeRoll,badgeReturnMatches,returnStory,syncBadgeDesk} from './visitor-badge.mjs?v=chat-exit-2';
 import {ticketWriting,reviewDecision,returnHandoff} from './ticket-writing.mjs';
 import {keepsakeIllustration} from './keepsake-illustrations.mjs?v=studio-1';
-import {diceProgressKey,diceChoiceKey,diceGoals,readDiceProgress,recordDiceProgress,pendingDice,availableDice,revealDice,shouldDealGalaxy} from './dice-unlocks.mjs';
+import {diceProgressKey,diceChoiceKey,diceGoals,readDiceProgress,recordDiceProgress,pendingDice,availableDice,revealDice,shouldDealGalaxy} from './dice-unlocks.mjs?v=chat-exit-2';
 import {galaxyTicketId,galaxyTicket} from './galaxy-ticket.mjs';
 import {projectedTexture} from './die-textures.mjs';
-import {styleProgressKey,styleChoiceKey,unlockTarget,countsFor,readStyleProgress,recordStyleProgress,pendingStyles,revealStyles,availableStyles} from './desk-unlocks.mjs?v=desk-6';
+import {styleProgressKey,styleChoiceKey,unlockTarget,countsFor,readStyleProgress,recordStyleProgress,pendingStyles,revealStyles,availableStyles} from './desk-unlocks.mjs?v=chat-exit-2';
 import {deskStyleNames,deskLimit,deskKey,visitorBadgeItem,items,cleanDesk,enabled,offerFor,effects,moveForItem,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=active-badge-1';
-import {emptyCallbackQueue,rememberCallbacks} from './callback-queue.mjs?v=dice-1';
-import {linkedUpdate} from './ticket-chains.mjs?v=p5-1';
+import {emptyCallbackQueue,rememberCallbacks} from './callback-queue.mjs?v=chat-exit-2';
+import {linkedUpdate} from './ticket-chains.mjs?v=chat-exit-2';
 import {officeContext,localSetting,timeAwareBrief} from './office-clock.mjs?v=office-story-1';
-import {lastTicketPayoff,sceneFollowUp} from './shift-finale.mjs?v=office-story-1';
+import {lastTicketPayoff,sceneFollowUp} from './shift-finale.mjs?v=chat-exit-2';
 import {firstFullTrialIntro,openingBrief} from './trial-callbacks.mjs?v=office-story-1';
 import {classicTrialId} from './trial-bank.mjs?v=trial-tickets-1';
 import {printerBrief,printerLead,rollMath,trialOffer} from './printer-trial.mjs?v=office-story-1';
-import {initVirality} from './viral-ui.mjs?v=active-badge-1';
-import {done,modeName,resultFor,playable,restoreRun,movesOf} from './viral-runs.mjs?v=active-badge-1';
+import {initVirality} from './viral-ui.mjs?v=chat-exit-2';
+import {done,modeName,resultFor,playable,restoreRun,movesOf} from './viral-runs.mjs?v=chat-exit-2';
 import {award} from './viral-content.mjs';
 import {themes} from './themes.mjs?v=hero-d20-1';
 import {portableRoll,settledDie} from './portable-d20.mjs?v=polish-1';
 import {rollCue,priorWarnings} from './roll-stage.mjs?v=stamp-1';
 import {shiftOverview,progressSegments,deskFocus,ticketDisposition} from './desk-status.mjs?v=queue-counts-1';
-import {currentRules,probationLimit,formattedShiftCode,readShiftCode} from './probation.mjs?v=p5-1';
-import {dailySeed,fridaySeed} from './challenge.mjs?v=dice-1';
-import {beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=active-badge-1';
+import {currentRules,probationLimit,formattedShiftCode,readShiftCode} from './probation.mjs?v=chat-exit-2';
+import {dailySeed,fridaySeed} from './challenge.mjs?v=chat-exit-2';
+import {beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=chat-exit-2';
 const $=id=>document.getElementById(id), box=$('run'), board=$('board'), modal=$('modal');
-import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=active-badge-1';
+import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=chat-exit-2';
 let viral;
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
@@ -380,7 +380,7 @@ async function openQA(){
   const root=$('qaLab');
   root.textContent='Loading scenario tools…';
   try{
-   const {mountLab}=await import('./qa-lab-ui.mjs?v=active-badge-1');
+   const {mountLab}=await import('./qa-lab-ui.mjs?v=chat-exit-2');
    if(!testSession)return;
    refreshLab??=mountLab(root,{
     state:()=>({run,phase,desk}),
@@ -439,7 +439,7 @@ function requestQA(){
 function resetTest(){
  if(!testSession)return;
  if(testPanel.open)testPanel.close();
- loadQAScenario({run:playable({rules:currentRules,wild:true,queue:true,keepsakes:true,queueOwned:true,carry:office,setting:localSetting()}),desk:cleanDesk(testSession.desk),lab:null});
+ loadQAScenario({run:playable({rules:currentRules,wild:true,queue:true,wildEdition:2,keepsakes:true,queueOwned:true,carry:office,setting:localSetting()}),desk:cleanDesk(testSession.desk),lab:null});
 }
 function startTest(){
  if(testSession)return;
@@ -526,7 +526,7 @@ $('resume').onclick=()=>resume(saved,{review:!!saved&&done(saved.run)});
 $('replay').onclick=()=>startRequest(true);
 function startRequest(code){
  if(!code)return viral.startFull(firstFullTrialIntro(slots.get('trial'),slots.get('full')),office);
- show('Replay a shift','<p>Paste a shift code to replay the route and dice. For a shift with carryover cases, use its exact replay link.</p><form id="startForm"><label for="seed">Shift code</label><input id="seed" name="seed" required maxlength="15" autocomplete="off" spellcheck="false" placeholder="P5-A1B2C3D4E5F6"><div class="action-bar"><button class="primary" type="submit">Clock in with code</button></div><p id="formError" class="error" role="status"></p></form>');
+ show('Replay a shift','<p>Paste a shift code to replay the route and dice. For a shift with carryover cases, use its exact replay link.</p><form id="startForm"><label for="seed">Shift code</label><input id="seed" name="seed" required maxlength="15" autocomplete="off" spellcheck="false" placeholder="P6-A1B2C3D4E5F6"><div class="action-bar"><button class="primary" type="submit">Clock in with code</button></div><p id="formError" class="error" role="status"></p></form>');
  $('seed').addEventListener('input',()=>{$('seed').removeAttribute('aria-invalid');$('seed').removeAttribute('aria-describedby');$('formError').textContent='';});
  $('startForm').onsubmit=e=>{
   e.preventDefault();const config=readShiftCode($('seed').value);

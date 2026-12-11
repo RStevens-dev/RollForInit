@@ -1,6 +1,6 @@
 import {bank} from './shift-bank.mjs';
-import {linkedTicket,nextLinkedTicket} from './ticket-chains.mjs?v=p5-1';
-import {wildcardPlan} from './wild-tickets.mjs?v=office-story-1';
+import {linkedTicket,nextLinkedTicket} from './ticket-chains.mjs?v=chat-exit-2';
+import {wildcardPlan} from './wild-tickets.mjs?v=chat-exit-2';
 
 // P5 queue rules are versioned by the shift code. These numbers are probabilities,
 // not dice modifiers. A countdown is measured in played tickets, not wall-clock time.
@@ -55,9 +55,9 @@ function unit(seed,salt){
  a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;
  return (a>>>0)/4294967296;
 }
-export function dealCallbackQueue(seed,baseDeck,carry=emptyCallbackQueue(),specialSlot=-1){
+export function dealCallbackQueue(seed,baseDeck,carry=emptyCallbackQueue(),specialSlot=-1,wildEdition){
  let state=readCallbackQueue(carry);
- const plan=wildcardPlan(seed),fixed=new Set(baseDeck),usedRoots=new Set(state.pending.map(p=>rootOf(p.id)));
+ const plan=wildcardPlan(seed,wildEdition),fixed=new Set(baseDeck),usedRoots=new Set(state.pending.map(p=>rootOf(p.id)));
  return baseDeck.map((base,index)=>{
   const protect=index===specialSlot||protectedAt(plan,index),eligible=protect?[]:state.pending.filter(p=>p.wait===0);
   let id=base;
@@ -75,7 +75,7 @@ export function dealCallbackQueue(seed,baseDeck,carry=emptyCallbackQueue(),speci
 }
 export function callbackQueueAfter(run){
  let state=readCallbackQueue(run.config.carry??emptyCallbackQueue());
- const plan=wildcardPlan(run.seed);
+ const plan=wildcardPlan(run.seed,run.config.wildEdition);
  for(const [index,entry] of run.entries.entries())state=advance(state,entry,index===run.config.galaxyAt||protectedAt(plan,index));
  return state;
 }

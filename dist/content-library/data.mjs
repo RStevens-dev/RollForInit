@@ -1,15 +1,15 @@
-import {allTickets,bank,createVariant,resolve,seededFace} from '../engine.mjs?v=active-badge-1';
+import {allTickets,bank,createVariant,resolve,seededFace} from '../engine.mjs?v=chat-exit-2';
 import {catalog} from '../chains/catalog-v1.mjs?v=p4-1';
-import {linkedTicket,nextLinkedTicket} from '../ticket-chains.mjs?v=p5-1';
+import {linkedTicket,nextLinkedTicket} from '../ticket-chains.mjs?v=chat-exit-2';
 import {trialIds,trialCards,classicTrialId} from '../trial-bank.mjs?v=trial-tickets-1';
-import {wildTickets} from '../wild-tickets.mjs?v=catalog-1';
+import {wildTickets} from '../wild-tickets.mjs?v=chat-exit-2';
 import {galaxyTicket} from '../galaxy-ticket.mjs';
 import {items,deskStyles,deskStyleNames,deskLimit} from '../keepsakes.mjs?v=active-badge-1';
-import {badgeTicketLimit,returnStory} from '../visitor-badge.mjs?v=active-badge-1';
-import {diceGoals} from '../dice-unlocks.mjs';
-import {unlockTarget} from '../desk-unlocks.mjs';
-import {currentRules} from '../probation.mjs';
-import {ticketBrief,ticketOptions} from '../ticket-options.mjs?v=active-badge-1';
+import {badgeTicketLimit,returnStory} from '../visitor-badge.mjs?v=chat-exit-2';
+import {diceGoals} from '../dice-unlocks.mjs?v=chat-exit-2';
+import {unlockTarget} from '../desk-unlocks.mjs?v=chat-exit-2';
+import {currentRules} from '../probation.mjs?v=chat-exit-2';
+import {ticketBrief,ticketOptions} from '../ticket-options.mjs?v=chat-exit-2';
 
 export {deskStyles,deskStyleNames};
 export const ticketGroups=['Core tickets','Case follow-ups','Interview','Non-IT','Milestone','Legacy'];

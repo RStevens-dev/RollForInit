@@ -1,5 +1,5 @@
-import {wildTicket} from './wild-tickets.mjs?v=office-story-1';
-import {linkedTicket} from './ticket-chains.mjs?v=p5-1';
+import {wildTicket} from './wild-tickets.mjs?v=chat-exit-2';
+import {linkedTicket} from './ticket-chains.mjs?v=chat-exit-2';
 
 export const styleProgressKey='roll-for-init.desk-unlocks.v1';
 export const styleChoiceKey='roll-for-init.desk-style-choice.v1';

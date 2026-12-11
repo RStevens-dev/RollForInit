@@ -1,23 +1,24 @@
 import {galaxyTicketId} from './galaxy-ticket.mjs';
 import {items} from './keepsakes.mjs?v=active-badge-1';
-import {dealCallbackQueue,emptyCallbackQueue,readCallbackQueue} from './callback-queue.mjs?v=dice-1';
-import {withTicketChain} from './ticket-chains.mjs?v=p5-1';
+import {dealCallbackQueue,emptyCallbackQueue,readCallbackQueue} from './callback-queue.mjs?v=chat-exit-2';
+import {withTicketChain} from './ticket-chains.mjs?v=chat-exit-2';
 import {validSetting} from './office-clock.mjs?v=office-story-1';
-import {withWildcard} from './wild-tickets.mjs?v=office-story-1';
+import {withWildcard} from './wild-tickets.mjs?v=chat-exit-2';
 import {isTrialIntro} from './trial-callbacks.mjs?v=office-story-1';
-import {currentRules} from './probation.mjs?v=p5-1';
-import {allTickets,createShift,createVariant,resolve,review,route,validSeed,makeSeed} from './engine.mjs?v=active-badge-1';
+import {currentRules} from './probation.mjs?v=chat-exit-2';
+import {allTickets,createShift,createVariant,resolve,review,route,validSeed,makeSeed} from './engine.mjs?v=chat-exit-2';
 import {classicTrialId,trialIds} from './trial-bank.mjs?v=trial-tickets-1';
 import {packs,award} from './viral-content.mjs';
 export const movesOf=r=>r.entries.map(e=>({id:e.approach,assist:e.assist,...(e.deskPlay?{deskPlay:e.deskPlay}:{}),...(e.deskAward?{deskAward:e.deskAward,deskSource:e.deskSource}:{})}));
 export const done=r=>r.ended===true||r.entries.length===r.deck.length;
 export function playable(config={}){
- const {seed=makeSeed(),mode='full',pack,tickets,title,intro,rules,setting,wild,chains,queue,carry,queueOwned,trialIntro,keepsakes,galaxyAt,trialReplay}=config;
+ const {seed=makeSeed(),mode='full',pack,tickets,title,intro,rules,setting,wild,wildEdition,chains,queue,carry,queueOwned,trialIntro,keepsakes,galaxyAt,trialReplay}=config;
  if(rules!==undefined&&rules!==currentRules)throw Error('Unknown shift rules');
  if(setting!==undefined&&!validSetting(setting))throw Error('Unknown office setting');
  if(wild!==undefined&&(wild!==true||mode!=='full'||rules!==currentRules))throw Error('Unknown shift variant');
  if(chains!==undefined&&(chains!==true||wild!==true))throw Error('Unknown chain edition');
  if(queue!==undefined&&(queue!==true||wild!==true||chains!==undefined))throw Error('Unknown callback edition');
+ if(wildEdition!==undefined&&(!queue||wildEdition!==2))throw Error('Unknown non-IT ticket edition');
  if(galaxyAt!==undefined&&(!queue||!Number.isInteger(galaxyAt)||galaxyAt<0||galaxyAt>=10))throw Error('Unknown special ticket slot');
  if(!queue&&(carry!==undefined||queueOwned!==undefined))throw Error('Unexpected callback state');
  const opening=queue?readCallbackQueue(carry??emptyCallbackQueue()):undefined;
@@ -37,13 +38,13 @@ export function playable(config={}){
   const row=packs.find(p=>p.id===pack);if(!row)throw Error('Unknown ticket pack');
   deck=row.ids;
  }
- if(wild)deck=withWildcard(seed,route(seed));
+ if(wild)deck=withWildcard(seed,route(seed),wildEdition);
  if(chains)deck=withTicketChain(seed,deck);
  if(galaxyAt!==undefined)deck[galaxyAt]=galaxyTicketId;
- if(queue)deck=dealCallbackQueue(seed,deck,opening,galaxyAt);
+ if(queue)deck=dealCallbackQueue(seed,deck,opening,galaxyAt,wildEdition);
  const localIntro=mode==='full'?(isTrialIntro(trialIntro)?trialIntro:isTrialIntro(intro)?intro:undefined):undefined;
  const run=deck?createVariant(seed,deck):createShift(seed);
- return {...run,config:{mode,seed:run.seed,...(rules===currentRules?{rules}:{}),...(pack?{pack}:{}),...(mode==='custom'||mode==='trial'&&tickets!==undefined?{tickets:[...deck]}:{}),...(mode==='trial'&&trialReplay===true?{trialReplay:true}:{}),...(title?{title}:{}),...(intro&&!(mode==='full'&&isTrialIntro(intro))?{intro}:{}),...(localIntro?{trialIntro:localIntro}:{}),...(setting!==undefined?{setting}:{}),...(wild?{wild:true}:{}),...(chains?{chains:true}:{}),...(queue?{queue:true}:{}),...(opening?.pending.length?{carry:opening}:{}),...(galaxyAt!==undefined?{galaxyAt}:{}),...(queueOwned===true?{queueOwned:true}:{}) ,...(keepsakes===true&&queueOwned===true&&mode==='full'?{keepsakes:true}:{})}};
+ return {...run,config:{mode,seed:run.seed,...(rules===currentRules?{rules}:{}),...(pack?{pack}:{}),...(mode==='custom'||mode==='trial'&&tickets!==undefined?{tickets:[...deck]}:{}),...(mode==='trial'&&trialReplay===true?{trialReplay:true}:{}),...(title?{title}:{}),...(intro&&!(mode==='full'&&isTrialIntro(intro))?{intro}:{}),...(localIntro?{trialIntro:localIntro}:{}),...(setting!==undefined?{setting}:{}),...(wild?{wild:true}:{}),...(wildEdition===2?{wildEdition}:{}),...(chains?{chains:true}:{}),...(queue?{queue:true}:{}),...(opening?.pending.length?{carry:opening}:{}),...(galaxyAt!==undefined?{galaxyAt}:{}),...(queueOwned===true?{queueOwned:true}:{}) ,...(keepsakes===true&&queueOwned===true&&mode==='full'?{keepsakes:true}:{})}};
 }
 export function restoreRun(data){
  if(!data||!validSeed(data.seed)||!Array.isArray(data.moves)||data.config&&data.config.seed!==data.seed)throw Error('Invalid shift save');

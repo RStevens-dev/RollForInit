@@ -1,5 +1,5 @@
 import {bank} from './shift-bank.mjs';
-import {wildcardPlan} from './wild-tickets.mjs?v=office-story-1';
+import {wildcardPlan} from './wild-tickets.mjs?v=chat-exit-2';
 import {catalog} from './chains/catalog-v1.mjs?v=p4-1';
 
 const originals=new Map(bank.map(t=>[t.id,t]));

@@ -1,5 +1,5 @@
 import {acceptItem,visitorBadgeItem} from './keepsakes.mjs?v=active-badge-1';
-import {countsFor} from './desk-unlocks.mjs';
+import {countsFor} from './desk-unlocks.mjs?v=chat-exit-2';
 
 export const visitorBadgeKey='roll-for-init.visitor-badge.v1';
 export const badgeTicketLimit=15;

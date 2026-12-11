@@ -1,15 +1,15 @@
-import {linkedTicket,linkedChoices} from './ticket-chains.mjs?v=p5-1';
+import {linkedTicket,linkedChoices} from './ticket-chains.mjs?v=chat-exit-2';
 import {officeContext,localSetting,fridaySetting,timeAwareBrief} from './office-clock.mjs?v=office-story-1';
-import {wildTicket,wildcardChoice} from './wild-tickets.mjs?v=office-story-1';
+import {wildTicket,wildcardChoice} from './wild-tickets.mjs?v=chat-exit-2';
 import {classicTrialId,dealTrial,trialCard} from './trial-bank.mjs?v=one-trial-1';
-import {currentRules,formattedShiftCode} from './probation.mjs?v=p5-1';
-import {slotState} from './shift-saves.mjs?v=active-badge-1';
+import {currentRules,formattedShiftCode} from './probation.mjs?v=chat-exit-2';
+import {slotState} from './shift-saves.mjs?v=chat-exit-2';
 import {deskFocus} from './desk-status.mjs?v=next-shift-1';
 import {printerBrief,printerChoice} from './printer-trial.mjs?v=office-story-1';
-import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=active-badge-1';
+import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=chat-exit-2';
 import {award,packs} from './viral-content.mjs';
-import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs?v=dice-1';
-import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=active-badge-1';
+import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs?v=chat-exit-2';
+import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=chat-exit-2';
 import {canMakeClip,makeCard,makeClip,saveBlob,shareLink} from './share-media.mjs?v=hiring-desk-1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -228,7 +228,7 @@ export function initVirality({show,start,getRun,findSaved,getTrial,hasVisitorBad
  }
  window.addEventListener('hashchange',acceptDirect);
  acceptDirect();
- return {sharePanel,compare,startScheduled,startFull:(trialIntro,carry)=>begin({rules:currentRules,wild:true,queue:true,queueOwned:true,keepsakes:true,setting:localSetting(),trialIntro,carry}),startCode:config=>begin(config),replayLink:run=>urlFor(run.config),spectator(){
+ return {sharePanel,compare,startScheduled,startFull:(trialIntro,carry)=>begin({rules:currentRules,wild:true,wildEdition:2,queue:true,queueOwned:true,keepsakes:true,setting:localSetting(),trialIntro,carry}),startCode:config=>begin(config),replayLink:run=>urlFor(run.config),spectator(){
   const on=document.documentElement.classList.toggle('spectator');
   document.querySelectorAll('[data-act="spectator"]').forEach(x=>x.setAttribute('aria-pressed',String(on)));
  }};

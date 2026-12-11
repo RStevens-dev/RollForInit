@@ -111,3 +111,27 @@ test('the 4:57 payoff recognizes choices even if both closed the same ticket',()
  assert.equal(resultFor(ended).grade,'ENDED');
  assert.equal(lastTicketPayoff(ended),null);
 });
+
+test('the team chat incident is in new Full Shifts, with a distinct callback and stable legacy and exact replays',async()=>{
+ const {readShiftCode,formattedShiftCode}=await import('../dist/probation.mjs');
+ const {encodeChallenge,decodeChallenge}=await import('../dist/challenge.mjs');
+ const {playable,restoreRun,movesOf}=await import('../dist/viral-runs.mjs');
+ const {resolveTestRoll}=await import('../dist/engine.mjs');
+ const seed=Array.from({length:500},(_,i)=>(i+1).toString(16).padStart(12,'0')).find(seed=>wildcardPlan(seed,2)?.id==='wild-chat-exit');
+ const plan=wildcardPlan(seed,2);
+ const legacy=playable(readShiftCode('P5-'+seed));
+ assert.ok(!legacy.deck.includes(plan.id));
+ const run=playable(readShiftCode('P6-'+seed));
+ assert.equal(run.deck.length,10);
+ assert.equal(run.deck[plan.at],plan.id);
+ assert.equal(formattedShiftCode(run),'P6-'+seed.toUpperCase());
+ const same=playable(decodeChallenge(encodeChallenge(run.config)));
+ assert.deepEqual(same.deck,run.deck);
+ assert.deepEqual(restoreRun({seed:run.seed,config:run.config,moves:movesOf(run)}).deck,run.deck);
+ for(const [approach,reveal] of [['careful',/return to the room/],['bold',/Not today/],['handoff',/Handled privately/]]){
+  let r=run;
+  for(let i=0;i<plan.followAt;i++)r=resolveTestRoll(r,i===plan.at?approach:'careful',false,20);
+  assert.match(wildFollowUp(r).line,reveal);
+  assert.equal(wildFollowUp(resolveTestRoll(r,'careful',false,20)),null);
+ }
+});

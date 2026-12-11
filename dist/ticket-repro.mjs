@@ -1,13 +1,13 @@
 // Versioned, local-game-only bug reports. Deliberately no account, full save,
 // URL, freeform notes, or history from other shifts.
-import {createVariant,currentTicket,resolve,resolveTestRoll,seededFace,testFaces} from './engine.mjs?v=active-badge-1';
-import {readCallbackQueue} from './callback-queue.mjs?v=dice-1';
+import {createVariant,currentTicket,resolve,resolveTestRoll,seededFace,testFaces} from './engine.mjs?v=chat-exit-2';
+import {readCallbackQueue} from './callback-queue.mjs?v=chat-exit-2';
 import {cleanDesk,deskStyles,items,normalizePlay} from './keepsakes.mjs?v=active-badge-1';
-import {currentRules} from './probation.mjs';
+import {currentRules} from './probation.mjs?v=chat-exit-2';
 import {validSetting} from './office-clock.mjs?v=office-story-1';
 import {isTrialIntro} from './trial-callbacks.mjs?v=office-story-1';
-import {readDiceProgress} from './dice-unlocks.mjs';
-import {badgeReturnMatches,badgeTicketLimit} from './visitor-badge.mjs?v=active-badge-1';
+import {readDiceProgress} from './dice-unlocks.mjs?v=chat-exit-2';
+import {badgeReturnMatches,badgeTicketLimit} from './visitor-badge.mjs?v=chat-exit-2';
 
 const prefix='RFI-REPRO-1.';
 export const reproLimit=8000;
@@ -22,6 +22,7 @@ const gameConfig=(cfg,seed)=>{
  if(!modes.includes(cfg?.mode)||cfg.rules!==undefined&&cfg.rules!==currentRules)invalid();
  return {seed,mode:cfg.mode,...(cfg.rules===currentRules?{rules:currentRules}:{}),
   ...Object.fromEntries(flags.filter(k=>cfg[k]===true).map(k=>[k,true])),
+  ...(cfg.queue===true&&cfg.wildEdition===2?{wildEdition:2}:{}),
   ...(validSetting(cfg.setting)?{setting:cfg.setting}:{}),
   ...(Number.isInteger(cfg.galaxyAt)&&cfg.galaxyAt>=0&&cfg.galaxyAt<10?{galaxyAt:cfg.galaxyAt}:{}),
   ...(cfg.carry?{carry:readCallbackQueue(cfg.carry)}:{}),

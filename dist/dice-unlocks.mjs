@@ -1,4 +1,4 @@
-import {countsFor} from './desk-unlocks.mjs?v=desk-6';
+import {countsFor} from './desk-unlocks.mjs?v=chat-exit-2';
 import {galaxyTicketId} from './galaxy-ticket.mjs';
 export const diceProgressKey='roll-for-init.dice-unlocks.v1';
 export const diceChoiceKey='roll-for-init.dice-choice.v1';
