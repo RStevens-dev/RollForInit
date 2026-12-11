@@ -1,3 +1,4 @@
+import {ticketBrief,ticketOptions} from './ticket-options.mjs';
 import {visitorBadgeKey,isInterview,awardVisitorBadge,retireTrialOffer,readVisitorBadge,badgeTicketLimit,badgeReturned,recordBadgeRoll,badgeReturnMatches,returnStory} from './visitor-badge.mjs';
 import {ticketWriting,reviewDecision,returnHandoff} from './ticket-writing.mjs';
 import {keepsakeIllustration} from './keepsake-illustrations.mjs';
@@ -7,13 +8,12 @@ import {projectedTexture} from './die-textures.mjs';
 import {styleProgressKey,styleChoiceKey,unlockTarget,countsFor,readStyleProgress,recordStyleProgress,pendingStyles,revealStyles,availableStyles} from './desk-unlocks.mjs?v=desk-6';
 import {deskStyleNames,deskLimit,deskKey,items,cleanDesk,enabled,offerFor,effects,moveForItem,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=polish-1';
 import {emptyCallbackQueue,rememberCallbacks} from './callback-queue.mjs?v=dice-1';
-import {linkedChoices,linkedUpdate} from './ticket-chains.mjs?v=p5-1';
+import {linkedUpdate} from './ticket-chains.mjs?v=p5-1';
 import {officeContext,localSetting,timeAwareBrief} from './office-clock.mjs?v=office-story-1';
 import {lastTicketPayoff,sceneFollowUp} from './shift-finale.mjs?v=office-story-1';
-import {wildcardChoice} from './wild-tickets.mjs?v=office-story-1';
 import {firstFullTrialIntro,openingBrief} from './trial-callbacks.mjs?v=office-story-1';
 import {classicTrialId} from './trial-bank.mjs?v=trial-tickets-1';
-import {printerBrief,printerLead,printerChoice,rollMath,trialOffer} from './printer-trial.mjs?v=office-story-1';
+import {printerBrief,printerLead,rollMath,trialOffer} from './printer-trial.mjs?v=office-story-1';
 import {initVirality} from './viral-ui.mjs?v=interview-1';
 import {done,modeName,resultFor,playable,restoreRun,movesOf} from './viral-runs.mjs?v=interview-1';
 import {award} from './viral-content.mjs';
@@ -23,7 +23,7 @@ import {rollCue,priorWarnings} from './roll-stage.mjs?v=stamp-1';
 import {shiftOverview,progressSegments,deskFocus,nextAssignment,ticketDisposition} from './desk-status.mjs?v=queue-counts-1';
 import {currentRules,probationLimit,formattedShiftCode,readShiftCode} from './probation.mjs?v=p5-1';
 import {dailySeed,fridaySeed} from './challenge.mjs?v=dice-1';
-import {approaches,beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=polish-1';
+import {beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=polish-1';
 const $=id=>document.getElementById(id), box=$('run'), board=$('board'), modal=$('modal');
 import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=interview-1';
 let viral;
@@ -76,12 +76,6 @@ let artworkInstance=0;
 const deskImage=id=>{const scope='relic-'+deskStyle+'-'+id;
  return keepsakeIllustration(id,deskStyle).replaceAll(scope,scope+'-'+(++artworkInstance))||'<img alt="" width="152" height="152" src="'+new URL('./desk-art/'+deskStyle+'-'+id+'-relic.webp'+(id==='mug'?'?v=mug-2':''),import.meta.url).href+'">';};
 const debtLine=id=>items[id]?.callback??'The desk favor you owe has come back around.';
-const stakesFor=t=>({
- 'The printer demands cyan':'Finance can’t sign off on the black-and-white packet until it’s printed.',
- 'The legal-size traffic jam':'The only signed page of the contract is trapped in the rollers.',
- 'The crooked name badges':'The people due at the door in six minutes need legible badges to get in.'
-}[t.title]??'');
-
 let theme=diceFinishes.night,lightweight=false,skipMotion=false;
 try{lightweight=localStorage.getItem('roll-for-init.lightweight.v1')==='true';}catch{}
 try{const prior=localStorage.getItem(diceChoiceKey);if(availableDice(diceProgress).includes(prior))theme=diceFinishes[prior];skipMotion=localStorage.getItem('roll-for-init.skip-roll.v1')==='true';}catch{}
@@ -600,16 +594,14 @@ function render(){
  const printer=run.config?.mode==='trial'&&t.id===classicTrialId;
  const callback=openingBrief(run),context=officeContext(run.config,t,index),followUp=sceneFollowUp(run),linked=linkedUpdate(run,t);
  const lead=printer?printerLead:run.config?.mode==='trial'?'Dev: Read the ticket, pick one response, then roll. If you need me, call before you roll.':!callback&&run.config?.intro&&index===0?run.config.intro:line;
- box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading"><span class="tag">Ticket '+(index+1)+' of '+run.deck.length+' / '+(t.id===galaxyTicketId?'Career ticket 37 · ':'')+esc(t.desk)+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<div class="brief-copy"><p class="ticket-description">'+esc(timeAwareBrief(run.config,t,printer?printerBrief:(edited?.brief??(stakesFor(t)||t.brief))))+'</p>'+
+ box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading"><span class="tag">Ticket '+(index+1)+' of '+run.deck.length+' / '+(t.id===galaxyTicketId?'Career ticket 37 · ':'')+esc(t.desk)+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<div class="brief-copy"><p class="ticket-description">'+esc(timeAwareBrief(run.config,t,ticketBrief(t,run.config)))+'</p>'+
  (debt?'<p class="desk-note"><strong>Follow-up:</strong> '+esc(debtLine(debt))+' A bold fix brings extra scrutiny.</p>':'')+
  (context?'<p class="office-context"><strong>'+esc(context.label)+'</strong> '+esc(context.line)+'</p>'+
  '<details class="phone-office-context"><summary>'+esc(context.label)+'<span class="sr-only"> office context</span></summary><p>'+esc(context.line)+'</p></details>':'')+
  (linked?'<div class="lead-callback linked-ticket"><strong>'+esc(linked.label)+': '+esc(linked.previousTitle)+'</strong><p>'+esc(edited?.callback??linked.line)+'</p><details><summary>Your earlier choice</summary><p>'+esc(linked.previousAction)+'</p></details></div>':'')+
- (followUp?'<p class="lead-callback"><strong>'+esc(followUp.label)+':</strong> '+esc(followUp.line)+'</p>':'')+(callback?'<p class="lead-callback"><strong>Dev:</strong> '+esc(callback)+'</p>':'')+'</div><div class="ticket-actions"><h3 id="responseTitle" class="choice-title">What do you do?</h3><div class="shift-choices" role="group" aria-labelledby="responseTitle">'+approaches.map(a=>{
- const c=wildcardChoice(t,a.id)??linkedChoices(t,a.id)??(printer?printerChoice(a.id):null);
- const action=c?.action??(a.id==='careful'?t.safe:a.id==='bold'?t.bold:t.id===galaxyTicketId?galaxyTicket.handoff:'Hand off to '+t.lead);
+ (followUp?'<p class="lead-callback"><strong>'+esc(followUp.label)+':</strong> '+esc(followUp.line)+'</p>':'')+(callback?'<p class="lead-callback"><strong>Dev:</strong> '+esc(callback)+'</p>':'')+'</div><div class="ticket-actions"><h3 id="responseTitle" class="choice-title">What do you do?</h3><div class="shift-choices" role="group" aria-labelledby="responseTitle">'+ticketOptions(t,run.config).map(a=>{
  return '<button class="shift-choice" data-move="'+a.id+'" aria-pressed="'+(move===a.id)+'">'+
-  '<strong>'+esc(action)+'</strong><small class="selected-response" aria-hidden="true">Selected</small><small>'+esc(edited?.hints?.[a.id]??c?.hint??a.hint)+'</small></button>';
+  '<strong>'+esc(a.action)+'</strong><small class="selected-response" aria-hidden="true">Selected</small><small>'+esc(a.hint)+'</small></button>';
  }).join('')+'</div><div class="action-bar"><button class="primary" data-act="roll" '+(!move?'disabled':'')+'>Roll d20</button><button class="assist" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'>Call Dev'+(run.help?' ('+run.help+' left)':' (unavailable)')+'</button></div></div></div><details class="lead-note"><summary>Note from Dev</summary><p>'+esc(lead)+'</p></details></div>';styleScene();
 }
 box.addEventListener('click',async e=>{

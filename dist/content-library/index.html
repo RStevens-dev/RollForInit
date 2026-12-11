@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#15191f">
+<title>Content Library | No Experience Preferred</title>
+<link rel="icon" href="../hiring-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./library.css">
+</head>
+<body>
+<a class="skip" href="#record">Skip to the record</a>
+<header class="mast">
+ <div class="identity"><span class="mark" aria-hidden="true">NE</span><span><b>No Experience Preferred</b><small>Service desk / Reference</small></span></div>
+ <span class="stamp">READ ONLY</span>
+</header>
+<main>
+ <section class="intro" aria-labelledby="title">
+  <div><p class="muted">OFFICE RECORDS</p><h1 id="title">Content Library</h1></div>
+  <p>Browse the live game’s tickets, desk objects, and options. Includes story and reward spoilers. Nothing on this page changes a shift.</p>
+ </section>
+ <nav id="collections" aria-label="Catalog sections">
+  <a href="#tickets" data-collection="tickets" aria-current="page">Tickets <strong id="ticketCount"></strong></a>
+  <a href="#objects" data-collection="objects">Objects <strong id="objectCount"></strong></a>
+  <a href="#options" data-collection="options">Options</a>
+ </nav>
+ <section class="library" aria-label="Browse records">
+  <aside class="finder" aria-label="Find a record">
+   <div class="filters">
+    <label for="search">Search the catalog</label>
+    <input type="search" id="search" placeholder="Name, ID, department or phrase" autocomplete="off">
+    <label for="group">Category</label>
+    <select id="group"><option value="">All categories</option></select>
+    <p id="matchCount" role="status"></p>
+   </div>
+   <ul id="results" aria-label="Matching records"></ul>
+  </aside>
+  <article id="record" class="record" tabindex="-1" aria-label="Selected record"></article>
+ </section>
+ <noscript><p>The catalog uses JavaScript to read the game’s content. Enable JavaScript to browse.</p></noscript>
+</main>
+<footer>Unlisted reference page · No player records or saved progress</footer>
+<script type="module" src="./library.mjs"></script>
+</body>
+</html>

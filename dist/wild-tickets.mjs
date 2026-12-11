@@ -27,7 +27,8 @@ const rows=[
  ]],
 ];
 const cards=Object.fromEntries(rows.map(([key,title,brief,lead,difficulty,choices])=>['wild-'+key,{id:'wild-'+key,title,brief,lead,difficulty,desk:'Not an IT ticket',choices}]));
-const ids=Object.keys(cards);
+export const wildTickets=Object.freeze(Object.values(cards));
+const ids=wildTickets.map(card=>card.id);
 const approaches=['careful','bold','handoff'];
 export const wildTicket=id=>Object.hasOwn(cards,id)?cards[id]:undefined;
 function draw(seed,label,size){
