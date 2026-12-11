@@ -44,7 +44,7 @@ export const settings=Object.freeze([
   ['Call Dev','Before rolling, use one call for a +3 bonus.'],['Stream view','Larger game presentation for recording.'],
   ['Skip roll animation','Shows the written result immediately. The system reduced-motion setting also skips animation.'],
   ['Use simpler dice graphics','Turns off the textured graphics without changing results.'],
-  ['Test rolls','Separate unsaved mode. Forces the next face to 1, 4, 10, 16 or 20.']]},
+  ['QA tools','Ticket utilities includes an unlisted, unsaved test mode. It can force the next face to 1, 4, 10, 16 or 20.']]},
  {id:'desk-rules',group:'Controls',title:'Desk inventory rules',rows:[
   ['Desk capacity','Keep up to '+deskLimit+' ordinary objects. The Visitor Badge does not take a slot.'],
   ['Earn perk','The next eligible action can use an earned perk within three tickets.'],

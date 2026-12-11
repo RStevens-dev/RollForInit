@@ -51,7 +51,7 @@ You can read the result and take the next ticket without waiting. **Skip roll an
 
 ## Play-test the dice
 
-Turn on **Test rolls** at the bottom right and choose 1, 4, 10, 16, or 20. The number applies once to the next roll. The test shift is a temporary copy of an in-progress shift using the current rules, or a fresh test shift. It never updates your saved game or creates a shareable score. Turn the checkbox off to go back.
+Click the ticket number and enter the QA desk code in **Ticket utilities**. **QA tools** can force the next roll to 1, 4, 10, 16, or 20, undo the last test roll, start a fresh test shift, and open the Content Library or the current ticket’s record. Ticket diagnostics provides a copyable report. **Exit QA and restore game** returns to the original shift. The code only hides local tools; it is not authentication. Test runs don’t grant rewards, write progress, or create shareable scores.
 
 ## Credits
 

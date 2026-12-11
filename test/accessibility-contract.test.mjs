@@ -9,11 +9,12 @@ test('direct links keep the same accessible shell and allow user zoom',()=>{
   assert.match(html,/<html lang="en">/);
   assert.doesNotMatch(html,/user-scalable\s*=\s*no|maximum-scale\s*=\s*1\b/);
   assert.match(html,/<a href="#play" class="skip">Skip to game<\/a>/);
-  for(const id of ['play','title','shiftPageTitle','run','sidebar','modalTitle','editTestFace','returnToTicket','testDock','testPanel','announcement']){
+  for(const id of ['play','title','shiftPageTitle','run','sidebar','modalTitle','editTestFace','returnToTicket','testPanel','announcement']){
    assert.equal(html.match(new RegExp('id="'+id+'"','g'))?.length,1,path+': '+id);
   }
   assert.match(html,/<dialog id="modal" aria-labelledby="modalTitle">/);
-  assert.match(html,/<input id="testToggle" type="checkbox" aria-controls="testPanel">/);
+  assert.match(html,/<dialog id="testPanel" aria-labelledby="testTitle">/);
+  assert.doesNotMatch(html,/id="testToggle"/);
  }
 });
 

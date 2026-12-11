@@ -232,7 +232,7 @@
 }
 @media(min-width:970px){
  .on-crt,.on-crt body {overflow:hidden}
- .on-crt body,.on-crt.test-mode body {padding-bottom:0}
+ .on-crt body {padding-bottom:0}
  .on-crt #run {height:100%;min-height:0}
  .on-crt #run .test-banner {display:none}
 }
@@ -311,13 +311,7 @@
  #run .desk-prop[data-desk-item] {left:clamp(42px,var(--prop-x),calc(100% - 45px))}
 }
 
-/* Keep test tools from covering game or dialog controls in the narrow layout. */
-.test-faces button,.test-toggle input {min-width:24px;min-height:24px}
-#returnToTicket {margin-block-start:.45rem}
 @media(max-width:969px){
- body,.test-mode body {padding-bottom:0}
- .test-dock {position:static;max-width:none;padding:.6rem max(.8rem,env(safe-area-inset-right)) max(.65rem,env(safe-area-inset-bottom));pointer-events:auto}
- .test-panel {max-height:none;width:min(100%,26rem);overflow:visible}
  .on-crt #run .crt-workstation .shift-choices {grid-template-columns:minmax(0,1fr)}
 }
 #run .selected-response {display:none}

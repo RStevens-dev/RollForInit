@@ -1,3 +1,4 @@
+import {acceptsDeskCode,libraryTicketHash,qaReport} from './qa-mode.mjs';
 import {ticketBrief,ticketOptions} from './ticket-options.mjs';
 import {visitorBadgeKey,isInterview,awardVisitorBadge,retireTrialOffer,readVisitorBadge,badgeTicketLimit,badgeReturned,recordBadgeRoll,badgeReturnMatches,returnStory} from './visitor-badge.mjs';
 import {ticketWriting,reviewDecision,returnHandoff} from './ticket-writing.mjs';
@@ -29,7 +30,7 @@ import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?
 let viral;
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
-let testSession=null,forcedFace=null,armed=null,lastDeskAward='';
+let testSession=null,forcedFace=null,armed=null,lastDeskAward='',testCheckpoint=null;
 let desk=cleanDesk();
 let styleProgress=readStyleProgress(),deskStyle='professional',styleNotice=null;
 let diceProgress=readDiceProgress(),diceNotice=null;
@@ -42,7 +43,7 @@ try{
 }catch{}
 const writeKeepsakes=()=>{if(!testSession)try{localStorage.setItem(deskKey,JSON.stringify(desk));}catch{}};
 const setStyleProgress=next=>{
- if(next===styleProgress)return;
+ if(testSession||next===styleProgress)return;
  styleProgress=next;
  try{localStorage.setItem(styleProgressKey,JSON.stringify(next));}catch{}
 };
@@ -68,7 +69,7 @@ diceFinishes.blueprint={...diceFinishes.blueprint,background:'#214e8f',desc:'Cob
 diceFinishes.galaxy={id:'galaxy',name:'Galaxy',desc:'Midnight resin, violet nebula and silver stars',background:'#39316d',foreground:'#fff4e2',edge:'#1e1738',texture:'galaxy',swatch:'#623d9f'};
 const liveDieTheme=()=>theme;
 const setDiceProgress=next=>{
- if(next===diceProgress)return;
+ if(testSession||next===diceProgress)return;
  diceProgress=next;
  try{localStorage.setItem(diceProgressKey,JSON.stringify(next));}catch{}
 };
@@ -310,49 +311,91 @@ $('ticketsNav').onclick=()=>{
 $('anotherFull').onclick=()=>openLane('full',{newFull:true});
 for(const action of Object.keys(lanes))$(action).onclick=()=>openLane(action);
 sidebar.querySelectorAll('[data-queue]').forEach(b=>b.onclick=()=>openLane(b.dataset.queue));
-const testToggle=$('testToggle'),testPanel=$('testPanel'),testButtons=$('testFaces');
-testToggle.checked=false;
+const testPanel=$('testPanel'),testButtons=$('testFaces');
+const libraryURL=new URL('./content-library/',import.meta.url);
+$('qaLibrary').href=libraryURL;
 testButtons.innerHTML=testFaces.map(face=>'<button type="button" data-force="'+face+'" aria-label="Force '+face+'" aria-pressed="false">'+face+'</button>').join('');
+function updateQATicket(){
+ if(!testSession)return;
+ const id=phase==='ticket'&&!done(run)?currentTicket(run)?.id:run.entries.at(-1)?.id;
+ const href=libraryTicketHash(id,run.config.mode);
+ $('qaCurrentTicket').hidden=!href;
+ $('qaCurrentTicket').href=libraryURL.href+href;
+ $('qaReport').value=qaReport(run,phase,id,forcedFace);
+ $('retryTestTicket').disabled=!testCheckpoint;
+}
 function setForce(face){
  forcedFace=face;
  testButtons.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.force)===face)));
  $('clearTestFace').disabled=face===null;
  $('testStatus').textContent=face===null?'No face selected. The next roll is normal.':'Next roll is set to '+face+'.';
+ updateQATicket();
 }
 testButtons.onclick=e=>{const pick=e.target.closest('[data-force]');if(testSession&&pick)setForce(Number(pick.dataset.force));};
 $('clearTestFace').onclick=()=>{testButtons.querySelector('button[aria-pressed=true]')?.focus();setForce(null);};
+function openQA(){
+ if(!testSession||testPanel.open)return;
+ updateQATicket();
+ $('qaCopyStatus').textContent='';
+ testPanel.showModal();
+ testPanel.scrollTop=0;
+ $('testTitle').focus();
+}
+function requestQA(){
+ if(testSession)return openQA();
+ show('Ticket utilities','<form id="qaUnlock"><label for="deskCode">Desk code</label><input id="deskCode" type="text" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="48"><div class="action-bar"><button type="submit">Open utilities</button></div><p id="qaError" class="error" role="status"></p></form>');
+ const field=$('deskCode');
+ field.focus();
+ $('qaUnlock').onsubmit=e=>{
+  e.preventDefault();
+  if(!acceptsDeskCode(field.value)){
+   field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby','qaError');
+   $('qaError').textContent='That desk code doesn’t match.';field.focus();return;
+  }
+  field.value='';modal.close();startTest();openQA();
+ };
+}
 function resetTest(){
+ if(!testSession)return;
+ if(testPanel.open)testPanel.close();
  run=playable({rules:currentRules,wild:true,queue:true,carry:office,setting:localSetting()});
- phase='ticket';move=null;help=false;armed=null;setForce(null);updateCount();render();focusHeading();
+ phase='ticket';move=null;help=false;armed=null;desk=cleanDesk(testSession.desk);
+ testCheckpoint=null;lastDeskAward='';setForce(null);updateCount();render();focusHeading();
 }
 function startTest(){
  if(testSession)return;
- const source=shown?run:saved?.run;
- testSession={run,phase,move,help,shown,armed,desk};
- desk=cleanDesk(desk);armed=null;
- testPanel.hidden=false;
+ testSession={run,phase,move,help,shown,armed,desk,lastDeskAward};
+ // Only the sandbox mutates the copied run or inventory. Nothing survives reload.
+ run=structuredClone(run);desk=cleanDesk(desk);testCheckpoint=null;
  sidebar.inert=true;menu.disabled=true;
- document.documentElement.classList.add('test-mode');
  closeMenu();syncNavigation(true);
- run=source?.config?.rules===currentRules&&!done(source)?source:playable({rules:currentRules,wild:true,queue:true,carry:office,setting:localSetting()});
- phase='ticket';move=null;help=false;shown=true;
- board.hidden=true;box.hidden=false;
- setForce(null);updateCount();render();
- testButtons.querySelector('button')?.focus();
+ updateCount();render();
 }
 function exitTest(){
  if(!testSession)return;
- ({run,phase,move,help,shown,armed,desk}=testSession);testSession=null;
- testToggle.checked=false;testPanel.hidden=true;setForce(null);
+ if(testPanel.open)testPanel.close();
+ ({run,phase,move,help,shown,armed,desk,lastDeskAward}=testSession);testSession=null;testCheckpoint=null;
+ setForce(null);
  sidebar.inert=false;menu.disabled=false;
- document.documentElement.classList.remove('test-mode');
  box.hidden=!shown;board.hidden=shown;syncNavigation(shown);controls();render();
- testToggle.focus();
+ const trigger=box.querySelector('[data-act="ticketUtilities"]');
+ if(trigger)trigger.focus();else focusHeading();
 }
-testToggle.onchange=()=>testToggle.checked?startTest():exitTest();
-$('testDock').addEventListener('keydown',e=>{if(e.key==='Escape'&&testSession){e.preventDefault();exitTest();}});
-$('editTestFace').onclick=()=> (testButtons.querySelector('button[aria-pressed=true]')??testButtons.querySelector('button'))?.focus();
-$('returnToTicket').onclick=()=>focusHeading();
+$('editTestFace').onclick=openQA;
+$('returnToTicket').onclick=()=>{testPanel.close();focusHeading();};
+$('freshTestShift').onclick=resetTest;
+$('exitQA').onclick=exitTest;
+$('retryTestTicket').onclick=()=>{
+ if(!testSession||!testCheckpoint)return;
+ testPanel.close();
+ ({run,move,help,armed,desk,lastDeskAward}=testCheckpoint);
+ testCheckpoint=null;phase='ticket';setForce(null);updateCount();render();focusHeading();
+};
+$('copyQAReport').onclick=async()=>{
+ const report=$('qaReport');
+ try{await navigator.clipboard.writeText(report.value);$('qaCopyStatus').textContent='Report copied.';}
+ catch{report.focus();report.select();$('qaCopyStatus').textContent='Report selected. Use your device’s copy command.';}
+};
 
 let dialogInvoker=null;
 function show(title,body,testing=false){
@@ -515,7 +558,7 @@ function openKeepsakes(id){
  const earned=phase==='result'&&run.entries.at(-1)?.deskAward;
  const swap=earned&&desk.held.length===deskLimit&&!desk.held.includes(earned)?'<h3>Make room for '+esc(items[earned].name)+'</h3><p>Keep your current desk by taking the next ticket. Retiring an item here doesn’t trigger its sacrifice.</p>'+desk.held.map(id=>'<button data-retire-item="'+id+'">Retire '+esc(items[id].name)+'</button>').join(''):'';
  const log=(enabled(run)?desk.seen:[]).filter(id=>!desk.held.includes(id)).map(id=>'<button type="button" data-desk-item="'+id+'">'+esc(items[id].name)+'</button>').join('');
- show(item?.name??'Your desk',(!item&&visitorBadge?visitorBadgePanel():'')+about+'<div class="desk-item-list">'+held+'</div>'+(held?'':'<p>Close tickets to earn keepsakes. Your first opportunity comes early in a new Full Shift.</p>')+swap+(log?'<details><summary>Desk log</summary><div class="desk-style-options">'+log+'</div></details>':'')+styleChoices(),true);
+ show(item?.name??'Your desk',(!item&&visitorBadge?visitorBadgePanel():'')+about+'<div class="desk-item-list">'+held+'</div>'+(held?'':'<p>Close tickets to earn keepsakes. Your first opportunity comes early in a new Full Shift.</p>')+swap+(log?'<details><summary>Desk log</summary><div class="desk-style-options">'+log+'</div></details>':'')+(testSession?'':styleChoices()),true);
  for(const b of $('modalBody').querySelectorAll('[data-desk-item]'))b.onclick=()=>openKeepsakes(b.getAttribute('data-desk-item'));
  for(const b of $('modalBody').querySelectorAll('[data-arm-item]'))b.onclick=()=>{
   const pick=b.getAttribute('data-arm-item');armed=armed===pick?null:pick;
@@ -556,6 +599,9 @@ function styleScene(){
  const props=held.map((id,i)=>'<button type="button" class="desk-prop" data-desk-item="'+id+'" aria-label="'+esc(items[id].name)+'" style="--prop-x:'+([8,87,20,75,3,94][i])+'%;--prop-y:'+([0,0,34,34,61,61][i])+'px">'+deskImage(id)+'</button>').join('');
  article.insertAdjacentHTML('beforeend',row+(props?'<div class="desk-props">'+props+'</div>':''));
 }
+function ticketRef(text){
+ return '<button type="button" class="tag ticket-ref" data-act="ticketUtilities" aria-label="'+esc(text)+' · Ticket utilities">'+esc(text)+'</button>';
+}
 function render(){
  document.documentElement.classList.toggle('on-review',!!(shown&&run&&phase!=='result'&&done(run)));
  $('shiftPageTitle').hidden=!shown||!run;
@@ -578,7 +624,7 @@ function render(){
   const returnedBadge=badgeReturnMatches(visitorBadge,run,{testing:!!testSession});
   const badgeNote=returnedBadge?'<aside class="desk-note badge-return" aria-labelledby="badgeReturnTitle"><h3 id="badgeReturnTitle">Visitor Badge returned</h3><p>'+returnStory+'</p></aside>':'';
   const spentNote=e.deskPlay?.spent?'<p class="desk-note"><strong>Spent:</strong> '+esc(items[e.deskPlay.spent].name)+'. '+esc(items[e.deskPlay.spent].spent)+(items[e.deskPlay.spent].catch?' '+esc(items[e.deskPlay.spent].catch):'')+'</p>':'';
-  box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1" aria-describedby="rollDisposition'+(returnedBadge?' badgeReturnTitle':'')+'"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p>'+badgeNote+itemNote+galaxyNote+spentNote+'<p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong id="rollDisposition">'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.config.mode==='trial'&&!testSession?'Read trial result':'Read performance review'):'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';styleScene();return;
+  box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading">'+ticketRef('Ticket '+run.entries.length+' of '+run.deck.length+' · Result')+'<h2 tabindex="-1" aria-describedby="rollDisposition'+(returnedBadge?' badgeReturnTitle':'')+'"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p>'+badgeNote+itemNote+galaxyNote+spentNote+'<p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong id="rollDisposition">'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.config.mode==='trial'&&!testSession?'Read trial result':'Read performance review'):'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';styleScene();return;
  }
  if(done(run)){
   if(run.config?.mode==='trial'&&!testSession){box.innerHTML=trialReview();return;}
@@ -591,7 +637,7 @@ function render(){
  const printer=run.config?.mode==='trial'&&t.id===classicTrialId;
  const callback=openingBrief(run),context=officeContext(run.config,t,index),followUp=sceneFollowUp(run),linked=linkedUpdate(run,t);
  const lead=printer?printerLead:run.config?.mode==='trial'?'Dev: Read the ticket, pick one response, then roll. If you need me, call before you roll.':!callback&&run.config?.intro&&index===0?run.config.intro:line;
- box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading"><span class="tag">Ticket '+(index+1)+' of '+run.deck.length+' / '+(t.id===galaxyTicketId?'Career ticket 37 · ':'')+esc(t.desk)+'</span><h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<div class="brief-copy"><p class="ticket-description">'+esc(timeAwareBrief(run.config,t,ticketBrief(t,run.config)))+'</p>'+
+ box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading">'+ticketRef('Ticket '+(index+1)+' of '+run.deck.length+' / '+(t.id===galaxyTicketId?'Career ticket 37 · ':'')+t.desk)+'<h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<div class="brief-copy"><p class="ticket-description">'+esc(timeAwareBrief(run.config,t,ticketBrief(t,run.config)))+'</p>'+
  (debt?'<p class="desk-note"><strong>Follow-up:</strong> '+esc(debtLine(debt))+' A bold fix brings extra scrutiny.</p>':'')+
  (context?'<p class="office-context"><strong>'+esc(context.label)+'</strong> '+esc(context.line)+'</p>'+
  '<details class="phone-office-context"><summary>'+esc(context.label)+'<span class="sr-only"> office context</span></summary><p>'+esc(context.line)+'</p></details>':'')+
@@ -610,7 +656,8 @@ box.addEventListener('click',async e=>{
  switch(b.dataset.act){
  case 'desk':return home();
  case 'resetTest':if(testSession)return resetTest();return;
- case 'spectator':return viral.spectator();
+ case 'ticketUtilities':return requestQA();
+ case 'spectator':if(!testSession)return viral.spectator();return;
  case 'ticketShare':return viral.sharePanel(run,'ticket');
  case 'reviewShare':return viral.sharePanel(run,'review');
  case 'challenge':return viral.sharePanel(run,'invite');
@@ -636,6 +683,7 @@ box.addEventListener('click',async e=>{
  }
 });
 function playRoll(){
+ if(testSession)testCheckpoint={run,move,help,armed,desk,lastDeskAward};
  // Commit and paint the result before handing anything to a visual renderer.
  const override=testSession?forcedFace:null,priorStrikes=run.strikes??0;
  const t=currentTicket(run),earned=offerFor(t,run.entries.length,run,desk),deskPlay=effects(desk,run,move,armed);

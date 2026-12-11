@@ -290,22 +290,24 @@ input, textarea, select { background: var(--card); color: var(--text); border: 1
 #deskWarning:empty { display: none }
 #deskWarning .probation-warning { margin: 0 }
 
-/* Test controls are isolated from the official save and receipts. */
-body { padding-bottom: 3.75rem }
-.test-dock { position: fixed; z-index: 4; right: max(.75rem, env(safe-area-inset-right)); bottom: max(.65rem, env(safe-area-inset-bottom)); display: grid; justify-items: end; gap: .35rem; max-width: min(19rem,calc(100vw - 1.5rem)); pointer-events: none }
-.test-panel,.test-toggle { pointer-events: auto; background: var(--panel); border: 1px solid var(--control); border-radius: var(--radius); box-shadow: 0 4px 18px #0004 }
-.test-panel { padding: .75rem; max-height: min(55dvh,23rem); overflow: auto }
-.test-panel h2 { font-size: 1rem }
-.test-panel p { color: var(--muted); font-size: .81rem; margin-block: .25rem .5rem }
+/* Local QA controls never cover the playing surface unless opened. */
+#run .ticket-ref { background: transparent; border: 1px solid transparent; padding: .18rem .3rem; margin-inline-start: -.3rem; min-height: 28px; text-align: start }
+#run .ticket-ref:is(:hover,:focus-visible) { border-color: var(--control); text-decoration: underline }
+#testPanel { overflow-wrap: anywhere }
+#testPanel p { margin-block: .45rem .75rem }
+#testPanel h3 { margin-block: .9rem .4rem }
+#testPanel .qa-links { column-gap: 1.25rem }
+#testPanel .qa-links a { display: inline-flex; align-items: center; min-height: 32px; text-decoration: underline }
+#testPanel .qa-links a[hidden] { display: none }
+#testPanel summary { min-height: 28px }
+#testPanel label { display: block; margin-block-start: .4rem }
+#qaReport { display:block; min-width:0; width:100%; margin-block:.3rem .5rem; font: .9rem var(--mono) }
 .test-faces { display: flex; flex-wrap: wrap; gap: .3rem }
-.test-faces button { min-width: 41px; padding-inline: .4rem; font-family: var(--mono) }
+.test-faces button { min-width: 44px; min-height:44px; padding-inline: .4rem; font-family: var(--mono) }
 .test-faces button[aria-pressed=true] { background: var(--accent); color: var(--ink) }
-.test-toggle { display: flex; align-items: center; gap: .45rem; min-height: 44px; padding-inline: .65rem; cursor: pointer; font-size: .8rem }
-.test-toggle input { accent-color: var(--accent); width: 1rem; height: 1rem; margin: 0 }
-.test-panel #clearTestFace { font-size: .8rem }
 .test-banner { margin-bottom: .65rem; padding: .4rem .6rem; border-left: 2px solid var(--accent); background: var(--panel); color: var(--muted); font-size: .85rem }
 .test-banner strong { color: var(--text) }
-.test-mode body { padding-bottom: min(18rem,65dvh) }
+:root:has(#editTestFace:not([hidden])) #run [data-act="spectator"] { display: none }
 
 /* Play surface: decisions stay next to their ticket; the die has its own rail. */
 .dispatch-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
@@ -540,5 +542,4 @@ body:has(#run:not([hidden])) .top-progress { display: none; }
  .phone-office-context { display: block; margin: .3rem 0 .1rem; color: var(--muted); font-size: .875rem; }
  .phone-office-context summary { min-height: 44px; padding-block: .55rem; box-sizing: border-box; }
  .phone-office-context p { margin: .2rem 0; }
- .on-review:not(.test-mode) .test-dock { display: none; }
 }
