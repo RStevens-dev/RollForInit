@@ -310,3 +310,47 @@
  #run .crt-workstation .desk-controls {bottom:.45rem}
  #run .desk-prop[data-desk-item] {left:clamp(42px,var(--prop-x),calc(100% - 45px))}
 }
+
+/* Keep test tools from covering game or dialog controls in the narrow layout. */
+.test-faces button,.test-toggle input {min-width:24px;min-height:24px}
+#returnToTicket {margin-block-start:.45rem}
+@media(max-width:969px){
+ body,.test-mode body {padding-bottom:0}
+ .test-dock {position:static;max-width:none;padding:.6rem max(.8rem,env(safe-area-inset-right)) max(.65rem,env(safe-area-inset-bottom));pointer-events:auto}
+ .test-panel {max-height:none;width:min(100%,26rem);overflow:visible}
+ .on-crt #run .crt-workstation .shift-choices {grid-template-columns:minmax(0,1fr)}
+}
+#run .selected-response {display:none}
+#run [aria-pressed=true] .selected-response {display:block;font-weight:700;color:inherit}
+#run .crt-workstation .crt-screen-content {overflow-wrap:anywhere}
+#modal,#modalBody,.modal-head h2 {min-width:0;overflow-wrap:anywhere}
+#modal :is(input,select,textarea) {min-width:0;border-color:var(--control)}
+#modal [aria-invalid=true] {border-color:var(--warning)}
+.skip {position:fixed;inset-inline-start:.65rem;top:auto;transform:translateY(-150%)}
+.skip:focus {top:.65rem;transform:none}
+@media(forced-colors:active){
+ #run .crt-workstation,#run .crt-workstation .stage {background-image:none}
+ #run button[aria-pressed=true],#modal button[aria-pressed=true],.test-faces button[aria-pressed=true] {border:2px solid ButtonText}
+ #run .strike-spots span.filled {border-color:CanvasText;color:CanvasText}
+}
+@media(max-width:600px){
+ .board,.assignments,.dispatch-grid,.dispatch-grid:has([hidden]) {grid-template-columns:minmax(0,1fr)}
+ .board :is(.desk-panel,.panel-copy,.focus-progress,.metrics,.desk-drawer) {min-width:0;overflow-wrap:anywhere}
+ .board :is(.overview-heading,.desk-drawer,.other-saves) {overflow-wrap:anywhere}
+ .sidebar nav,.theme-card {grid-template-columns:minmax(0,1fr)}
+ .theme-mini {display:none}
+}
+@media(max-width:360px){
+ .board[data-desk-view=onboarding] #title {font-size:2rem}
+ .focus-progress .metrics {grid-template-columns:minmax(0,1fr)}
+ .focus-progress .metrics>div {display:flex;justify-content:space-between;flex-wrap:wrap;gap:.3rem .65rem;align-items:baseline;padding-inline:0}
+ .focus-progress .metrics>div+div {border-inline-start:0;border-block-start:1px solid var(--line)}
+}
+#run .crt-workstation .shift-choice::before {border-color:var(--desk-line)}
+#run .crt-workstation .shift-choice[aria-pressed=true]::before {border-color:var(--desk-warm);background:var(--desk-screen)}
+@media(max-width:360px){
+ #run .crt-workstation {padding-inline:12px}
+ #run .ticket-actions .shift-choice {padding-inline:10px}
+ #run .ticket-actions .shift-choice::before {display:none}
+ .modal-head {gap:.3rem}
+}

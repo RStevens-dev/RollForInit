@@ -35,12 +35,20 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
  }
  const chooser=(names)=>names.map((x,i)=>'<option value="'+esc(x.id)+'" '+(!i?'selected':'')+'>'+esc(x.title)+'</option>').join('');
  const opt=[...bank].sort((a,b)=>a.desk.localeCompare(b.desk)||a.title.localeCompare(b.title));
- function status(message){const el=$('shareStatus');if(el)el.textContent=message;}
+ function status(message,el=$('shareStatus')){if(el?.isConnected&&$('modal').open)el.textContent=message;}
  async function send({text,url,files=[]}){
-  const field=$('manualShare');if(field)field.value=url;
+  const field=$('manualShare'),notice=$('shareStatus');
+  if(field)field.value=url;
   const r=await shareLink({text,url,files});
-  if(r.method==='share'||r.method==='copy'){status(r.method==='share'?'Shared.':'Copied to your clipboard.');}
-  if(r.method==='manual'){const out=$('manualShare');if(out){out.closest('details').open=true;out.value=url;out.focus();out.select();}status('Select and copy the link.');}
+  if(!notice?.isConnected||!$('modal').open)return;
+  if(r.method==='share'||r.method==='copy')status(r.method==='share'?'Shared.':'Link copied.',notice);
+  if(r.method==='manual'&&field){
+   const alreadyOpen=field.closest('details').open;
+   field.closest('details').open=true;
+   if(!alreadyOpen)field.focus();
+   field.select();
+   status('Automatic sharing wasn’t available. The link is ready to copy.',notice);
+  }
  }
  function begin(config={rules:currentRules},opponent=null,{restart=false}={}){
   start(playable(config),{restart,after:r=>{if(opponent)session(r).inbound=opponent;}});
@@ -57,7 +65,7 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
   return rows.slice(0,6);
  }
  function cleanLink(text='Share this challenge link.'){
-  return '<p>'+esc(text)+'</p><p id="shareStatus" role="status"></p><details class="face-detail"><summary>Show or copy the raw link</summary><textarea id="manualShare" aria-label="Copy this link" readonly></textarea></details>';
+  return '<p>'+esc(text)+'</p><p id="shareStatus" role="status"></p><details class="face-detail"><summary>Show link for manual copying</summary><label for="manualShare">Link to copy</label><textarea id="manualShare" readonly></textarea></details>';
  }
  function wireShare(c,msg){
   $('manualShare').value=urlFor(c);
@@ -125,9 +133,10 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
  }
  function importLink(){
   show('Open a challenge or result link','<form id="importForm"><label for="challengeInput">Paste the link (or a copied share message)</label><textarea id="challengeInput" required maxlength="4600"></textarea><button class="primary">Open link</button></form><p id="shareStatus" role="status"></p>');
+  $('challengeInput').addEventListener('input',()=>{$('challengeInput').removeAttribute('aria-invalid');$('challengeInput').removeAttribute('aria-describedby');status('');});
   $('importForm').onsubmit=e=>{
    e.preventDefault();const c=via($('challengeInput').value);
-   if(!c){status('That doesn’t look like a No Experience Preferred challenge link.');return;}
+   if(!c){const field=$('challengeInput');field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby','shareStatus');status('That doesn’t look like a No Experience Preferred challenge link.');field.focus();return;}
    if(c.vote){addPoll(c,getRun());return;}
    if(c.moves&&getRun()){
     try{if(same(getRun(),playable(c))&&done(receiptRun(c,c.moves))){addReceipt(c,getRun());return;}}catch{}
@@ -150,12 +159,26 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
    (own?'<label for="alias">Nickname included in result links</label><input id="alias" maxlength="28" autocomplete="off" value="'+esc(actor)+'">':'')+
    '<div class="share-stack"><button class="primary" id="shareNow">Share link</button><button id="imageSave">Save '+(hired?'permanent badge':kind==='invite'?'challenge card':'receipt image')+'</button><button id="imageShare" hidden>Share saved card</button>'+
    (kind==='ticket'?''+(canMakeClip()?'<button id="clipSave">Export vertical roll clip</button>':'')+'<button id="pollShare">Ask friends what they’d do</button>':'')+'</div>'+
+   '<details class="face-detail"><summary>Read the '+(kind==='invite'?'challenge card':'receipt')+' as text</summary>'+
+   '<p><strong>'+esc(card.title)+'</strong></p><p>'+esc(card.subtitle)+'</p>'+
+   (kind==='invite'?'':card.face?'<p>D20 roll: '+esc(card.face)+'</p>':'')+
+   (kind!=='invite'&&card.quote?'<p>'+esc(card.quote)+'</p>':'')+
+   (card.score?'<p>'+esc(card.score)+'</p>':'')+(card.code?'<p>Shift code: '+esc(card.code)+'</p>':'')+'</details>'+
    '<p>Linked results are intentionally shareable. Don’t add real names or private details. The game site’s access settings still apply.</p>'+cleanLink('The clips and cards are generated in this browser.'));
   const withName=()=>({...c,...(own?{name:(actor=($('alias')?.value.trim().replace(/[\x00-\x1f\x7f]/g,'')||'Player')).slice(0,28)}:{})});
   $('manualShare').value=urlFor(c);
   $('shareNow').onclick=()=>send({text:teaser,url:urlFor(withName())});
-  $('imageSave').onclick=async()=>{try{const blob=await makeCard(card), filename=saveBlob(blob,'no-experience-preferred-'+kind+'.png');status('Image saved.');const direct=$('imageShare');if(direct&&typeof navigator.share==='function'){direct.hidden=false;direct.onclick=()=>send({text:teaser,url:urlFor(withName()),files:[new File([blob],filename,{type:blob.type})]});}}catch(e){status(e.message);}};
-  if($('clipSave'))$('clipSave').onclick=async()=>{const b=$('clipSave');b.disabled=true;status('Recording a short, captioned clip…');try{const clip=await makeClip(card);saveBlob(clip,'no-experience-preferred-roll.webm');status('Clip saved.');}catch(e){status(e.message);}finally{b.disabled=false;}};
+  $('imageSave').onclick=async()=>{
+   const notice=$('shareStatus'),direct=$('imageShare');
+   try{
+    const blob=await makeCard(card),filename=saveBlob(blob,'no-experience-preferred-'+kind+'.png');
+    status('Image saved.',notice);
+    if(direct?.isConnected&&typeof navigator.share==='function'){
+     direct.hidden=false;direct.onclick=()=>send({text:teaser,url:urlFor(withName()),files:[new File([blob],filename,{type:blob.type})]});
+    }
+   }catch(e){status(e.message,notice);}
+  };
+  if($('clipSave'))$('clipSave').onclick=async()=>{const b=$('clipSave'),notice=$('shareStatus');if(b.getAttribute('aria-disabled')==='true')return;b.setAttribute('aria-disabled','true');status('Recording a short, captioned clip…',notice);try{const clip=await makeClip(card);saveBlob(clip,'no-experience-preferred-roll.webm');status('Clip saved.',notice);}catch(e){status(e.message,notice);}finally{b.removeAttribute('aria-disabled');}};
   if($('pollShare'))$('pollShare').onclick=()=>send({text:'What would you do about this ticket?',url:urlFor({...withName(),scene:at})});
  }
  function deckBuilder(){

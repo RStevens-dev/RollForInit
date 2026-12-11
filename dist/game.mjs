@@ -13,7 +13,7 @@ import {wildcardChoice} from './wild-tickets.mjs?v=office-story-1';
 import {firstFullTrialIntro,openingBrief} from './trial-callbacks.mjs?v=office-story-1';
 import {classicTrialId} from './trial-bank.mjs?v=trial-tickets-1';
 import {printerBrief,printerLead,printerChoice,rollMath,trialOffer} from './printer-trial.mjs?v=office-story-1';
-import {initVirality} from './viral-ui.mjs?v=polish-1';
+import {initVirality} from './viral-ui.mjs?v=access-2';
 import {done,modeName,resultFor,playable,restoreRun,movesOf} from './viral-runs.mjs?v=polish-1';
 import {award} from './viral-content.mjs';
 import {themes} from './themes.mjs?v=hero-d20-1';
@@ -126,7 +126,12 @@ try{
  for(const row of slots.values()){setStyleProgress(recordStyleProgress(styleProgress,row.run));setDiceProgress(recordDiceProgress(diceProgress,row.run));}
  if(slotState(saved)!=='resume')saved=[...slots.values()].reverse().find(s=>slotState(s)==='resume')??saved;
 }catch{}
-const menu=$('menuToggle'), sidebar=$('sidebar'), narrow=matchMedia('(max-width: 820px)');
+const menu=$('menuToggle'), sidebar=$('sidebar'), narrow=matchMedia('(max-width: 820px)'), desktopDesk=matchMedia('(min-width: 970px)');
+desktopDesk.addEventListener('change',()=>{
+ const screen=box.querySelector('.crt-screen-content');
+ if(screen)configureScreen(screen);
+ if(sidebar.contains(document.activeElement)&&!sidebar.getClientRects().length)menu.focus();
+});
 function closeMenu(restoreFocus=false){
  sidebar.classList.remove('open');
  menu.setAttribute('aria-expanded','false');
@@ -246,7 +251,22 @@ function syncNavigation(playing){
  $(playing?'overviewNav':'ticketsNav').removeAttribute('aria-current');
  $(playing?'ticketsNav':'overviewNav').setAttribute('aria-current','page');
 }
-function focusHeading(){window.scrollTo(0,0);box.querySelector('h2')?.focus({preventScroll:true});}
+function focusHeading(){
+ const heading=box.querySelector('h2');
+ if(!heading)return false;
+ $('play').scrollTop=0;
+ const screen=heading.closest('.crt-screen-content');if(screen)screen.scrollTop=0;
+ window.scrollTo(0,0);
+ heading.focus({preventScroll:true});
+ heading.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ return document.activeElement===heading;
+}
+document.querySelector('.skip').addEventListener('click',e=>{
+ e.preventDefault();
+ // Preserve the shared hash while skipping navigation.
+ if(shown&&focusHeading())return;
+ $('title').focus();
+});
 function enter(next,nextPhase='ticket',draft={}){
  if(testSession)return;
  run=next;phase=nextPhase;move=draft.move??null;help=draft.help??false;armed=draft.armed??null;shown=true;board.hidden=true;box.hidden=false;
@@ -255,7 +275,7 @@ function enter(next,nextPhase='ticket',draft={}){
 }
 function home(target='title'){
  if(testSession){exitTest();return;}
- box.hidden=true;board.hidden=false;shown=false;document.documentElement.classList.remove('on-review','on-crt');controls();syncNavigation(false);closeMenu();
+ box.hidden=true;board.hidden=false;shown=false;document.documentElement.classList.remove('on-review','on-crt');$('shiftPageTitle').hidden=true;$('editTestFace').hidden=true;controls();syncNavigation(false);closeMenu();
  const destination=$(target);destination.focus({preventScroll:true});
  if(target==='title')window.scrollTo(0,0);else destination.scrollIntoView({block:'nearest'});
 }
@@ -278,7 +298,7 @@ function setForce(face){
  $('testStatus').textContent=face===null?'No face selected. The next roll is normal.':'Next roll is set to '+face+'.';
 }
 testButtons.onclick=e=>{const pick=e.target.closest('[data-force]');if(testSession&&pick)setForce(Number(pick.dataset.force));};
-$('clearTestFace').onclick=()=>setForce(null);
+$('clearTestFace').onclick=()=>{testButtons.querySelector('button[aria-pressed=true]')?.focus();setForce(null);};
 function resetTest(){
  run=playable({rules:currentRules,wild:true,queue:true,carry:office,setting:localSetting()});
  phase='ticket';move=null;help=false;armed=null;setForce(null);updateCount();render();focusHeading();
@@ -295,7 +315,8 @@ function startTest(){
  run=source?.config?.rules===currentRules&&!done(source)?source:playable({rules:currentRules,wild:true,queue:true,carry:office,setting:localSetting()});
  phase='ticket';move=null;help=false;shown=true;
  board.hidden=true;box.hidden=false;
- setForce(null);updateCount();render();focusHeading();
+ setForce(null);updateCount();render();
+ testButtons.querySelector('button')?.focus();
 }
 function exitTest(){
  if(!testSession)return;
@@ -304,9 +325,13 @@ function exitTest(){
  sidebar.inert=false;menu.disabled=false;
  document.documentElement.classList.remove('test-mode');
  box.hidden=!shown;board.hidden=shown;syncNavigation(shown);controls();render();
- testToggle.focus({preventScroll:true});
+ testToggle.focus();
 }
 testToggle.onchange=()=>testToggle.checked?startTest():exitTest();
+$('testDock').addEventListener('keydown',e=>{if(e.key==='Escape'&&testSession){e.preventDefault();exitTest();}});
+$('editTestFace').onclick=()=> (testButtons.querySelector('button[aria-pressed=true]')??testButtons.querySelector('button'))?.focus();
+$('returnToTicket').onclick=()=>focusHeading();
+
 let dialogInvoker=null;
 function show(title,body,testing=false){
  if(testSession&&!testing)return;
@@ -314,14 +339,15 @@ function show(title,body,testing=false){
  if(sidebar.classList.contains('open'))closeMenu(true);
  $('modalTitle').textContent=title;$('modalBody').innerHTML=body;
  if(!modal.open)modal.showModal();
- $('modalTitle').focus();
+ modal.scrollTop=0;
+ $('modalTitle').focus({preventScroll:true});
 }
 $('closeModal').onclick=()=>modal.close();
 modal.addEventListener('close',()=>{
  const isVisible=el=>el?.isConnected&&el.getClientRects().length>0;
  if(isVisible(document.activeElement)&&document.activeElement!==document.body)return;
- const target=isVisible(dialogInvoker)?dialogInvoker:isVisible(menu)?menu:box.querySelector('h2')??$('title');
- target?.focus({preventScroll:true});
+ const target=isVisible(dialogInvoker)?dialogInvoker:isVisible(menu)?menu:(!box.hidden?box.querySelector('h2'):$('title'));
+ target?.focus();
 });
 $('start').onclick=$('queueFull').onclick=()=>startRequest(false);
 $('suggested').onclick=()=>launchAssignment(saved?.run);
@@ -334,9 +360,10 @@ $('replay').onclick=()=>startRequest(true);
 function startRequest(code){
  if(!code)return viral.startFull(firstFullTrialIntro(slots.get('trial'),slots.get('full')),office);
  show('Replay a shift','<p>Paste a shift code to replay the route and dice. For a shift with carryover cases, use its exact replay link.</p><form id="startForm"><label for="seed">Shift code</label><input id="seed" name="seed" required maxlength="15" autocomplete="off" spellcheck="false" placeholder="P5-A1B2C3D4E5F6"><div class="action-bar"><button class="primary" type="submit">Clock in with code</button></div><p id="formError" class="error" role="status"></p></form>');
+ $('seed').addEventListener('input',()=>{$('seed').removeAttribute('aria-invalid');$('seed').removeAttribute('aria-describedby');$('formError').textContent='';});
  $('startForm').onsubmit=e=>{
   e.preventDefault();const config=readShiftCode($('seed').value);
-  if(!config){$('formError').textContent='Enter the shift code, including its prefix, if present.';return;}
+  if(!config){const seed=$('seed');seed.setAttribute('aria-invalid','true');seed.setAttribute('aria-describedby','formError');$('formError').textContent='Enter the shift code, including its prefix, if present.';seed.focus();return;}
   viral.startCode(config);
  };
 }
@@ -369,7 +396,7 @@ function die(face='?',framed=false){
   const texture=lightweight?'':projectedTexture(theme.texture,f.number,f.screen).map(mark=>'<line stroke="'+mark.color+'" stroke-width="'+mark.width+'" stroke-linecap="round" x1="'+mark.from[0]+'" y1="'+mark.from[1]+'" x2="'+mark.to[0]+'" y2="'+mark.to[1]+'"/>').join('');
   return '<polygon points="'+vertices+'" class="die-'+facet+'"/>'+texture+(main?'<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central">'+face+'</text>':'');
  }).join('');
- return '<div class="dice-tray" role="img" aria-label="'+(face==='?'?'D20 ready':'D20 rolled '+face)+'"><div class="dice-viewport"><svg class="die3" viewBox="0 0 120 120" aria-hidden="true">'+polygons+'</svg></div>'+(framed?'':'<div class="die-caption">'+(face==='?'?'Ready to roll':'d20 · '+face)+'</div>')+'</div>';
+ return '<div class="dice-tray" '+(face==='?'||framed?'aria-hidden="true"':'role="img" aria-label="D20 rolled '+face+'"')+'><div class="dice-viewport"><svg class="die3" viewBox="0 0 120 120" aria-hidden="true">'+polygons+'</svg></div>'+(framed?'':'<div class="die-caption">'+(face==='?'?'Ready to roll':'d20 · '+face)+'</div>')+'</div>';
 }
 function rollStage(entry,cue){
  const erased=cue.cleared?'<span class="erase-record" aria-hidden="true"><span>HR FILE</span><span class="erase-marks">'+('× '.repeat(cue.cleared)).trim()+'</span></span>':'';
@@ -385,7 +412,7 @@ function outcomeStyle(entry){
 function warning(r){
  if(r.config?.rules!==currentRules||!r.strikes)return '';
  const spots=Array.from({length:probationLimit},(_,i)=>'<span class="'+(i<r.strikes?'filled':'')+'">'+(i<r.strikes?'!':'')+'</span>').join('');
- return '<aside class="probation-warning '+(r.ended?'critical':'')+'" aria-label="Probation warning: '+r.strikes+' of '+probationLimit+' strikes"><div><strong>'+icon('alert')+' '+(r.ended?'Probation ended':'Probation warning')+'</strong><p>'+(r.ended?'Dev has taken the remaining tickets.':'A natural 20 clears your warnings.')+'</p></div><div class="strike-spots" aria-hidden="true">'+spots+'</div></aside>';
+ return '<aside class="probation-warning '+(r.ended?'critical':'')+'" aria-label="Probation warning: '+r.strikes+' of '+probationLimit+' strikes"><div><strong>'+icon('alert')+' '+(r.ended?'Probation ended':'Probation warning')+'</strong><p>'+(r.strikes+' of '+probationLimit+' strikes. '+(r.ended?'Dev has taken the remaining tickets.':'A natural 20 clears your warnings.'))+'</p></div><div class="strike-spots" aria-hidden="true">'+spots+'</div></aside>';
 }
 function effectText(entry){
  const remarks=[];
@@ -476,6 +503,11 @@ function openKeepsakes(id){
   modal.close();render();box.querySelector('[data-act=keepsakes]')?.focus();
  };
 }
+function configureScreen(screen){
+ // The physical monitor scrolls on large screens. The flat mobile ticket does not.
+ if(desktopDesk.matches){screen.tabIndex=0;screen.setAttribute('role','region');screen.setAttribute('aria-label','Ticket screen');}
+ else{screen.removeAttribute('tabindex');screen.removeAttribute('role');screen.removeAttribute('aria-label');}
+}
 function styleScene(){
  const article=box.querySelector('.ticket-card,.roll-result');
  if(!article)return;
@@ -487,9 +519,7 @@ function styleScene(){
  tray.classList.add('physical-tray');
  const screen=document.createElement('div');
  screen.className='crt-screen-content';
- screen.tabIndex=0;
- screen.setAttribute('role','region');
- screen.setAttribute('aria-label','Ticket screen');
+ configureScreen(screen);
  for(const child of [...stage.children])if(child!==tray)screen.append(child);
  stage.prepend(screen);
  stage.insertAdjacentHTML('beforeend','<div class="crt-controls" aria-hidden="true"><i class="crt-speaker"></i><i class="crt-led"></i><i class="crt-power"></i></div>');
@@ -504,8 +534,10 @@ function styleScene(){
 }
 function render(){
  document.documentElement.classList.toggle('on-review',!!(shown&&run&&phase!=='result'&&done(run)));
+ $('shiftPageTitle').hidden=!shown||!run;
+ $('editTestFace').hidden=!testSession;
+ document.documentElement.classList.toggle('on-crt',!!(shown&&run&&(phase==='result'||!done(run))));
  if(!shown||!run)return;
- document.documentElement.classList.toggle('on-crt',phase==='result'||!done(run));
  if(phase==='ticket'&&shouldDealGalaxy(diceProgress,run,{testing:!!testSession})){
   // Replay the unaffected prefix, then keep the inserted ticket in this run's save.
   run=restoreRun({seed:run.seed,config:{...run.config,galaxyAt:run.entries.length},moves:movesOf(run)});
@@ -520,7 +552,7 @@ function render(){
   const itemNote=e.deskAward?'<p class="desk-note"><strong>Desk:</strong> '+esc(desk.held.includes(e.deskAward)?items[e.deskAward].earned:'Your desk is full. Open Desk to make room for '+items[e.deskAward].name+'.')+'</p>':'';
   const galaxyNote=e.id===galaxyTicketId&&!testSession&&countsFor(run)?'<p class="desk-note"><strong>Galaxy die earned.</strong> Nora filed a souvenir from the booth. Equip it in Preferences.</p>':'';
   const spentNote=e.deskPlay?.spent?'<p class="desk-note"><strong>Spent:</strong> '+esc(items[e.deskPlay.spent].name)+'. '+esc(items[e.deskPlay.spent].spent)+(items[e.deskPlay.spent].catch?' '+esc(items[e.deskPlay.spent].catch):'')+'</p>':'';
-  box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p>'+itemNote+galaxyNote+spentNote+'<p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong>'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.config.mode==='trial'&&!testSession?'See Dev’s offer':'Read performance review'):'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';styleScene();return;
+  box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1" aria-describedby="rollDisposition"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p>'+itemNote+galaxyNote+spentNote+'<p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong id="rollDisposition">'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.config.mode==='trial'&&!testSession?'See Dev’s offer':'Read performance review'):'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';styleScene();return;
  }
  if(done(run)){
   if(run.config?.mode==='trial'&&!testSession){box.innerHTML=trialReview();return;}
@@ -538,11 +570,11 @@ function render(){
  (context?'<p class="office-context"><strong>'+esc(context.label)+'</strong> '+esc(context.line)+'</p>'+
  '<details class="phone-office-context"><summary>'+esc(context.label)+'<span class="sr-only"> office context</span></summary><p>'+esc(context.line)+'</p></details>':'')+
  (linked?'<div class="lead-callback linked-ticket"><strong>'+esc(linked.label)+': '+esc(linked.previousTitle)+'</strong><p>'+esc(edited?.callback??linked.line)+'</p><details><summary>Your earlier choice</summary><p>'+esc(linked.previousAction)+'</p></details></div>':'')+
- (followUp?'<p class="lead-callback"><strong>'+esc(followUp.label)+':</strong> '+esc(followUp.line)+'</p>':'')+(callback?'<p class="lead-callback"><strong>Dev:</strong> '+esc(callback)+'</p>':'')+'</div><div class="ticket-actions"><h3 class="choice-title">What do you do?</h3><div class="shift-choices">'+approaches.map(a=>{
+ (followUp?'<p class="lead-callback"><strong>'+esc(followUp.label)+':</strong> '+esc(followUp.line)+'</p>':'')+(callback?'<p class="lead-callback"><strong>Dev:</strong> '+esc(callback)+'</p>':'')+'</div><div class="ticket-actions"><h3 id="responseTitle" class="choice-title">What do you do?</h3><div class="shift-choices" role="group" aria-labelledby="responseTitle">'+approaches.map(a=>{
  const c=wildcardChoice(t,a.id)??linkedChoices(t,a.id)??(printer?printerChoice(a.id):null);
  const action=c?.action??(a.id==='careful'?t.safe:a.id==='bold'?t.bold:t.id===galaxyTicketId?galaxyTicket.handoff:'Hand off to '+t.lead);
  return '<button class="shift-choice" data-move="'+a.id+'" aria-pressed="'+(move===a.id)+'">'+
-  '<strong>'+esc(action)+'</strong><small>'+esc(edited?.hints?.[a.id]??c?.hint??a.hint)+'</small></button>';
+  '<strong>'+esc(action)+'</strong><small class="selected-response" aria-hidden="true">Selected</small><small>'+esc(edited?.hints?.[a.id]??c?.hint??a.hint)+'</small></button>';
  }).join('')+'</div><div class="action-bar"><button class="primary" data-act="roll" '+(!move?'disabled':'')+'>Roll d20</button><button class="assist" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'>Call Dev'+(run.help?' ('+run.help+' left)':' (unavailable)')+'</button></div></div></div><details class="lead-note"><summary>Note from Dev</summary><p>'+esc(lead)+'</p></details></div>';styleScene();
 }
 box.addEventListener('click',async e=>{
@@ -594,11 +626,9 @@ function playRoll(){
  const entry=run.entries.at(-1);
  const reduced=skipMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
  phase='result';save();setStyleProgress(recordStyleProgress(styleProgress,run,{testing:!!testSession}));setDiceProgress(recordDiceProgress(diceProgress,run,{testing:!!testSession}));render();
- const verdict=box.querySelector('.verdict h2');
- verdict?.focus({preventScroll:true});
- if(verdict && (verdict.getBoundingClientRect().top<12 || verdict.getBoundingClientRect().bottom>window.innerHeight))
-  box.querySelector('.roll-result')?.scrollIntoView({block:'start',behavior:'instant'});
- $('announcement').textContent='Rolled '+entry.face+'. '+ticketDisposition(entry)+'.'+(run.ended?' Shift ended early.':run.config?.rules===currentRules&&entry.face===20?' Warnings cleared and an extra call earned.':run.config?.rules===currentRules&&entry.face===1?' Probation warning.':'');
+ // Focusing the written outcome is the primary announcement. Don't repeat it
+ // through a live region unless focus could not move to the result.
+ if(!focusHeading())$('announcement').textContent='Rolled '+entry.face+'. '+ticketDisposition(entry)+'.';
  const stage=box.querySelector('.throw-stage'),slot=stage?.querySelector('.dice-viewport');
  if(reduced||!slot)return;
  const cue=rollCue(entry,{filed:run.config?.rules===currentRules,ended:run.ended,priorStrikes});

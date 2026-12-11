@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#15191F"><meta name="description" content="Same office tickets. Same dice. Your call."><meta property="og:title" content="No Experience Preferred · Same Shift Challenge"><meta property="og:description" content="Same office tickets. Same dice. Your call."><meta property="og:image" content="https://roll-for-init.sonotfake.chatgpt.site/hiring-preview.png"><meta name="twitter:card" content="summary_large_image"><title>No Experience Preferred · Same Shift Challenge</title><link rel="icon" type="image/svg+xml" href="../hiring-mark.svg"><link rel="stylesheet" href="../style.css?v=desk-1"><link rel="stylesheet" href="../desk.css?v=polish-1"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#15191F"><meta name="description" content="Same office tickets. Same dice. Your call."><meta property="og:title" content="No Experience Preferred · Same Shift Challenge"><meta property="og:description" content="Same office tickets. Same dice. Your call."><meta property="og:image" content="https://roll-for-init.sonotfake.chatgpt.site/hiring-preview.png"><meta name="twitter:card" content="summary_large_image"><title>No Experience Preferred · Same Shift Challenge</title><link rel="icon" type="image/svg+xml" href="../hiring-mark.svg"><link rel="stylesheet" href="../style.css?v=access-2"><link rel="stylesheet" href="../desk.css?v=access-2"></head>
 <body>
 <a href="#play" class="skip">Skip to game</a>
 <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -20,7 +20,8 @@
   <header class="topbar">
     <button type="button" id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="sidebar"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg> Menu</button>
     <div class="breadcrumb"><span>Service desk</span><span aria-hidden="true">/</span><strong id="currentView">Overview</strong></div>
-    <div class="top-progress">Shift <output id="count" aria-label="Tickets attempted over total">0/10</output></div>
+    <button id="editTestFace" type="button" hidden>Choose a test roll</button>
+    <div class="top-progress">Shift <output id="count" aria-live="off" aria-label="Tickets attempted over total">0/10</output></div>
   </header>
   <aside class="sidebar" id="sidebar">
     <div class="brand"><svg class="brand-badge" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="9" width="30" height="27" rx="3"/><path d="M16 5h8v7h-8zM12 21h16M12 27h10"/></svg><span><strong>No Experience Preferred</strong><small>IT Service Desk</small></span></div>
@@ -81,20 +82,22 @@
       <div id="otherSaves" class="other-saves" hidden></div>
       <details class="desk-drawer"><summary><svg class="icon" aria-hidden="true"><use href="#i-ticket"/></svg> More ways to play <svg class="icon disclosure-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="end-actions"><button id="queueFull" hidden>Start a new full shift</button><button id="create">Build a three-ticket shift</button><button id="replay">Enter a shift code</button><button id="import">Open a challenge or result link</button><button id="shareTrial">Invite a new player</button></div></details>
     </section>
+    <h1 id="shiftPageTitle" class="sr-only" hidden>No Experience Preferred: Service tickets</h1>
     <section id="run" class="run" aria-label="Service tickets" hidden></section>
   </main>
   <footer><span>No Experience Preferred</span><span>Personnel files stay on this device</span></footer>
 </div>
-<aside class="test-dock" aria-label="Play-test controls">
+<aside id="testDock" class="test-dock" aria-label="Play-test controls">
   <section class="test-panel" id="testPanel" hidden aria-labelledby="testTitle">
     <h2 id="testTitle">Force the next roll</h2>
     <p>Applies once, the next time you roll. Test shifts aren’t saved or shareable.</p>
     <div id="testFaces" class="test-faces" role="group" aria-label="Choose the next d20 result"></div>
+    <button id="returnToTicket" type="button">Return to ticket</button>
     <p id="testStatus" role="status">No face selected. The next roll is normal.</p>
     <button id="clearTestFace" type="button" disabled>Clear selection</button>
   </section>
   <label class="test-toggle"><input id="testToggle" type="checkbox" aria-controls="testPanel"> Test rolls</label>
 </aside>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle" tabindex="-1"></h2><button id="closeModal" aria-label="Close dialog" type="button">×</button></div><div id="modalBody"></div></dialog><div class="sr-only" id="announcement" role="status"></div>
-<script type="module" src="../game.mjs?v=polish-1"></script>
+<script type="module" src="../game.mjs?v=access-2"></script>
 </body></html>
