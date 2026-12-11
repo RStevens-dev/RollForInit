@@ -13,7 +13,7 @@ test('direct links keep the same accessible shell and allow user zoom',()=>{
    assert.equal(html.match(new RegExp('id="'+id+'"','g'))?.length,1,path+': '+id);
   }
   assert.match(html,/<dialog id="modal" aria-labelledby="modalTitle">/);
-  assert.match(html,/<dialog id="testPanel" aria-labelledby="testTitle">/);
+  assert.match(html,/<dialog id="testPanel" hidden aria-labelledby="testTitle">/);
   assert.doesNotMatch(html,/id="testToggle"/);
  }
 });

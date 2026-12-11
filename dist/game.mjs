@@ -30,7 +30,7 @@ import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?
 let viral;
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
-let testSession=null,forcedFace=null,armed=null,lastDeskAward='',testCheckpoint=null;
+let testSession=null,forcedFace=null,armed=null,lastDeskAward='',testCheckpoint=null,qaLab=null,refreshLab=null;
 let desk=cleanDesk();
 let styleProgress=readStyleProgress(),deskStyle='professional',styleNotice=null;
 let diceProgress=readDiceProgress(),diceNotice=null;
@@ -122,7 +122,7 @@ try{
 }catch{}
 let visitorBadge=awardVisitorBadge(null,slots.get('trial')?.run);
 try{visitorBadge=readVisitorBadge(localStorage,slots.get('trial'));}catch{}
-const persistBadge=()=>{if(visitorBadge)try{localStorage.setItem(visitorBadgeKey,JSON.stringify(visitorBadge));}catch{}};
+const persistBadge=()=>{if(!testSession&&visitorBadge)try{localStorage.setItem(visitorBadgeKey,JSON.stringify(visitorBadge));}catch{}};
 persistBadge();
 const visitorBadgeDescription='Jules stamped this after your interview. It opens exactly zero doors.';
 function visitorBadgePanel(){
@@ -321,7 +321,7 @@ function updateQATicket(){
  const href=libraryTicketHash(id,run.config.mode);
  $('qaCurrentTicket').hidden=!href;
  $('qaCurrentTicket').href=libraryURL.href+href;
- $('qaReport').value=qaReport(run,phase,id,forcedFace);
+ $('qaReport').value=qaReport(run,phase,id,forcedFace)+(qaLab?'\nScenario: '+qaLab.label:'');
  $('retryTestTicket').disabled=!testCheckpoint;
 }
 function setForce(face){
@@ -333,13 +333,39 @@ function setForce(face){
 }
 testButtons.onclick=e=>{const pick=e.target.closest('[data-force]');if(testSession&&pick)setForce(Number(pick.dataset.force));};
 $('clearTestFace').onclick=()=>{testButtons.querySelector('button[aria-pressed=true]')?.focus();setForce(null);};
-function openQA(){
+async function openQA(){
  if(!testSession||testPanel.open)return;
  updateQATicket();
  $('qaCopyStatus').textContent='';
  testPanel.showModal();
  testPanel.scrollTop=0;
  $('testTitle').focus();
+ if(!refreshLab){
+  const root=$('qaLab');
+  root.textContent='Loading scenario tools…';
+  try{
+   const {mountLab}=await import('./qa-lab-ui.mjs');
+   if(!testSession)return;
+   refreshLab??=mountLab(root,{
+    state:()=>({run,phase,desk}),
+    load:loadQAScenario,
+    setDesk:(next,sacrifice)=>{
+     if(!testSession)return;
+     desk=next;armed=sacrifice;
+     run={...run,config:{...run.config,keepsakes:true}};
+     testPanel.close();render();focusHeading();
+    }
+   });
+  }catch{root.textContent='Scenario tools couldn’t load. Close and reopen QA tools to retry.';}
+ }
+ refreshLab?.();
+}
+function loadQAScenario(next){
+ if(!testSession||!next)return;
+ if(testPanel.open)testPanel.close();
+ ({run,desk,lab:qaLab}=next);
+ phase='ticket';move=null;help=false;armed=null;
+ testCheckpoint=null;lastDeskAward='';setForce(null);updateCount();render();focusHeading();
 }
 function requestQA(){
  if(testSession)return openQA();
@@ -358,15 +384,14 @@ function requestQA(){
 function resetTest(){
  if(!testSession)return;
  if(testPanel.open)testPanel.close();
- run=playable({rules:currentRules,wild:true,queue:true,carry:office,setting:localSetting()});
- phase='ticket';move=null;help=false;armed=null;desk=cleanDesk(testSession.desk);
- testCheckpoint=null;lastDeskAward='';setForce(null);updateCount();render();focusHeading();
+ loadQAScenario({run:playable({rules:currentRules,wild:true,queue:true,keepsakes:true,queueOwned:true,carry:office,setting:localSetting()}),desk:cleanDesk(testSession.desk),lab:null});
 }
 function startTest(){
  if(testSession)return;
  testSession={run,phase,move,help,shown,armed,desk,lastDeskAward};
  // Only the sandbox mutates the copied run or inventory. Nothing survives reload.
- run=structuredClone(run);desk=cleanDesk(desk);testCheckpoint=null;
+ run=structuredClone(run);desk=cleanDesk(desk);testCheckpoint=null;qaLab=null;
+ testPanel.hidden=false;
  sidebar.inert=true;menu.disabled=true;
  closeMenu();syncNavigation(true);
  updateCount();render();
@@ -374,7 +399,8 @@ function startTest(){
 function exitTest(){
  if(!testSession)return;
  if(testPanel.open)testPanel.close();
- ({run,phase,move,help,shown,armed,desk,lastDeskAward}=testSession);testSession=null;testCheckpoint=null;
+ ({run,phase,move,help,shown,armed,desk,lastDeskAward}=testSession);testSession=null;testCheckpoint=null;qaLab=null;
+ testPanel.hidden=true;
  setForce(null);
  sidebar.inert=false;menu.disabled=false;
  box.hidden=!shown;board.hidden=shown;syncNavigation(shown);controls();render();
@@ -388,7 +414,7 @@ $('exitQA').onclick=exitTest;
 $('retryTestTicket').onclick=()=>{
  if(!testSession||!testCheckpoint)return;
  testPanel.close();
- ({run,move,help,armed,desk,lastDeskAward}=testCheckpoint);
+ ({run,move,help,armed,desk,lastDeskAward,qaLab}=testCheckpoint);
  testCheckpoint=null;phase='ticket';setForce(null);updateCount();render();focusHeading();
 };
 $('copyQAReport').onclick=async()=>{
@@ -487,7 +513,7 @@ function effectText(entry){
 }
 function progress(){
  const {attempted:n,total,closed}=shiftOverview(run);
- return (testSession?'<div class="test-banner"><strong>Test shift</strong> · Rolls here don’t affect your saved game.</div>':'')+'<div class="shift-head"><span class="shift-position"><strong>'+n+' of '+total+' attempted · '+closed+' closed</strong><span class="shift-mode">'+esc(modeName(run.config.mode))+'</span></span><span class="shift-tools"><button data-act="spectator" aria-pressed="'+document.documentElement.classList.contains('spectator')+'">Stream view</button><button data-act="desk">'+(testSession?'Exit test mode':'Back to desk')+'</button></span></div><div class="shift-progress" role="progressbar" aria-label="Tickets attempted" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+n+'" aria-valuetext="'+n+' of '+total+' attempted; '+closed+' closed">'+progressSegments(n,total).map(c=>'<span class="'+c+'"></span>').join('')+'</div>'+warning(run);
+ return (testSession?'<div class="test-banner"><strong>Test shift</strong> · '+esc(qaLab?.label??'Rolls here don’t affect your saved game.')+'</div>':'')+'<div class="shift-head"><span class="shift-position"><strong>'+n+' of '+total+' attempted · '+closed+' closed</strong><span class="shift-mode">'+esc(modeName(run.config.mode))+'</span></span><span class="shift-tools"><button data-act="spectator" aria-pressed="'+document.documentElement.classList.contains('spectator')+'">Stream view</button><button data-act="desk">'+(testSession?'Exit test mode':'Back to desk')+'</button></span></div><div class="shift-progress" role="progressbar" aria-label="Tickets attempted" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+n+'" aria-valuetext="'+n+' of '+total+' attempted; '+closed+' closed">'+progressSegments(n,total).map(c=>'<span class="'+c+'"></span>').join('')+'</div>'+warning(run);
 }
 function trialReview(){
  const e=run.entries.at(-1),resumeFull=slotState(slots.get('full'))==='resume';
@@ -600,7 +626,7 @@ function styleScene(){
  article.insertAdjacentHTML('beforeend',row+(props?'<div class="desk-props">'+props+'</div>':''));
 }
 function ticketRef(text){
- return '<button type="button" class="tag ticket-ref" data-act="ticketUtilities" aria-label="'+esc(text)+' · Ticket utilities">'+esc(text)+'</button>';
+ return '<button type="button" class="tag ticket-ref" data-act="ticketUtilities" aria-label="'+esc(text)+' · Ticket details">'+esc(text)+'</button>';
 }
 function render(){
  document.documentElement.classList.toggle('on-review',!!(shown&&run&&phase!=='result'&&done(run)));
@@ -608,7 +634,7 @@ function render(){
  $('editTestFace').hidden=!testSession;
  document.documentElement.classList.toggle('on-crt',!!(shown&&run&&(phase==='result'||!done(run))));
  if(!shown||!run)return;
- if(phase==='ticket'&&shouldDealGalaxy(diceProgress,run,{testing:!!testSession})){
+ if(phase==='ticket'&&shouldDealGalaxy(qaLab?.dice??diceProgress,run,{testing:!!testSession&&!qaLab?.dice})){
   // Replay the unaffected prefix, then keep the inserted ticket in this run's save.
   run=restoreRun({seed:run.seed,config:{...run.config,galaxyAt:run.entries.length},moves:movesOf(run)});
   move=null;help=false;armed=null;save();
@@ -620,8 +646,8 @@ function render(){
   const cue=rollCue(e,{filed,ended:run.ended,priorStrikes:priorWarnings(run.entries)});
   const label=sentence(e.label.replace(/^NATURAL (?:1|20) · /,''));
   const itemNote=e.deskAward?'<p class="desk-note"><strong>Desk:</strong> '+esc(desk.held.includes(e.deskAward)?items[e.deskAward].earned:'Your desk is full. Open Desk to make room for '+items[e.deskAward].name+'.')+'</p>':'';
-  const galaxyNote=e.id===galaxyTicketId&&!testSession&&countsFor(run)?'<p class="desk-note"><strong>Galaxy die earned.</strong> Nora filed a souvenir from the booth. Equip it in Preferences.</p>':'';
-  const returnedBadge=badgeReturnMatches(visitorBadge,run,{testing:!!testSession});
+  const galaxyNote=e.id===galaxyTicketId&&countsFor(run)&&(!testSession||qaLab?.dice?.earned.galaxy.length)?'<p class="desk-note"><strong>Galaxy die earned'+(testSession?' · QA only':'')+'.</strong> Nora filed a souvenir from the booth.'+(testSession?' This award is not saved.':' Equip it in Preferences.')+'</p>':'';
+  const returnedBadge=badgeReturnMatches(qaLab?.badge??visitorBadge,run,{testing:!!testSession&&!qaLab?.badge});
   const badgeNote=returnedBadge?'<aside class="desk-note badge-return" aria-labelledby="badgeReturnTitle"><h3 id="badgeReturnTitle">Visitor Badge returned</h3><p>'+returnStory+'</p></aside>':'';
   const spentNote=e.deskPlay?.spent?'<p class="desk-note"><strong>Spent:</strong> '+esc(items[e.deskPlay.spent].name)+'. '+esc(items[e.deskPlay.spent].spent)+(items[e.deskPlay.spent].catch?' '+esc(items[e.deskPlay.spent].catch):'')+'</p>':'';
   box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading">'+ticketRef('Ticket '+run.entries.length+' of '+run.deck.length+' · Result')+'<h2 tabindex="-1" aria-describedby="rollDisposition'+(returnedBadge?' badgeReturnTitle':'')+'"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p>'+badgeNote+itemNote+galaxyNote+spentNote+'<p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong id="rollDisposition">'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.config.mode==='trial'&&!testSession?'Read trial result':'Read performance review'):'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';styleScene();return;
@@ -683,12 +709,14 @@ box.addEventListener('click',async e=>{
  }
 });
 function playRoll(){
- if(testSession)testCheckpoint={run,move,help,armed,desk,lastDeskAward};
+ if(testSession)testCheckpoint={run,move,help,armed,desk,lastDeskAward,qaLab};
  // Commit and paint the result before handing anything to a visual renderer.
  const override=testSession?forcedFace:null,priorStrikes=run.strikes??0;
  const t=currentTicket(run),earned=offerFor(t,run.entries.length,run,desk),deskPlay=effects(desk,run,move,armed);
  run=override===null?resolve(run,move,help,deskPlay):resolveTestRoll(run,move,help,override,deskPlay);
- visitorBadge=recordBadgeRoll(visitorBadge,run,{testing:!!testSession});
+ if(!testSession)visitorBadge=recordBadgeRoll(visitorBadge,run);
+ else if(qaLab?.badge)qaLab={...qaLab,badge:recordBadgeRoll(qaLab.badge,run)};
+ else if(qaLab?.dice)qaLab={...qaLab,dice:recordDiceProgress(qaLab.dice,run)};
  const filedEntry=run.entries.at(-1);
  lastDeskAward=earned&&filedEntry.closed?earned:'';
  if(lastDeskAward){filedEntry.deskAward=lastDeskAward;filedEntry.deskSource={title:t.title,lead:t.lead};}
@@ -698,7 +726,9 @@ function playRoll(){
  office=rememberCallbacks(office,run,{testing:!!testSession});
  const entry=run.entries.at(-1);
  const reduced=skipMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
- phase='result';save();setStyleProgress(recordStyleProgress(styleProgress,run,{testing:!!testSession}));setDiceProgress(recordDiceProgress(diceProgress,run,{testing:!!testSession}));render();
+ phase='result';save();
+ if(!testSession){setStyleProgress(recordStyleProgress(styleProgress,run));setDiceProgress(recordDiceProgress(diceProgress,run));}
+ render();
  // Focusing the written outcome is the primary announcement. Don't repeat it
  // through a live region unless focus could not move to the result.
  if(!focusHeading())$('announcement').textContent='Rolled '+entry.face+'. '+ticketDisposition(entry)+'.';
