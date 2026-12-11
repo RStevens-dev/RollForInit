@@ -1,11 +1,12 @@
 import {getTheme} from './themes.mjs';
-const colors={night:['#15191f','#e5ac86'],helpdesk:['#14373a','#68e1d7'],amber:['#28170b','#ffbc65'],red:['#32151d','#ff9d90'],blueprint:['#111f3b','#a5d3ff']};
+const colors={galaxy:['#1b1631','#d0beff'],night:['#15191f','#e5ac86'],helpdesk:['#14373a','#68e1d7'],amber:['#28170b','#ffbc65'],red:['#32151d','#ff9d90'],blueprint:['#111f3b','#a5d3ff']};
 const clean=s=>String(s??'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,260);
 function drawing(input,w,h,ms=null){
  const c=document.createElement('canvas');c.width=w;c.height=h;
  const g=c.getContext('2d');if(!g)throw Error('Image export is unavailable.');
- const t=getTheme(typeof input.theme==='string'?input.theme:input.theme?.id),[bg,ink]=colors[t.id];
- const compact=w<h,m=compact?60:78,ch=input.kind==='challenge',review=input.kind==='review';
+ const selected=typeof input.theme==='string'?input.theme:input.theme?.id;
+ const t={...getTheme(selected),...(typeof input.theme==='object'?input.theme:{})},[bg,ink]=colors[t.id]??colors.night;
+ const compact=w<h,m=compact?60:78,ch=input.kind==='challenge',review=input.kind==='review',badge=input.kind==='badge';
  function text(s,x,y,size,color=ink,serif=false,lines=1,max=w-2*m){
   g.font='700 '+size+'px '+(serif?'Georgia, serif':'ui-monospace, monospace');g.fillStyle=color;g.textAlign='left';g.textBaseline='alphabetic';
   const rows=[];let current='';
@@ -24,6 +25,21 @@ function drawing(input,w,h,ms=null){
   g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=ink;g.globalAlpha=.10;
   for(let i=35;i<w;i+=29)for(let j=35;j<h;j+=29)g.fillRect(i,j,2,2);
   g.globalAlpha=1;g.strokeStyle=ink;g.lineWidth=3;g.strokeRect(28,28,w-56,h-56);
+  if(badge&&!compact){
+   text('NO EXPERIENCE PREFERRED',m,114,39);
+   text('PERSONNEL FILE / APPOINTMENT NOTICE',m,158,23);
+   g.fillStyle='#f4e6c8';g.fillRect(m,238,w-2*m,568);
+   g.fillStyle='#24594a';g.fillRect(m,238,w-2*m,19);
+   text('IT SERVICE DESK',m+42,332,30,'#325047');
+   text('Permanent badge',m+42,459,73,'#1d2a25',true,1,w-2*m-84);
+   text('APPROVED',m+42,594,75,'#24594a');
+   g.fillStyle='#24594a';g.fillRect(m+42,641,w-2*m-84,2);
+   text(input.badgeRecord,m+42,711,33,'#273832');
+   text('FILED BY DEV / SERVICE DESK',m+42,766,23,'#325047');
+   text(input.score,m,898,26);
+   text('IT SERVICE DESK / PROBATION COMPLETE',m,1000,24);
+   return;
+  }
   g.fillStyle=ink;g.fillRect(m,171,w-m*2,2);
   const rolling=elapsed!==null&&elapsed<950,p=elapsed===null?1:Math.min(1,elapsed/950);
   text('NO EXPERIENCE PREFERRED',m,108,compact?29:38);
@@ -79,6 +95,21 @@ export async function makeClip(input){
 export function saveBlob(blob,filename='no-experience-preferred.png'){
  if(blob.type.startsWith('video/'))filename=filename.replace(/\.[^.]+$/,'')+(blob.type.startsWith('video/mp4')?'.mp4':'.webm');
  const href=URL.createObjectURL(blob),a=document.createElement('a');a.href=href;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),60000);return filename;
+}
+// Call directly from a click so the clipboard retains user activation.
+export async function copyShareText(text,api=globalThis.navigator){
+ if(!api?.clipboard?.writeText)return false;
+ try{await api.clipboard.writeText(text);return true;}catch{return false;}
+}
+export function nativeShareAvailable(data,api=globalThis.navigator){
+ try{
+  return typeof api?.share==='function'&&(typeof api.canShare==='function'?api.canShare(data):!data.files?.length);
+ }catch{return false;}
+}
+export async function nativeShare(data,api=globalThis.navigator){
+ if(!nativeShareAvailable(data,api))return 'unavailable';
+ try{await api.share(data);return 'shared';}
+ catch(e){return e?.name==='AbortError'?'cancelled':'unavailable';}
 }
 export async function shareLink({title='No Experience Preferred',text='',url='',files=[]}={}){
  const copy=[text,url].filter(Boolean).join('\n'),base={title,text,url};

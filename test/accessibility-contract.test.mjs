@@ -28,7 +28,7 @@ test('playing a ticket provides one labeled response group and a written result'
 
 test('shared receipts have an HTML alternative and form errors name the input',()=>{
  const js=read('viral-ui.mjs');
- assert.match(js,/Read the '\+\(kind==='invite'\?'challenge card':'receipt'\)\+' as text/);
+ assert.match(js,/Read the '\+detailName\+' as text/);
  assert.match(js,/D20 roll: '\+esc\(card.face\)/);
  assert.match(js,/<label for="manualShare">Link to copy<\/label>/);
  assert.match(js,/setAttribute\('aria-invalid','true'\);field.setAttribute\('aria-describedby','shareStatus'\)/);

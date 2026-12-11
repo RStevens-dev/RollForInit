@@ -8,9 +8,9 @@ import {deskFocus} from './desk-status.mjs?v=next-shift-1';
 import {printerBrief,printerChoice} from './printer-trial.mjs?v=office-story-1';
 import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=chat-exit-2';
 import {award,packs} from './viral-content.mjs';
-import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs?v=chat-exit-2';
+import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs?v=share-preview-1';
 import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=chat-exit-2';
-import {canMakeClip,makeCard,makeClip,saveBlob,shareLink} from './share-media.mjs?v=hiring-desk-1';
+import {canMakeClip,copyShareText,makeCard,makeClip,nativeShare,nativeShareAvailable,saveBlob,shareLink} from './share-media.mjs?v=share-preview-1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const ticketById=new Map(allTickets.map(x=>[x.id,x]));
@@ -25,7 +25,7 @@ const receiptRun=(c,moves)=>restoreRun({seed:c.seed,config:c,moves});
 const short=c=>c.title??(c.mode==='pack'?packs.find(x=>x.id===c.pack)?.title:modeName(c.mode));
 const signed=n=>(n>0?'+':'')+n;
 export function initVirality({show,start,getRun,findSaved,getTrial,hasVisitorBadge=()=>false,getPhase=()=>'ticket',isTesting=()=>false,getTheme}){
- let actor='You', ranking='points';
+ let actor='You', ranking='points', shareAlias='';
  const sessions=new WeakMap();
  function session(run){
   // resolve() returns a new run object on each roll, but the config is stable.
@@ -75,14 +75,19 @@ export function initVirality({show,start,getRun,findSaved,getTrial,hasVisitorBad
   if(c.mode==='trial'&&!interview)c={...c,trialReplay:true};
   let run;try{run=playable(c);}catch{show('Challenge unavailable','<p>This link names tickets that are not in this version of the game.</p>');return;}
   const t=findTicket(run.deck[0]);
-  let hasReceipt=false;
-  if(Array.isArray(c.moves)){try{hasReceipt=done(receiptRun(c,c.moves));}catch{}}
+  let receipt=null;
+  if(c.review?.[3]===run.deck.length)receipt=c.review;
+  else if(Array.isArray(c.moves)){
+   try{const received=receiptRun(c,c.moves);if(done(received)){const v=resultFor(received);receipt=[v.grade,v.closed,received.entries.length,received.deck.length];}}catch{}
+  }
+  const hasReceipt=!!receipt;
 
   if(c.scene!==undefined){poll(c,run);return;}
   const prior=findSaved(run);
-  if(direct&&prior){begin(c,c);return;}
-  const cta=prior?(slotState(prior)==='review'?'View saved review':'Resume saved shift'):run.deck.length===1?'Play this ticket':'Accept this shift';
-  show(short(c)??'Challenge','<p>'+esc(previewCopy??c.intro??(hasReceipt?(c.name||'A challenger')+' finished this shift. Play the same tickets, then compare your reviews.':'Same tickets. Same rolls. What would you do differently?'))+'</p><div class="logrow"><strong>'+esc(t.title)+'</strong>'+(c.setting!==undefined?'<p>'+esc(officeContext(c,t).label)+'</p>':'')+'<p>'+esc(briefFor(c,t))+'</p></div><div class="end-actions"><button class="primary" id="takeChallenge">'+cta+'</button>'+(hasReceipt?'<button id="importReceipt">Add receipt to current shift</button>':'')+'</div><p id="shareStatus" role="status"></p>');
+  if(direct&&prior&&!hasReceipt){begin(c,c);return;}
+  const cta=prior?(slotState(prior)==='review'?'View saved review':'Resume saved shift'):hasReceipt?'Play the same shift':run.deck.length===1?'Play this ticket':'Accept this shift';
+  const report=hasReceipt?'<section class="incoming-review"><p class="eyebrow">Shared result</p><h3>'+esc(receipt[0]==='PASS'&&receipt[3]===10?'Permanent badge approved':{PASS:'Shift passed',EXTEND:'Probation extended',SHADOW:'Back to shadowing',ENDED:'Shift ended early'}[receipt[0]])+'</h3><p>'+esc(c.name||'A player')+' closed <strong>'+receipt[1]+' of '+receipt[2]+'</strong> attempted tickets.</p></section>':'';
+  show(short(c)??'Challenge',(hasReceipt?report:'<p>'+esc(previewCopy??c.intro??'Same tickets. Same rolls. What would you do differently?')+'</p><div class="logrow"><strong>'+esc(t.title)+'</strong>'+(c.setting!==undefined?'<p>'+esc(officeContext(c,t).label)+'</p>':'')+'<p>'+esc(briefFor(c,t))+'</p></div>')+'<div class="end-actions"><button class="primary" id="takeChallenge">'+cta+'</button>'+(hasReceipt?'<button id="importReceipt">Add to current shift</button>':'')+'</div><p id="shareStatus" role="status"></p>');
   $('takeChallenge').onclick=()=>begin(c,c);
   if($('importReceipt'))$('importReceipt').onclick=()=>addReceipt(c,getRun());
  }
@@ -146,41 +151,78 @@ export function initVirality({show,start,getRun,findSaved,getTrial,hasVisitorBad
   };
  }
  function sharePanel(run,kind){
-  const v=done(run)?resultFor(run):null,e=run.entries.at(-1);
-  const own=kind!=='invite',at=run.entries.length-1;
-  const hired=kind==='review'&&run.deck.length===10&&v?.grade==='PASS';
-  const card={kind:kind==='invite'?'challenge':kind,theme:getTheme(),code:run.config.mode==='trial'||run.config.carry?null:formattedShiftCode(run),
-   title:kind==='invite'?'Survive my shift.':kind==='review'?(hired?'Permanent badge approved':v?.title):e?.title,
-   subtitle:kind==='invite'?'THE SAME SHIFT CHALLENGE':kind==='review'?(hired?'HIRED / IT SERVICE DESK':award(run)):e?.label,
-   quote:kind==='review'?v?.note:e?.summary,face:e?.face,score:kind==='review'?score(run):''};
-  if(kind==='review'&&!done(run))return;
-  const c={...run.config,...(own?{moves:movesOf(run)}:{})};
+  if(isTesting())return;
+  const v=done(run)?resultFor(run):null,e=run.entries.at(-1),at=run.entries.length-1;
+  if(kind==='review'&&!v||kind==='ticket'&&!e)return;
+  const own=kind!=='invite',hired=kind==='review'&&run.deck.length===10&&v?.grade==='PASS';
+  const card={kind:hired?'badge':kind==='invite'?'challenge':kind,theme:getTheme(),code:run.config.mode==='trial'||run.config.carry?null:formattedShiftCode(run),
+   title:kind==='invite'?'Survive my shift.':kind==='review'?(hired?'Permanent badge approved':v.title):e.title,
+   subtitle:kind==='invite'?'THE SAME SHIFT CHALLENGE':kind==='review'?(hired?'HIRED / IT SERVICE DESK':award(run)):e.label,
+   quote:kind==='review'?v.note:kind==='ticket'?e.summary:'',face:kind==='ticket'?e.face:null,
+   badgeRecord:hired?v.closed+' OF '+run.entries.length+' TICKETS CLOSED':'',score:kind==='review'?score(run):''};
+  const c={...run.config,...(own?{moves:movesOf(run)}:{}),...(kind==='ticket'?{scene:at}:{}),
+   ...(kind==='review'?{review:[v.grade,v.closed,run.entries.length,run.deck.length]}:{})};
+  const heading=kind==='invite'?'Share a challenge':kind==='review'?(hired?'Share your badge':'Share your review'):'Share this ticket';
   const teaser=kind==='invite'?'Same tickets. Same dice. Beat my shift.':kind==='review'?(hired?'They hired me anyway. Can you survive my first shift?':'My probation review: '+v.title+'. Can you beat it?'):'I rolled '+e.face+' on '+e.title+'. What would you do?';
-  show(kind==='invite'?'Send a spoiler-free challenge':kind==='review'?(hired?'Share your permanent badge':'Share your probation review'):'Share this ticket',
-   (own?'<label for="alias">Nickname included in result links</label><input id="alias" maxlength="28" autocomplete="off" value="'+esc(actor)+'">':'')+
-   '<div class="share-stack"><button class="primary" id="shareNow">Share link</button><button id="imageSave">Save '+(hired?'permanent badge':kind==='invite'?'challenge card':'receipt image')+'</button><button id="imageShare" hidden>Share saved card</button>'+
-   (kind==='ticket'?''+(canMakeClip()?'<button id="clipSave">Export vertical roll clip</button>':'')+'<button id="pollShare">Ask friends what they’d do</button>':'')+'</div>'+
-   '<details class="face-detail"><summary>Read the '+(kind==='invite'?'challenge card':'receipt')+' as text</summary>'+
+  const imageName=hired?'permanent-badge.png':kind==='invite'?'shift-challenge.png':kind==='review'?'shift-review.png':'ticket-receipt.png';
+  const detailName=kind==='invite'?'challenge card':'receipt';
+  show(heading,
+   '<div class="share-desk"><figure class="share-preview"><div class="share-preview-frame"><div class="share-preview-fallback" id="sharePreviewFallback"><strong>'+
+    esc(card.title)+'</strong><span>'+esc(card.subtitle)+'</span></div><img id="sharePreviewImage" alt="'+esc(card.title+' — image preview')+'" width="1080" height="1080" hidden></div><figcaption>Image preview</figcaption></figure>'+
+   '<div class="share-primary-actions"><p>'+ (kind==='ticket'?'Send the ticket so a friend can make their call.':kind==='invite'?'Your friend gets the same tickets and rolls.':'Friends can see your result and play the same shift.')+'</p>'+
+    '<div class="share-stack"><button type="button" class="primary" id="shareCopyLink">Copy link</button><button type="button" id="shareNow" hidden>Share link…</button><button type="button" id="imageSave" disabled>Save image</button></div>'+
+    '<p id="shareStatus" class="share-status" role="status"></p></div></div>'+
+   (own?'<details class="share-disclosure"><summary>Add a nickname</summary><label for="alias">Nickname (optional)</label><input id="alias" maxlength="28" autocomplete="off" value="'+esc(shareAlias)+'" placeholder="Anonymous"><p class="share-help">This name goes in the link, not on the image.</p></details>':'')+
+   '<details class="share-disclosure"><summary>Read the '+detailName+' as text</summary>'+
    '<p><strong>'+esc(card.title)+'</strong></p><p>'+esc(card.subtitle)+'</p>'+
-   (kind==='invite'?'':card.face?'<p>D20 roll: '+esc(card.face)+'</p>':'')+
-   (kind!=='invite'&&card.quote?'<p>'+esc(card.quote)+'</p>':'')+
+   (card.face?'<p>D20 roll: '+esc(card.face)+'</p>':'')+
+   (card.badgeRecord?'<p>'+esc(card.badgeRecord)+'</p>':'')+(card.quote?'<p>'+esc(card.quote)+'</p>':'')+
    (card.score?'<p>'+esc(card.score)+'</p>':'')+(card.code?'<p>Shift code: '+esc(card.code)+'</p>':'')+'</details>'+
-   '<p>Linked results are intentionally shareable. Don’t add real names or private details. The game site’s access settings still apply.</p>'+cleanLink('The clips and cards are generated in this browser.'));
-  const withName=()=>({...c,...(own?{name:(actor=($('alias')?.value.trim().replace(/[\x00-\x1f\x7f]/g,'')||'Player')).slice(0,28)}:{})});
-  $('manualShare').value=urlFor(c);
-  $('shareNow').onclick=()=>send({text:teaser,url:urlFor(withName())});
-  $('imageSave').onclick=async()=>{
-   const notice=$('shareStatus'),direct=$('imageShare');
-   try{
-    const blob=await makeCard(card),filename=saveBlob(blob,'no-experience-preferred-'+kind+'.png');
-    status('Image saved.',notice);
-    if(direct?.isConnected&&typeof navigator.share==='function'){
-     direct.hidden=false;direct.onclick=()=>send({text:teaser,url:urlFor(withName()),files:[new File([blob],filename,{type:blob.type})]});
-    }
-   }catch(e){status(e.message,notice);}
+   '<details class="share-disclosure" id="shareMore"><summary>More sharing options</summary>'+
+   '<div class="action-bar"><button type="button" id="imageShare" hidden>Share image…</button>'+
+   (kind==='ticket'&&canMakeClip()?'<button type="button" id="clipSave">Save roll video</button>':'')+'</div>'+
+   '<label for="manualShare">Link to copy</label><textarea id="manualShare" rows="2" readonly spellcheck="false"></textarea></details>');
+  const dialog=$('modal'),field=$('manualShare'),notice=$('shareStatus'),img=$('sharePreviewImage');
+  const alias=$('alias'),save=$('imageSave'),imageShare=$('imageShare');
+  const link=()=>urlFor({...c,...(own&&shareAlias?{name:shareAlias}:{})});
+  const data=()=>({title:'No Experience Preferred',text:teaser,url:link()});
+  function updateLink(){
+   shareAlias=(alias?.value??shareAlias).trim().replace(/[\x00-\x1f\x7f]/g,'').slice(0,28);
+   if(shareAlias)actor=shareAlias;
+   field.value=link();
+   $('shareNow').hidden=!nativeShareAvailable(data());
+  }
+  updateLink();
+  if(alias)alias.oninput=updateLink;
+  $('shareCopyLink').onclick=async()=>{
+   updateLink();
+   if(await copyShareText(field.value)){status('Link copied.',notice);return;}
+   if(!field.isConnected||!dialog.open)return;
+   $('shareMore').open=true;
+   field.focus();field.select();status('Clipboard unavailable. The link is selected for copying.',notice);
   };
-  if($('clipSave'))$('clipSave').onclick=async()=>{const b=$('clipSave'),notice=$('shareStatus');if(b.getAttribute('aria-disabled')==='true')return;b.setAttribute('aria-disabled','true');status('Recording a short, captioned clip…',notice);try{const clip=await makeClip(card);saveBlob(clip,'no-experience-preferred-roll.webm');status('Clip saved.',notice);}catch(e){status(e.message,notice);}finally{b.removeAttribute('aria-disabled');}};
-  if($('pollShare'))$('pollShare').onclick=()=>send({text:'What would you do about this ticket?',url:urlFor({...withName(),scene:at})});
+  $('shareNow').onclick=async()=>{
+   const result=await nativeShare(data());
+   if(result==='shared')status('Link shared.',notice);
+   else if(result==='unavailable')status('Share menu unavailable. Use Copy link instead.',notice);
+  };
+  let previewURL;
+  dialog.addEventListener('close',()=>{if(previewURL)URL.revokeObjectURL(previewURL);},{once:true});
+  Promise.resolve().then(()=>makeCard(card)).then(blob=>{
+   if(!img.isConnected||!dialog.open)return;
+   previewURL=URL.createObjectURL(blob);img.src=previewURL;img.hidden=false;
+   $('sharePreviewFallback').hidden=true;
+   save.disabled=false;
+   save.onclick=()=>{saveBlob(blob,imageName);status('Image saved.',notice);};
+   const file=new File([blob],imageName,{type:blob.type}),fileData={title:card.title,files:[file]};
+   imageShare.hidden=!nativeShareAvailable(fileData);
+   imageShare.onclick=async()=>{
+    const result=await nativeShare(fileData);
+    if(result==='shared')status('Image shared.',notice);
+    else if(result==='unavailable')status('Image sharing unavailable. Use Save image instead.',notice);
+   };
+  }).catch(()=>status('Image preview unavailable. You can still copy the link.',notice));
+  if($('clipSave'))$('clipSave').onclick=async()=>{const b=$('clipSave');if(b.getAttribute('aria-disabled')==='true')return;b.setAttribute('aria-disabled','true');status('Recording a short, captioned clip…',notice);try{const clip=await makeClip(card);saveBlob(clip,'no-experience-preferred-roll.webm');status('Video saved.',notice);}catch(e){status(e.message,notice);}finally{b.removeAttribute('aria-disabled');}};
  }
  function deckBuilder(){
   const selects=[0,1,2].map((i)=>'<label for="build'+i+'">Ticket '+(i+1)+'</label><select id="build'+i+'">'+chooser([...opt.slice(i),...opt.slice(0,i)])+'</select>').join('');

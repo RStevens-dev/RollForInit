@@ -596,3 +596,32 @@ body:has(#run:not([hidden])) .top-progress { display: none; }
  .board[data-desk-view=after-shift] .onboarding {grid-template-columns:minmax(0,1fr);align-items:start}
  .board[data-desk-view=after-shift] #suggested {width:100%}
 }
+
+/* Sharing: show the actual export and keep the link controls within reach. */
+.share-desk {display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1fr);gap:1rem;align-items:start}
+.share-preview {margin:0;min-width:0}
+.share-preview-frame {aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border:1px solid var(--control);border-radius:.5rem;background:var(--card)}
+.share-preview-frame>img {display:block;width:100%;height:auto}
+.share-preview-frame>[hidden] {display:none}
+.share-preview-fallback {padding:.8rem}
+.share-preview-fallback strong,.share-preview-fallback span {display:block}
+.share-preview-fallback span,.share-preview figcaption {color:var(--muted);font-size:.83rem}
+.share-preview figcaption {margin:.35rem 0 0}
+.share-primary-actions {min-width:0}
+#modalBody .share-primary-actions>p:first-child {margin:0 0 .7rem;color:var(--muted)}
+.share-primary-actions button {min-width:0}
+.share-primary-actions .share-status {min-height:1.3em;font-size:.9rem;color:var(--accent)}
+.share-disclosure {border-top:1px solid var(--line);padding:.35rem 0;margin-top:.4rem}
+.share-disclosure summary {cursor:pointer;padding:.48rem 0;font-size:.93rem}
+#modalBody .share-help {color:var(--muted);font-size:.88rem}
+#modalBody #shareMore textarea {resize:vertical;min-height:3.35rem;overflow-wrap:anywhere}
+.share-disclosure .action-bar:not(:has(button:not([hidden]))) {display:none}
+.incoming-review {padding:.85rem;border:1px solid var(--control);border-radius:.5rem;background:var(--card);margin-bottom:.65rem}
+.incoming-review .eyebrow {margin:0;color:var(--accent)}
+.incoming-review h3 {font-size:1.3rem;line-height:1.2}
+@media(max-width:520px){
+ .share-desk {grid-template-columns:minmax(0,1fr);gap:.55rem}
+ .share-preview {width:min(100%,11rem);margin-inline:auto;text-align:center}
+ .share-primary-actions .share-stack {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .share-primary-actions .share-stack #shareCopyLink {grid-column:1/-1}
+}

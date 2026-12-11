@@ -46,6 +46,13 @@ function clean(c){
  if(c.wildEdition!==undefined){if(!r.queue||c.wildEdition!==2)invalid();r.wildEdition=2;}
  if(c.carry!==undefined){if(!r.queue)invalid();const carry=readCallbackQueue(c.carry);if(carry.pending.length)r.carry=carry;}
  if(c.galaxyAt!==undefined){if(!r.queue||!Number.isInteger(c.galaxyAt)||c.galaxyAt<0||c.galaxyAt>=10)invalid();r.galaxyAt=c.galaxyAt;}
+ if(c.review!==undefined){
+  const b=c.review;
+  if(!Array.isArray(b)||b.length!==4||!['PASS','EXTEND','SHADOW','ENDED'].includes(b[0])||
+   !b.slice(1).every(n=>Number.isInteger(n)&&n>=0&&n<=10)||b[1]>b[2]||b[2]>b[3]||!b[2]||
+   (b[0]!=='ENDED'&&b[2]!==b[3])||!Array.isArray(c.moves)||c.moves.length!==b[2])invalid();
+  r.review=[...b];
+ }
  if(c.scene!==undefined){
   if(!Number.isInteger(c.scene)||c.scene<0||c.scene>=10)invalid();
   r.scene=c.scene;
@@ -70,7 +77,7 @@ function unpackMoves(s){
 export function encodeChallenge(config){
  const c=clean(config);
  const wire=[c.rules??1,c.seed,MODES.indexOf(c.mode),c.tickets,c.title,c.intro,c.moves&&packMoves(c.moves),c.scene,
-  c.vote===undefined?undefined:MOVE.indexOf(c.vote),c.rivals?.map(r=>[r.name,packMoves(r.moves)]),c.pack,c.name,c.ballot,c.setting,c.wild,c.chains,c.queue,c.carry&&encodeCallbackQueue(c.carry),c.galaxyAt,c.wildEdition];
+  c.vote===undefined?undefined:MOVE.indexOf(c.vote),c.rivals?.map(r=>[r.name,packMoves(r.moves)]),c.pack,c.name,c.ballot,c.setting,c.wild,c.chains,c.queue,c.carry&&encodeCallbackQueue(c.carry),c.galaxyAt,c.wildEdition,c.review];
  while(wire.at(-1)===undefined)wire.pop();
  const bytes=new TextEncoder().encode(JSON.stringify(wire));
  const fragment='#c='+btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
@@ -83,8 +90,8 @@ export function decodeChallenge(fragment){
   const encoded=fragment.slice(3).replaceAll('-','+').replaceAll('_','/');
   const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
   const wire=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-  if(!Array.isArray(wire)||wire.length<3||wire.length>20||![1,currentRules].includes(wire[0]))invalid();
-  const [version,seed,mode,tickets,title,intro,moves,scene,vote,rivals,pack,name,ballot,setting,wild,chains,queue,carry,galaxyAt,wildEdition]=wire;
+  if(!Array.isArray(wire)||wire.length<3||wire.length>21||![1,currentRules].includes(wire[0]))invalid();
+  const [version,seed,mode,tickets,title,intro,moves,scene,vote,rivals,pack,name,ballot,setting,wild,chains,queue,carry,galaxyAt,wildEdition,review]=wire;
   if(!Number.isInteger(mode)||vote!=null&&(!Number.isInteger(vote)||!MOVE[vote]))invalid();
   if(rivals!=null&&(!Array.isArray(rivals)||rivals.length>MAX_ENTRIES))invalid();
   return clean({seed,...(version===currentRules?{rules:version}:{}),mode:MODES[mode],tickets:tickets??undefined,title:title??undefined,intro:intro??undefined,
@@ -92,7 +99,7 @@ export function decodeChallenge(fragment){
    rivals:rivals?.map(r=>{
     if(!Array.isArray(r)||r.length!==2)invalid();
     return {name:r[0],moves:unpackMoves(r[1])};
-   }),pack:pack??undefined,name:name??undefined,ballot:ballot??undefined,setting:setting??undefined,wild:wild??undefined,chains:chains??undefined,queue:queue??undefined,carry:carry==null?undefined:decodeCallbackQueue(carry),galaxyAt:galaxyAt??undefined,wildEdition:wildEdition??undefined});
+   }),pack:pack??undefined,name:name??undefined,ballot:ballot??undefined,setting:setting??undefined,wild:wild??undefined,chains:chains??undefined,queue:queue??undefined,carry:carry==null?undefined:decodeCallbackQueue(carry),galaxyAt:galaxyAt??undefined,wildEdition:wildEdition??undefined,review:review??undefined});
  }catch{return null;}
 }
 // FNV-1a across UTF-8 bytes with a second, domain-separated pass for 48 bits.
