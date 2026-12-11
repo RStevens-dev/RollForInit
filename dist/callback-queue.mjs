@@ -55,11 +55,11 @@ function unit(seed,salt){
  a^=a>>>16;a=Math.imul(a,0x7feb352d);a^=a>>>15;a=Math.imul(a,0x846ca68b);a^=a>>>16;
  return (a>>>0)/4294967296;
 }
-export function dealCallbackQueue(seed,baseDeck,carry=emptyCallbackQueue()){
+export function dealCallbackQueue(seed,baseDeck,carry=emptyCallbackQueue(),specialSlot=-1){
  let state=readCallbackQueue(carry);
  const plan=wildcardPlan(seed),fixed=new Set(baseDeck),usedRoots=new Set(state.pending.map(p=>rootOf(p.id)));
  return baseDeck.map((base,index)=>{
-  const protect=protectedAt(plan,index),eligible=protect?[]:state.pending.filter(p=>p.wait===0);
+  const protect=index===specialSlot||protectedAt(plan,index),eligible=protect?[]:state.pending.filter(p=>p.wait===0);
   let id=base;
   if(eligible.length&&unit(seed,'chance:'+index)<callbackChance(state.misses))
    id=eligible[Math.floor(unit(seed,'pick:'+index)*Math.min(eligible.length,3))].id;
@@ -76,7 +76,7 @@ export function dealCallbackQueue(seed,baseDeck,carry=emptyCallbackQueue()){
 export function callbackQueueAfter(run){
  let state=readCallbackQueue(run.config.carry??emptyCallbackQueue());
  const plan=wildcardPlan(run.seed);
- for(const [index,entry] of run.entries.entries())state=advance(state,entry,protectedAt(plan,index));
+ for(const [index,entry] of run.entries.entries())state=advance(state,entry,index===run.config.galaxyAt||protectedAt(plan,index));
  return state;
 }
 export function rememberCallbacks(office,run,{testing=false}={}){

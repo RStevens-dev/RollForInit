@@ -1,3 +1,4 @@
+import {galaxyTicketId,galaxyTicket,galaxyOutcome} from './galaxy-ticket.mjs';
 import {normalizePlay,deskModifiers,enabled} from './keepsakes.mjs?v=desk-1';
 import {linkedTicket,linkedChoices} from './ticket-chains.mjs?v=p5-1';
 import {wildTicket,wildcardOutcome} from './wild-tickets.mjs?v=office-story-1';
@@ -48,7 +49,7 @@ export function route(seed) {
 export const seededFace=(seed,slot)=>1+Math.floor(rng('d20:'+seed.toUpperCase()+':'+slot)()*20);
 export const allTickets=Object.freeze([...bank,...extraTickets]);
 const byId=new Map(allTickets.map(t=>[t.id,t]));
-const lookup=id=>byId.get(id)??trialCard(id)??wildTicket(id)??linkedTicket(id);
+const lookup=id=>id===galaxyTicketId?galaxyTicket:byId.get(id)??trialCard(id)??wildTicket(id)??linkedTicket(id);
 export const currentTicket=run=>run.ended?undefined:lookup(run.deck[run.entries.length]);
 export function createShift(seed=makeSeed()) {
  if(!validSeed(seed))throw Error('Invalid shift code');
@@ -96,7 +97,8 @@ function resolveFace(run,id,assist,face,deskPlay){
  heat+=audit;
  const action=linkedChoices(t,id)?.action??(id==='careful'?t.safe:id==='bold'?t.bold:'Hand off to '+t.lead);
  let entry={id:t.id,title:t.title,action,approach:id,face,bonus,total,target:t.difficulty,label,summary,points,heat,trust,assist,...(deskPlay?{deskPlay}:{}),closed:hit&&id!=='handoff'};
- if(wildTicket(t.id))entry=wildcardOutcome(t,entry);
+ if(t.id===galaxyTicketId)entry=galaxyOutcome(entry);
+ else if(wildTicket(t.id))entry=wildcardOutcome(t,entry);
  else if(run.config?.mode==='trial'&&t.id===classicTrialId)entry=printerOutcome(entry);
  else if(run.config?.mode==='trial'&&trialCard(t.id))entry=alternateTrialOutcome(entry,t);
  else if(run.config?.rules===currentRules&&!hit&&!near){

@@ -1,3 +1,4 @@
+import {projectedTexture} from './die-textures.mjs';
 import {throwPose} from './roll-stage.mjs';
 // Canvas 2D projection of a numbered icosahedron. No shaders, assets, or physics downloads.
 const phi=(1+Math.sqrt(5))/2;
@@ -89,6 +90,14 @@ export function portableRoll(slot,face,theme,{duration=880,travel=.23,hero=false
     ctx.fillStyle=grad;
    }else ctx.fillStyle=shade(theme.background,light);
    ctx.fill();
+   if(!simple&&theme.texture&&typeof Path2D==='function'){
+    ctx.save();ctx.clip();ctx.lineCap='round';
+    for(const mark of projectedTexture(theme.texture,number,screen)){
+     const stroke=new Path2D();stroke.moveTo(...mark.from);stroke.lineTo(...mark.to);
+     ctx.strokeStyle=mark.color;ctx.lineWidth=mark.width;ctx.stroke(stroke);
+    }
+    ctx.restore();
+   }
    ctx.strokeStyle=theme.edge;ctx.lineWidth=hero ? .7 : 1.1;ctx.stroke();
    if(z[2]<.43)continue;
    const [x,y]=screen.reduce(([x,y],p)=>[x+p[0]/3,y+p[1]/3],[0,0]);

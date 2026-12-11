@@ -1,6 +1,6 @@
 import {emptyCallbackQueue,readCallbackQueue} from './callback-queue.mjs?v=p5-1';
 import {deskFocus} from './desk-status.mjs';
-import {movesOf,restoreRun} from './viral-runs.mjs?v=desk-1';
+import {movesOf,restoreRun} from './viral-runs.mjs?v=dice-1';
 
 export const libraryKey='roll-for-init.desk.v1';
 export const oldShiftKey='roll-for-init.shift.v2';
