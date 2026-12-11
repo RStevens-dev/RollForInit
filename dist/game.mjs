@@ -22,7 +22,7 @@ import {award} from './viral-content.mjs';
 import {themes} from './themes.mjs?v=hero-d20-1';
 import {portableRoll,settledDie} from './portable-d20.mjs?v=polish-1';
 import {rollCue,priorWarnings} from './roll-stage.mjs?v=stamp-1';
-import {shiftOverview,progressSegments,deskFocus,nextAssignment,ticketDisposition} from './desk-status.mjs?v=queue-counts-1';
+import {shiftOverview,progressSegments,deskFocus,ticketDisposition} from './desk-status.mjs?v=queue-counts-1';
 import {currentRules,probationLimit,formattedShiftCode,readShiftCode} from './probation.mjs?v=p5-1';
 import {dailySeed,fridaySeed} from './challenge.mjs?v=dice-1';
 import {beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=polish-1';
@@ -160,7 +160,7 @@ document.addEventListener('keydown',e=>{
 narrow.addEventListener?.('change',()=>closeMenu(narrow.matches&&sidebar.contains(document.activeElement)));
 function updateCount(){
  const r=run??saved?.run,s=shiftOverview(r);
- $('count').parentElement.hidden=!r;
+ $('count').parentElement.hidden=!r||!shown&&deskFocus(r,saved?.phase)==='after-shift';
  $('count').value=s.attempted+'/'+s.total;
  $('metricDone').textContent=s.attempted+' of '+s.total;
  $('metricClosed').textContent=s.closed;
@@ -189,9 +189,11 @@ const lanes={
 function laneKey(action){return action==='full'?'full':slotFor({seed:action==='daily'?dailySeed():fridaySeed(),config:{mode:action,rules:currentRules}});}
 function recommendation(r){
  const unfinished=[...slots.values()].reverse().find(s=>s.run!==r&&!s.run.config.trialReplay&&slotState(s)==='resume');
- if(unfinished)return {cta:'Resume '+modeName(unfinished.run.config.mode),body:'Pick up the unfinished assignment you left on your desk.',start:()=>resume(unfinished)};
- const action=nextAssignment(r,{dailyStarted:slots.has(laneKey('daily')),fridayStarted:slots.has(laneKey('friday'))});
- return {...lanes[action],start:()=>openLane(action,{newFull:true})};
+ if(unfinished){
+  const name=modeName(unfinished.run.config.mode);
+  return {entry:unfinished,name,cta:'Resume '+name,body:'Pick up where you left off.',start:()=>resume(unfinished)};
+ }
+ return {...lanes.full,cta:'Roll into the next shift',start:()=>openLane('full',{newFull:true})};
 }
 function launchAssignment(r){recommendation(r).start();}
 function openLane(action,{newFull=false}={}){
@@ -200,17 +202,24 @@ function openLane(action,{newFull=false}={}){
  if(action==='full')return startRequest(false);
  viral.startScheduled(action);
 }
-function updateAssignments(fresh){
+function updateAssignments(fresh,next){
  const mainKeys=new Set();
  for(const [action,lane] of Object.entries(lanes)){
   const key=laneKey(action),entry=slots.get(key),state=slotState(entry);
   mainKeys.add(key);
-  if(action==='full'){$('fullAssignment').hidden=fresh;$('anotherFull').hidden=state!=='review';}
+  const isFeatured=!!next?.entry&&entry===next.entry;
+  const alreadyOnSlip=state==='review'&&entry===saved&&!retireTrialOffer(saved)&&!!next;
+  if(action==='full'){
+   $('fullAssignment').hidden=fresh||isFeatured||!!next&&!next.entry&&(state==='new'||alreadyOnSlip);
+   $('anotherFull').hidden=state!=='review'||!!next&&!next.entry;
+  }else{
+   $(action+'Assignment').hidden=isFeatured||alreadyOnSlip;
+  }
   $(action+'Status').textContent=state==='new'?lane.body:state==='review'?(action==='daily'?'Today’s review is filed.':action==='friday'?'This week’s review is filed.':'Your last review is filed.'):modeName(entry.run.config.mode)+' saved · '+entry.run.entries.length+' of '+entry.run.deck.length+' attempted';
   $(action).textContent=state==='resume'?'Resume '+lane.name:state==='review'?'View '+lane.name+' review':lane.cta;
  }
  const list=$('otherSaves');
- const extras=[...slots.entries()].reverse().filter(([key,entry])=>!mainKeys.has(key)&&entry!==saved&&slotState(entry)==='resume');
+ const extras=[...slots.entries()].reverse().filter(([key,entry])=>!mainKeys.has(key)&&entry!==saved&&entry!==next?.entry&&slotState(entry)==='resume');
  list.hidden=!extras.length;list.replaceChildren();
  if(extras.length){
   const heading=document.createElement('h2');heading.textContent='Other unfinished shifts';list.append(heading);
@@ -224,16 +233,20 @@ function updateAssignments(fresh){
 function controls(){
  const r=saved?.run,retired=retireTrialOffer(saved),fresh=!visitorBadge&&(!r||(retired&&r.config.trialReplay&&!slots.get('trial')&&slots.size===1));
  const focus=fresh?'onboarding':r?deskFocus(r,saved?.phase):'after-shift',active=focus==='resume';
+ const next=focus==='after-shift'?recommendation(r):null;
  const card=$('ticketAssignment');
  card.dataset.focus=focus;board.dataset.deskView=focus;
  $('hiringVisual').hidden=!fresh;
  $('sidebarRole').textContent=fresh?'Applicant':'On the roster';
- $('overviewStatus').hidden=!r||fresh;
+ $('overviewStatus').hidden=!active;
+ $('lastShiftSlip').hidden=!next||!r;
+ $('lastShiftReview').hidden=retired;
+ $('assignmentsTitle').textContent=next?'Other shifts':'Choose a shift';
  $('visitorBadge').hidden=!visitorBadge;
  $('visitorBadge').textContent=badgeReturned(visitorBadge)?'View badge return receipt':'View Visitor Badge';
  $('deskWarning').innerHTML=active?warning(r):'';
- $('trial').hidden=!fresh;$('start').hidden=!fresh;$('resume').hidden=fresh||retired||!r;$('suggested').hidden=focus!=='after-shift';
- $('queueFull').hidden=fresh;
+ $('trial').hidden=!fresh;$('start').hidden=!fresh;$('resume').hidden=!active;$('suggested').hidden=focus!=='after-shift';
+ $('queueFull').hidden=fresh||!!next&&!next.entry;
  $('resume').classList.toggle('primary',active);
  $('focusIcon').setAttribute('href',fresh?'#i-printer':active?'#i-ticket':'#i-check');
  if(active){
@@ -246,18 +259,20 @@ function controls(){
   $('focusMeta').textContent=modeName(r.config?.mode)+' · Ticket '+(atResult?r.entries.length:r.entries.length+1)+' of '+r.deck.length+(ticket?' · '+ticket.desk:'');
   $('focusCopy').textContent=atResult?'Rolled '+entry.face+' · '+ticketDisposition(entry)+'.':r.config?.mode==='trial'&&ticket.id===classicTrialId?timeAwareBrief(r.config,ticket,printerBrief):ticket.brief;
   $('resume').textContent=atResult?(end?(r.config.mode==='trial'?'Read trial result':'Read shift review'):'Resume at last result'):'Resume shift';
- }else if(!fresh){
-  const n=recommendation(r),review=r?resultFor(r):null;
-  const interviewDone=!r||isInterview(r);
+ }else if(next){
+  const review=r?resultFor(r):null,interviewDone=!r||isInterview(r);
   $('deskKicker').textContent='Service desk / Off the clock';
   $('title').textContent=interviewDone?'Interview complete.':r.ended?'Shift ended early.':'Shift complete.';
-  $('deskIntro').textContent=interviewDone?'Your interview is on file. The full queue is yours whenever you’re ready.':'Your last review is filed. Take another assignment whenever you’re ready.';
-  $('focusLabel').textContent='Recommended assignment';
-  $('trialTitle').textContent=n.cta.replace(/^Play |^Start /,'').replace(/^./,c=>c.toUpperCase());
-  $('focusMeta').textContent=interviewDone?'Ready for your first full shift.':'Last review: '+review.title;
-  $('focusCopy').textContent=n.body;
-  $('suggested').textContent=n.cta;
-  $('resume').textContent='View last review';
+  $('deskIntro').textContent=next.entry?'You still have a shift in progress.':'Your next queue is ready when you are.';
+  $('focusLabel').textContent=next.entry?'In progress':'Up next';
+  $('trialTitle').textContent=next.name;
+  $('focusMeta').textContent='';
+  $('focusCopy').textContent=next.entry?'Your ticket and any response you picked are saved.':'Ten new tickets. A fresh performance review.';
+  $('suggested').innerHTML=nextShiftDie()+'<span>'+esc(next.cta)+'</span>';
+  if(r){
+   const {attempted,total,closed}=shiftOverview(r);
+   $('lastShiftText').textContent=modeName(r.config.mode)+' · '+attempted+'/'+total+' attempted · '+closed+' closed'+(interviewDone?'':' · '+review.title);
+  }
  }else{
   $('deskKicker').textContent='NOW HIRING / IT SUPPORT';
   $('title').textContent='No Experience Preferred';
@@ -267,7 +282,7 @@ function controls(){
   $('focusMeta').textContent='Immediate start. Your first ticket is already waiting.';
   $('focusCopy').textContent='Your interview is one surprise support ticket. Pick a response and roll a d20. Then take the full shift to try for a permanent badge.';
  }
- updateAssignments(fresh);updateCount();
+ updateAssignments(fresh,next);updateCount();
 }
 controls();
 function syncNavigation(playing){
@@ -479,6 +494,7 @@ modal.addEventListener('close',()=>{
 });
 $('start').onclick=$('queueFull').onclick=()=>startRequest(false);
 $('suggested').onclick=()=>launchAssignment(saved?.run);
+$('lastShiftReview').onclick=()=>{if(saved&&done(saved.run))resume(saved,{review:true});};
 function resume(entry=saved,{review=false}={}){
  if(!entry)return;
  enter(entry.run,review?'ticket':entry.phase,entry);
@@ -528,6 +544,7 @@ function die(face='?',framed=false,interactive=false,inline=false){
  const tray='<'+tag+' class="dice-tray" '+(face==='?'||framed?'aria-hidden="true"':'role="img" aria-label="D20 rolled '+face+'"')+'><'+tag+' class="dice-viewport"><svg class="die3" viewBox="0 0 120 120" aria-hidden="true">'+polygons+'</svg></'+tag+'>'+(framed?'':'<'+tag+' class="die-caption">'+(face==='?'?(interactive&&!move?'Choose a response':'Roll d20'):'d20 · '+face)+'</'+tag+'>')+'</'+tag+'>';
  return interactive?'<button type="button" class="roll-die physical-tray" data-act="roll" aria-label="Roll d20" '+(!move?'disabled':'')+'>'+tray+'</button>':tray;
 }
+function nextShiftDie(){return '<span class="next-shift-die" aria-hidden="true">'+die('?',true,false,true)+'</span>';}
 function rollStage(entry,cue){
  const erased=cue.cleared?'<span class="erase-record" aria-hidden="true"><span>HR FILE</span><span class="erase-marks">'+('× '.repeat(cue.cleared)).trim()+'</span></span>':'';
  return '<div class="throw-stage" data-kind="'+cue.kind+'" data-roll-state="filed"><div class="throw-track" aria-hidden="true"></div>'+
@@ -604,7 +621,7 @@ function performanceReview(){
   '<p class="review-count"><strong>'+v.closed+' of '+count+'</strong> '+(count===1?'ticket':'tickets')+' closed</p>'+
   (testSession?'<div class="action-bar review-actions"><button class="primary" data-act="resetTest">Start a fresh test shift</button></div>':
   '<div class="action-bar review-actions"><button type="button" class="primary next-shift-roll" data-act="rollNextShift">'+
-  '<span class="next-shift-die" aria-hidden="true">'+die('?',true,false,true)+'</span><span><strong>'+(
+  nextShiftDie()+'<span><strong>'+(
    resumeFull?'Resume Full Shift':'Roll into the next shift')+'</strong><small>'+(
    resumeFull?'Pick up where you left off.':'Start a new 10-ticket Full Shift.')+'</small></span></button>'+
   '<button data-act="reviewShare">'+(hired?'Share my badge':'Share my review')+'</button></div>')+

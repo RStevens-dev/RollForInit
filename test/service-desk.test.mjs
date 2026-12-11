@@ -123,3 +123,14 @@ test('the real performance review can continue to Full Shift without a die throw
  assert.match(game,/if\(entry&&!.+slotState\(entry\)==='review'\)\)return resume\(entry\)/);
  assert.match(game,/<summary>Tickets left open<\/summary>/);
 });
+
+test('a completed overview shows one compact review record and prioritizes continuing play',()=>{
+ for(const route of ['index.html','trial/index.html','challenge/index.html']){
+  const html=readFileSync(new URL('../dist/'+route,import.meta.url),'utf8');
+  assert.match(html,/<section class="last-shift-slip" id="lastShiftSlip" aria-labelledby="lastShiftTitle" hidden>/);
+  assert.match(html,/id="lastShiftReview">View review/);
+ }
+ const game=readFileSync(new URL('../dist/game.mjs',import.meta.url),'utf8');
+ assert.match(game,/if\(unfinished\)[\s\S]*?return \{\.\.\.lanes.full,cta:'Roll into the next shift'/);
+ assert.match(game,/\$\('overviewStatus'\)\.hidden=!active;/);
+});

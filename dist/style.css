@@ -564,3 +564,35 @@ body:has(#run:not([hidden])) .top-progress { display: none; }
 .next-shift-die .dice-tray {background:#1c2027;border:0;border-radius:.35rem;padding:0}
 .next-shift-die .dice-viewport {display:grid;place-items:center;min-height:0;height:100%;padding:0;background:none;border:0}
 .next-shift-die .die3 {width:2.4rem;height:2.4rem}
+
+
+/* Returning after a review: one next action, one compact record, two quieter lanes. */
+.board[data-desk-view=after-shift] .overview-heading {margin-block-end:.2rem}
+.board[data-desk-view=after-shift] .overview-heading p {margin-block-end:0}
+.board[data-desk-view=after-shift] .onboarding {
+ grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.85rem 1.25rem;
+ padding:clamp(.9rem,2.1vw,1.45rem);
+ background:linear-gradient(108deg,color-mix(in srgb,var(--panel) 90%,var(--accent)),var(--panel) 67%);
+ border-inline-start-color:var(--accent);
+}
+.board[data-desk-view=after-shift] #focusMeta:empty {display:none}
+.board[data-desk-view=after-shift] #focusCopy {margin-block:.25rem 0}
+.board[data-desk-view=after-shift] #suggested {
+ display:inline-flex;align-items:center;gap:.55rem;text-align:start;padding:.44rem .73rem .44rem .5rem;
+}
+.board[data-desk-view=after-shift] #suggested[hidden] {display:none}
+.board[data-desk-view=after-shift] .last-shift-slip {
+ display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;
+ padding:.45rem 0 .55rem;border-block-end:1px solid var(--line);
+}
+.board .last-shift-slip[hidden] {display:none}
+.last-shift-slip h2 {font-size:.88rem;color:var(--muted);line-height:1.35;margin:0 0 .25rem}
+.last-shift-slip p {margin:0;line-height:1.4}
+.board[data-desk-view=after-shift] .assignments h2 {font-size:1.15rem;margin-block:.2rem .5rem}
+.board[data-desk-view=after-shift] .assignment {padding:.75rem .85rem;gap:.35rem}
+.board[data-desk-view=after-shift] .assignment p {min-height:0}
+.board[data-desk-view=after-shift] .assignment .lane-actions {margin-top:.35rem}
+@media(max-width:620px){
+ .board[data-desk-view=after-shift] .onboarding {grid-template-columns:minmax(0,1fr);align-items:start}
+ .board[data-desk-view=after-shift] #suggested {width:100%}
+}
