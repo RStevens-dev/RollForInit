@@ -1,0 +1,8 @@
+{
+  "name": "no-experience-preferred",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash"
+  }
+}

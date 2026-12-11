@@ -1,0 +1,7 @@
+{
+  "name": "no-experience-preferred",
+  "private": true,
+  "scripts": {
+    "check": "node scripts/compile-chains.mjs --check && node --test"
+  }
+}

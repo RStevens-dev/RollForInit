@@ -33,6 +33,24 @@ The 100 original tickets can each open a case. **100** cases reach chapter two, 
 
 Try `P4-00000000007D` for the reply-all case. The separate wild-ticket callback still has its own place in the shift.
 
+## Deploy to Cloudflare
+
+Create or select the **no-experience-preferred** Worker and connect this repository in **Workers & Pages → Settings → Builds**. Authorize only this repository. The Worker name in the dashboard must match `name` in `wrangler.json`; if yours already has a different name, change that one field before deploying.
+
+| Workers Builds setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Path / root directory | `/` (or leave blank for the repo root) |
+| Build command | `npm run check` |
+| Deploy command | `npx wrangler deploy` |
+| Preview builds | Off until the first deploy succeeds; optional after that |
+
+`npm run check` validates the compiled ticket catalog and runs the game tests. Wrangler uploads only `dist/`; it does not use a Worker script, database, or storage binding. The source catalog stays in the repo. Do not put an admin editor or secrets in `dist/`. The game Worker can be public; put any future editor on a separate authenticated Worker.
+
+After the first deploy, open the new address while signed out and check the home page, `/trial/`, and a shared challenge. Saved games in the old site's browser storage do not automatically follow a change of hostname. Once the final public URL is chosen, update the social-preview image URL in the three HTML entry pages.
+
+See [Cloudflare Workers Builds settings](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) and [static assets configuration](https://developers.cloudflare.com/workers/static-assets/binding/).
+
 ## Dice and themes
 
 The game saves the roll before the die moves. The result ticket runs a short 3D tumble into a numbered landing and a stamped outcome. A natural 1 earns a crooked HR stamp; a natural 20 wipes away pending marks and files a clean record. The same numbered mesh renders on desktop and phone without WebGL. All five color themes style the dice and the tray.
