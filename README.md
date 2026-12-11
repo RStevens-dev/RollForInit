@@ -2,9 +2,9 @@
 
 **Ten tickets. One d20. Try to get hired.** Take the one-roll trial, then work a full shift and find out if Dev signs off on a permanent badge.
 
-The game deals ten different incidents from a bank of **100 authored problems**. Some new full shifts swap one incident for an out-of-scope ticket: a goose in reception, a disputed mug, or another problem that absolutely should not belong to IT. Your response comes back a few tickets later. A ten-ticket shift’s final briefing and review also call out one earlier decision. You can work the process, try a quick fix, or hand off cleanly. Roll an animated d20 to resolve each response. You get two calls to your shift lead for +3. The progress bar counts attempts; the separate closed count tracks fixes. A failed or handed-off ticket stays open in the shift log, and the queue moves on. The performance review is where you see points, trust, heat, and roll calculations. Three natural 1s end a new shift early unless a natural 20 clears the warnings first. A natural 20 also earns an extra call to Dev.
+The game deals ten different incidents from a bank of **100 authored problems**. Some full shifts swap one incident for an out-of-scope ticket: a goose in reception, a disputed mug, or another problem that absolutely should not belong to IT. Your response comes back a few tickets later. A ten-ticket shift’s final briefing and review also call out one earlier decision. You can work the process, try a quick fix, or hand off cleanly. Roll an animated d20 to resolve each response. You get two calls to your shift lead for +3. The progress bar counts attempts; the separate closed count tracks fixes. A failed or handed-off ticket stays open in the shift log, and the queue moves on. The performance review is where you see points, trust, heat, and roll calculations. Three natural 1s end a new shift early unless a natural 20 clears the warnings first. A natural 20 also earns an extra call to Dev.
 
-A shift code reproduces its ticket order, dice, and rules. New Full Shift codes start with `P3-`, which includes the chance of an out-of-scope ticket and its delayed payoff. `P2-` and unprefixed codes still repeat the original routes and rules. Your choices still change outcomes. The browser saves your choices and results on this device. The game does not need a database or server-side saves. Reduced-motion preferences skip the tumbling animation.
+A shift code reproduces its ticket order, dice, and rules. New Full Shift codes start with `P4-`. These deal one continuing case across two to seven real tickets, with at least two standalone incidents in every ten-ticket queue. Some also get a wild non-IT interrupt. `P3-`, `P2-` and unprefixed codes still repeat their original routes and rules. Your choices still change outcomes. The browser saves your choices and results on this device. The game does not need a database or server-side saves. Reduced-motion preferences skip the tumbling animation.
 
 Fresh Trial, Full, and Daily shifts get writing for the weekday and part of day on your device. The setting stays fixed as you play; a Same Shift link carries it without sharing your timezone or exact time. Friday at 4:57 keeps its named time. Plain shift codes reproduce the queue and rolls, not the time flavor.
 
@@ -18,13 +18,20 @@ python3 -m http.server 8000 --directory dist
 
 Open `http://localhost:8000`. Run rule and content checks with `node --test`.
 
-- `dist/shift-bank.mjs`: incident bank, grouped by desk.
+- `dist/shift-bank.mjs`: original incident bank, grouped by desk.
+- `catalog/chains-v1.json`: P4 case chapters with stable IDs and predecessor links. Run `node scripts/compile-chains.mjs` to validate and rebuild the static module; CI can run `node scripts/compile-chains.mjs --check && node --test`. Keep a released edition’s IDs, order, and chapter counts stable; version a future route-changing catalog rather than rewriting old seeds.
 - `dist/engine.mjs`: seeded shuffle, dice, scoring, and review.
 - `dist/game.mjs`: guided flow, animated roll, browser save, and review UI.
 - `dist/index.html` and `dist/style.css`: responsive service desk, including the sidebar, dashboard, and incident records.
 - `dist/desk-status.mjs` and `dist/shift-saves.mjs`: progress, separate local saves, and migration from the original save.
 
 The `dist/` folder can be served by any static web host.
+
+## Continuing cases
+
+The 100 original tickets can each open a case. **100** cases reach chapter two, **50** reach three, **25** reach four, **12** reach five, **6** reach six, and **3** reach seven. There are **196 playable follow-ups**. Some arrive immediately; others leave one or two ordinary tickets between chapters. A linked briefing names what you did earlier and what that decision left for the next person. Every chapter has its own problem, choices, and roll; the full shift is still ten tickets.
+
+Try `P4-00000000007D` for the reply-all case. The separate wild-ticket callback still has its own place in the shift.
 
 ## Dice and themes
 

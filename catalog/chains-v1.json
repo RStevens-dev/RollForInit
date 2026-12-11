@@ -1,0 +1,2074 @@
+{
+  "schemaVersion": 1,
+  "edition": "p4",
+  "chains": [
+    {
+      "rootId": "d1-1",
+      "chapters": [
+        {
+          "id": "c-d1-1-2",
+          "previousId": "d1-1",
+          "title": "The page that got stamped SAMPLE",
+          "brief": "Finance has a clean page, but the old template puts SAMPLE across the signature box.",
+          "safe": "Verify the production template with Finance",
+          "bold": "Use the approved signature-only copy"
+        },
+        {
+          "id": "c-d1-1-3",
+          "previousId": "c-d1-1-2",
+          "title": "The signed page is on the wrong tray",
+          "brief": "An assistant sorted the sign-off into an anonymous pile of board papers.",
+          "safe": "Match the document number on the filing list",
+          "bold": "Ask the assistant to sort the pile with Finance"
+        },
+        {
+          "id": "c-d1-1-4",
+          "previousId": "c-d1-1-3",
+          "title": "Cyan arrives on the executive floor",
+          "brief": "The supply cart sent the replacement toner to the only printer that didn’t ask for it.",
+          "safe": "Match cartridge and printer numbers with Stores",
+          "bold": "Swap sealed boxes with the executive assistant"
+        },
+        {
+          "id": "c-d1-1-5",
+          "previousId": "c-d1-1-4",
+          "title": "A printer queue by any other name",
+          "brief": "Two devices now show up as FINANCE FINAL. One is a floor away.",
+          "safe": "Trace the finance queue to its asset tag",
+          "bold": "Make one counter pickup the official route"
+        },
+        {
+          "id": "c-d1-1-6",
+          "previousId": "c-d1-1-5",
+          "title": "Finance marks the photocopy original",
+          "brief": "The binder contains two versions. The copy has the stamp; the original has the signature.",
+          "safe": "Check the signature against the filing record",
+          "bold": "Bring both versions to the approver together"
+        },
+        {
+          "id": "c-d1-1-7",
+          "previousId": "c-d1-1-6",
+          "title": "The sign-off takes the stairs",
+          "brief": "The courier says the page was picked up, but the desk has no receipt.",
+          "safe": "Check the pickup ledger for the binder number",
+          "bold": "Have Finance hand-deliver the verified page"
+        }
+      ]
+    },
+    {
+      "rootId": "d1-2",
+      "chapters": [
+        {
+          "id": "c-d1-2-2",
+          "previousId": "d1-2",
+          "title": "A contract with three final pages",
+          "brief": "The reprint and the recovered signed page have different revision numbers.",
+          "safe": "Check the signed revision in the document register",
+          "bold": "Have the signer approve a fresh verified copy"
+        },
+        {
+          "id": "c-d1-2-3",
+          "previousId": "c-d1-2-2",
+          "title": "The signer left a forwarding address",
+          "brief": "The signer is now in another building and Legal keeps sending people to their old office.",
+          "safe": "Verify the new pickup point with Legal",
+          "bold": "Book a courier to the confirmed desk"
+        },
+        {
+          "id": "c-d1-2-4",
+          "previousId": "c-d1-2-3",
+          "title": "A wet signature in a dry folder",
+          "brief": "The envelope looks sealed, but the folder label belongs to the unsigned working draft.",
+          "safe": "Match the seal record to the envelope number",
+          "bold": "Meet Legal at the intake desk and sort both copies"
+        },
+        {
+          "id": "c-d1-2-5",
+          "previousId": "c-d1-2-4",
+          "title": "The archive wants a page count",
+          "brief": "The index says eleven pages. Everyone counted the cover differently.",
+          "safe": "Reconcile the page numbers with the signed index",
+          "bold": "File the separately labeled cover as a verified attachment"
+        }
+      ]
+    },
+    {
+      "rootId": "d1-3",
+      "chapters": [
+        {
+          "id": "c-d1-3-2",
+          "previousId": "d1-3",
+          "title": "The paper requisition",
+          "brief": "Stores counts the missing paper as an unusually large office order.",
+          "safe": "Match the copier counter to the supply log",
+          "bold": "Collect one shared ream for the urgent print jobs"
+        },
+        {
+          "id": "c-d1-3-3",
+          "previousId": "c-d1-3-2",
+          "title": "Counter zero, budget zero",
+          "brief": "The replacement supplies arrived under the test cost center.",
+          "safe": "Correct the purchase reference with Stores",
+          "bold": "Move the verified stock into a shared emergency bin"
+        },
+        {
+          "id": "c-d1-3-4",
+          "previousId": "c-d1-3-3",
+          "title": "The blank page exhibit",
+          "brief": "A stack marked EVIDENCE is clogging the only clear counter.",
+          "safe": "Mark and retain one sample with the incident record",
+          "bold": "Have Stores take the sorted stack for reuse"
+        }
+      ]
+    },
+    {
+      "rootId": "d1-4",
+      "chapters": [
+        {
+          "id": "c-d1-4-2",
+          "previousId": "d1-4",
+          "title": "A secure job shows two releases",
+          "brief": "The release log shows the packet twice; the second timestamp belongs to a canceled job.",
+          "safe": "Reconcile the two job IDs with the sender",
+          "bold": "Reissue one tracked copy with the sender present"
+        },
+        {
+          "id": "c-d1-4-3",
+          "previousId": "c-d1-4-2",
+          "title": "The unused pickup PIN",
+          "brief": "An older PIN is still on the sticky note facing the public queue.",
+          "safe": "Have the owner revoke the stale pickup job",
+          "bold": "Stand up a supervised pickup for the reissued packet"
+        }
+      ]
+    },
+    {
+      "rootId": "d1-5",
+      "chapters": [
+        {
+          "id": "c-d1-5-2",
+          "previousId": "d1-5",
+          "title": "Badges for the wrong room",
+          "brief": "The perfectly aligned badge stock came from yesterday’s event list.",
+          "safe": "Compare attendee names with the confirmed roster",
+          "bold": "Issue handwritten badges at the correct door"
+        },
+        {
+          "id": "c-d1-5-3",
+          "previousId": "c-d1-5-2",
+          "title": "A badge without a person",
+          "brief": "A badge remains for a guest who checked in under an alternate name.",
+          "safe": "Match the check-in against the attendee’s confirmation",
+          "bold": "Have the event lead verify and reissue it in person"
+        }
+      ]
+    },
+    {
+      "rootId": "d1-6",
+      "chapters": [
+        {
+          "id": "c-d1-6-2",
+          "previousId": "d1-6",
+          "title": "The scanner has a forwarding address",
+          "brief": "A mail rule forwards the looped scans to an inbox nobody checks.",
+          "safe": "Trace the rule with the shared mailbox owner",
+          "bold": "Use the approved document drop for today’s batch"
+        }
+      ]
+    },
+    {
+      "rootId": "d1-7",
+      "chapters": [
+        {
+          "id": "c-d1-7-2",
+          "previousId": "d1-7",
+          "title": "The upside-down back cover",
+          "brief": "The second tray uses a different binding preset from the first.",
+          "safe": "Proof both trays against the marked sample",
+          "bold": "Run the corrected covers separately"
+        }
+      ]
+    },
+    {
+      "rootId": "d1-8",
+      "chapters": [
+        {
+          "id": "c-d1-8-2",
+          "previousId": "d1-8",
+          "title": "The labels now come in curls",
+          "brief": "Shipping’s spare labeler is feeding a roll with the wrong liner.",
+          "safe": "Compare the spare roll to a known-good label",
+          "bold": "Print the urgent shipment labels at receiving"
+        }
+      ]
+    },
+    {
+      "rootId": "d1-9",
+      "chapters": [
+        {
+          "id": "c-d1-9-2",
+          "previousId": "d1-9",
+          "title": "The spare says it belongs upstairs",
+          "brief": "Stores finds two cartridges in nearly identical boxes with different printer codes.",
+          "safe": "Match the new cartridge to the device label",
+          "bold": "Borrow the verified spare from the upstairs desk"
+        }
+      ]
+    },
+    {
+      "rootId": "d1-10",
+      "chapters": [
+        {
+          "id": "c-d1-10-2",
+          "previousId": "d1-10",
+          "title": "Six identical job receipts",
+          "brief": "Users now have six ways to open the same queue and nobody knows which one worked.",
+          "safe": "Rename the verified queue by its room and asset tag",
+          "bold": "Post a single supported print station for the floor"
+        }
+      ]
+    },
+    {
+      "rootId": "d2-1",
+      "chapters": [
+        {
+          "id": "c-d2-1-2",
+          "previousId": "d2-1",
+          "title": "The backup urn has no cups",
+          "brief": "People have accepted backup coffee, but the cupboard contains lids in four sizes and no cups.",
+          "safe": "Check the catering stock by actual cup size",
+          "bold": "Set up a mug return tray by the urn"
+        },
+        {
+          "id": "c-d2-1-3",
+          "previousId": "c-d2-1-2",
+          "title": "An unauthorized milk queue",
+          "brief": "The spilled-milk sign is on the clean counter, not the wet one.",
+          "safe": "Ask catering to mark the right counter and clear the spill",
+          "bold": "Move milk service to a staffed table"
+        },
+        {
+          "id": "c-d2-1-4",
+          "previousId": "c-d2-1-3",
+          "title": "The coffee tally",
+          "brief": "Finance filed the backup brew under external catering and wants a head count.",
+          "safe": "Match the supply slip to the all-hands order",
+          "bold": "Ask catering to confirm a single per-event charge"
+        },
+        {
+          "id": "c-d2-1-5",
+          "previousId": "c-d2-1-4",
+          "title": "The espresso return ceremony",
+          "brief": "The machine is available again, but nobody can find a card saying who took it out of maintenance.",
+          "safe": "Verify the service tag with Facilities",
+          "bold": "Keep one staffed test pour before reopening"
+        },
+        {
+          "id": "c-d2-1-6",
+          "previousId": "c-d2-1-5",
+          "title": "The permanent backup station",
+          "brief": "Someone ordered a second urn because the first plan worked a little too well.",
+          "safe": "Check what supplies were actually needed in the incident",
+          "bold": "Offer the spare urn to the next large event"
+        },
+        {
+          "id": "c-d2-1-7",
+          "previousId": "c-d2-1-6",
+          "title": "The grounds for a formal complaint",
+          "brief": "The brew station is clean and the compost instructions contradict the signs on both bins.",
+          "safe": "Agree one grounds-disposal sign with cleaning staff",
+          "bold": "Give the coffee station a single clearly marked return bucket"
+        }
+      ]
+    },
+    {
+      "rootId": "d2-2",
+      "chapters": [
+        {
+          "id": "c-d2-2-2",
+          "previousId": "d2-2",
+          "title": "The floor mat reports to nobody",
+          "brief": "The leak is contained, but the wet mat was moved in front of the emergency exit.",
+          "safe": "Ask Facilities to clear the exit and replace the mat",
+          "bold": "Reroute the water line away from the doorway"
+        },
+        {
+          "id": "c-d2-2-3",
+          "previousId": "c-d2-2-2",
+          "title": "A second tray by the first tray",
+          "brief": "The replacement cooler was delivered without its drip guard.",
+          "safe": "Match the guard to the model with Stores",
+          "bold": "Set up a staffed refill station with a catch tray"
+        },
+        {
+          "id": "c-d2-2-4",
+          "previousId": "c-d2-2-3",
+          "title": "The refill line has a lunch rush",
+          "brief": "Moving the dispenser created a line directly through the cafeteria pickup.",
+          "safe": "Measure a better queue route with the event lead",
+          "bold": "Open a second refill station on the far side"
+        },
+        {
+          "id": "c-d2-2-5",
+          "previousId": "c-d2-2-4",
+          "title": "The water bottle migration",
+          "brief": "A pile of identical bottles remains where the old cooler stood.",
+          "safe": "Set a labeled pickup area with a time limit",
+          "bold": "Ask reception to announce a final pickup pass"
+        }
+      ]
+    },
+    {
+      "rootId": "d2-3",
+      "chapters": [
+        {
+          "id": "c-d2-3-2",
+          "previousId": "d2-3",
+          "title": "Someone renamed the decaf button",
+          "brief": "A paper label says REAL COFFEE over the machine’s actual decaf choice.",
+          "safe": "Verify each hopper and replace the paper sign",
+          "bold": "Serve one clearly identified brew away from the machine"
+        },
+        {
+          "id": "c-d2-3-3",
+          "previousId": "c-d2-3-2",
+          "title": "The office is too alert",
+          "brief": "The vendor’s next bag says FULL STRENGTH but has no product code on the receipt.",
+          "safe": "Confirm the shipment lot with the vendor",
+          "bold": "Pull labeled supplies from the staffed café"
+        },
+        {
+          "id": "c-d2-3-4",
+          "previousId": "c-d2-3-3",
+          "title": "The bean audit becomes a tasting",
+          "brief": "The requester wants proof the labels match without making the entire floor taste-test them.",
+          "safe": "Compare the sealed bags and refill log",
+          "bold": "Ask catering to certify two labeled batches"
+        }
+      ]
+    },
+    {
+      "rootId": "d2-4",
+      "chapters": [
+        {
+          "id": "c-d2-4-2",
+          "previousId": "d2-4",
+          "title": "The lunch shelf becomes an archive",
+          "brief": "Both teams sent someone to pick up leftovers. They got each other’s labeled trays.",
+          "safe": "Check the order slips with both teams",
+          "bold": "Have catering set up two clearly named pickup points"
+        },
+        {
+          "id": "c-d2-4-3",
+          "previousId": "c-d2-4-2",
+          "title": "Someone booked tomorrow’s fridge",
+          "brief": "One department has started recurring reservations using masking tape.",
+          "safe": "Publish a one-day fridge reservation rule",
+          "bold": "Give tomorrow’s event a separate catering cart"
+        }
+      ]
+    },
+    {
+      "rootId": "d2-5",
+      "chapters": [
+        {
+          "id": "c-d2-5-2",
+          "previousId": "d2-5",
+          "title": "The breakfast cart gets parked",
+          "brief": "The overflow coffee table blocks the path the food cart uses to return to the kitchen.",
+          "safe": "Walk the cart route with catering",
+          "bold": "Set up table service on the other side of the room"
+        },
+        {
+          "id": "c-d2-5-3",
+          "previousId": "c-d2-5-2",
+          "title": "The DESCALING sign stays put",
+          "brief": "The service tag says available; the handwritten sign still says 40 minutes.",
+          "safe": "Confirm the finish and remove the stale sign",
+          "bold": "Keep the backup brew open until a staff member tests the machine"
+        }
+      ]
+    },
+    {
+      "rootId": "d2-6",
+      "chapters": [
+        {
+          "id": "c-d2-6-2",
+          "previousId": "d2-6",
+          "title": "The kettle has a checkout club",
+          "brief": "Three rooms now share a kettle and one thinks it owns the filter.",
+          "safe": "Verify its owner and put the return shelf on the checkout sheet",
+          "bold": "Use a portable hot-water station for the training group"
+        }
+      ]
+    },
+    {
+      "rootId": "d2-7",
+      "chapters": [
+        {
+          "id": "c-d2-7-2",
+          "previousId": "d2-7",
+          "title": "A cooler full of evidence",
+          "brief": "The backup ice delivery is sitting outside a locked storeroom.",
+          "safe": "Check the cold-storage handoff with catering",
+          "bold": "Move the sealed bags to the staffed service counter"
+        }
+      ]
+    },
+    {
+      "rootId": "d2-8",
+      "chapters": [
+        {
+          "id": "c-d2-8-2",
+          "previousId": "d2-8",
+          "title": "The microwave by committee",
+          "brief": "Two different sticky notes give different cooking times for everyone’s lunch.",
+          "safe": "Check the labeled test cycle and post one timer instruction",
+          "bold": "Put an external kitchen timer next to the spare microwave"
+        }
+      ]
+    },
+    {
+      "rootId": "d2-9",
+      "chapters": [
+        {
+          "id": "c-d2-9-2",
+          "previousId": "d2-9",
+          "title": "The compost lid goes on strike",
+          "brief": "The empty spare container fits the bin, but its lid fits a recycling barrel.",
+          "safe": "Match lids to containers by the manufacturer labels",
+          "bold": "Set up a staffed food-scrap drop during the event"
+        }
+      ]
+    },
+    {
+      "rootId": "d2-10",
+      "chapters": [
+        {
+          "id": "c-d2-10-2",
+          "previousId": "d2-10",
+          "title": "The toaster’s replacement is a sign",
+          "brief": "Someone read DO NOT USE as an invitation to try a different outlet.",
+          "safe": "Have Facilities remove the isolated unit and log it",
+          "bold": "Send breakfast to the staffed kitchen until the room is cleared"
+        }
+      ]
+    },
+    {
+      "rootId": "d3-1",
+      "chapters": [
+        {
+          "id": "c-d3-1-2",
+          "previousId": "d3-1",
+          "title": "Now they can see the back wall",
+          "brief": "The camera learned a new preset aimed at an empty whiteboard.",
+          "safe": "Save an eye-level preset after checking remote view",
+          "bold": "Ask the meeting host to run a verified laptop camera"
+        },
+        {
+          "id": "c-d3-1-3",
+          "previousId": "c-d3-1-2",
+          "title": "The good angle hides the interpreter",
+          "brief": "The new crop catches the speaker and leaves the interpreter just outside the frame.",
+          "safe": "Frame both signed positions with the accessibility lead",
+          "bold": "Pin a separate verified interpreter feed"
+        },
+        {
+          "id": "c-d3-1-4",
+          "previousId": "c-d3-1-3",
+          "title": "The remote screenshot",
+          "brief": "The client’s screenshot proves the live picture looked fine. The recording still opens on the ceiling.",
+          "safe": "Check the recording layout with a short test clip",
+          "bold": "Create a corrected intro slate for the recording"
+        },
+        {
+          "id": "c-d3-1-5",
+          "previousId": "c-d3-1-4",
+          "title": "A preset for the wrong room",
+          "brief": "Another space inherited the camera setting and pointed its camera at a wall.",
+          "safe": "Validate each room against its own preset",
+          "bold": "Restore the other room’s verified baseline"
+        },
+        {
+          "id": "c-d3-1-6",
+          "previousId": "c-d3-1-5",
+          "title": "A camera with a calendar conflict",
+          "brief": "The tech check overlaps a real call in the only room with the calibrated camera.",
+          "safe": "Book an explicit gap with the organizer",
+          "bold": "Run the verification in the second calibrated room"
+        },
+        {
+          "id": "c-d3-1-7",
+          "previousId": "c-d3-1-6",
+          "title": "The ceiling in the training manual",
+          "brief": "The old photo now appears as the example of good framing in a training slide.",
+          "safe": "Replace the example with a verified frame",
+          "bold": "Ask the presenter to demonstrate the framing live"
+        }
+      ]
+    },
+    {
+      "rootId": "d3-2",
+      "chapters": [
+        {
+          "id": "c-d3-2-2",
+          "previousId": "d3-2",
+          "title": "The remote echo stays behind",
+          "brief": "The room is quiet now. The remote presenter hears their own voice a second later.",
+          "safe": "Isolate the remaining duplicate audio path",
+          "bold": "Put the room on one dedicated speakerphone"
+        },
+        {
+          "id": "c-d3-2-3",
+          "previousId": "c-d3-2-2",
+          "title": "A mic for the person in the corner",
+          "brief": "The approved single mic makes the person farthest away inaudible.",
+          "safe": "Test pickup from each speaking position",
+          "bold": "Pass one checked handheld between speakers"
+        },
+        {
+          "id": "c-d3-2-4",
+          "previousId": "c-d3-2-3",
+          "title": "The speakerphone asks to join twice",
+          "brief": "The room phone has been saved under two identical device names.",
+          "safe": "Confirm which entry is the checked audio path",
+          "bold": "Use the room preset and remove the inactive device from the call"
+        }
+      ]
+    },
+    {
+      "rootId": "d3-3",
+      "chapters": [
+        {
+          "id": "c-d3-3-2",
+          "previousId": "d3-3",
+          "title": "A confidential call in the history list",
+          "brief": "The console no longer joins the wrong room, but it keeps offering that meeting as a recent choice.",
+          "safe": "Clear the stale entry with the room account owner",
+          "bold": "Start the booked meeting from its verified invite"
+        },
+        {
+          "id": "c-d3-3-3",
+          "previousId": "c-d3-3-2",
+          "title": "Two booking panels, one meeting",
+          "brief": "The correct invite appears under two suite names after a room rename.",
+          "safe": "Confirm the organizer and the canonical room account",
+          "bold": "Ask AV to direct attendees to one verified call"
+        },
+        {
+          "id": "c-d3-3-4",
+          "previousId": "c-d3-3-3",
+          "title": "The cancelled call is on the public board",
+          "brief": "The room’s public status panel still uses the other group’s meeting title.",
+          "safe": "Reset the stale room status from the verified booking",
+          "bold": "Have AV post a neutral room notice until the panel syncs"
+        }
+      ]
+    },
+    {
+      "rootId": "d3-4",
+      "chapters": [
+        {
+          "id": "c-d3-4-2",
+          "previousId": "d3-4",
+          "title": "The wall is back at the wrong scale",
+          "brief": "The workaround displays a picture, but the last column of the demo is offscreen.",
+          "safe": "Set the tested input resolution and check the full frame",
+          "bold": "Run the demo from the room’s fixed desktop"
+        },
+        {
+          "id": "c-d3-4-3",
+          "previousId": "c-d3-4-2",
+          "title": "The demonstration needs a usable recording",
+          "brief": "The projected demo works but the capture app crops out the same last column.",
+          "safe": "Proof a sample recording at the verified frame size",
+          "bold": "Give attendees the checked screen recording from the presenter laptop"
+        }
+      ]
+    },
+    {
+      "rootId": "d3-5",
+      "chapters": [
+        {
+          "id": "c-d3-5-2",
+          "previousId": "d3-5",
+          "title": "The mute light works for only one side",
+          "brief": "The room indicator and the call app disagree after the host reconnects.",
+          "safe": "Check both mute states with the remote host",
+          "bold": "Use one verified handheld channel"
+        },
+        {
+          "id": "c-d3-5-3",
+          "previousId": "c-d3-5-2",
+          "title": "The recording has a ten-minute silence",
+          "brief": "The live meeting recovered, but the early recording contains several silent questions.",
+          "safe": "Mark the silent segment and request the transcript",
+          "bold": "Ask the host to record a short verified recap"
+        }
+      ]
+    },
+    {
+      "rootId": "d3-6",
+      "chapters": [
+        {
+          "id": "c-d3-6-2",
+          "previousId": "d3-6",
+          "title": "The PDF remembers the notes too",
+          "brief": "The backup copy includes the notes pages after every slide.",
+          "safe": "Export slides-only and proof the page count",
+          "bold": "Share the clean deck from the room computer"
+        }
+      ]
+    },
+    {
+      "rootId": "d3-7",
+      "chapters": [
+        {
+          "id": "c-d3-7-2",
+          "previousId": "d3-7",
+          "title": "The elevator thinks it needs a remote",
+          "brief": "The presenter works in the room, but the display downstairs still lists it as paired.",
+          "safe": "Remove the accidental pairing with the display owner",
+          "bold": "Use wired slide control for the next demo"
+        }
+      ]
+    },
+    {
+      "rootId": "d3-8",
+      "chapters": [
+        {
+          "id": "c-d3-8-2",
+          "previousId": "d3-8",
+          "title": "The room frees up for five seconds",
+          "brief": "The old recurring series keeps reclaiming the slot after it’s released.",
+          "safe": "Fix the one occurrence with the organizer",
+          "bold": "Move the current group into the available huddle room"
+        }
+      ]
+    },
+    {
+      "rootId": "d3-9",
+      "chapters": [
+        {
+          "id": "c-d3-9-2",
+          "previousId": "d3-9",
+          "title": "Interpreter visible, recording still empty",
+          "brief": "The host now sees the interpreter; the recording crop doesn’t.",
+          "safe": "Review the pinned layout and record a test segment",
+          "bold": "Capture a separate approved interpreter track"
+        }
+      ]
+    },
+    {
+      "rootId": "d3-10",
+      "chapters": [
+        {
+          "id": "c-d3-10-2",
+          "previousId": "d3-10",
+          "title": "The blackout blind is a bedsheet",
+          "brief": "A well-meaning attendee covered half the window and all of the whiteboard.",
+          "safe": "Ask Facilities for a safe temporary shade",
+          "bold": "Move the demo to the already darkened room"
+        }
+      ]
+    },
+    {
+      "rootId": "d4-1",
+      "chapters": [
+        {
+          "id": "c-d4-1-2",
+          "previousId": "d4-1",
+          "title": "The wired desk is somebody’s office",
+          "brief": "The temporary desk has working internet and a large mug marked RESERVED.",
+          "safe": "Find a vacant jack with the floor coordinator",
+          "bold": "Arrange a staffed spare seat for the new starter"
+        },
+        {
+          "id": "c-d4-1-3",
+          "previousId": "c-d4-1-2",
+          "title": "A dead corner becomes two corners",
+          "brief": "The same signal dip now appears across the partition after the furniture move.",
+          "safe": "Update the seat map and compare both sides",
+          "bold": "Give the two affected desks a verified wired route"
+        },
+        {
+          "id": "c-d4-1-4",
+          "previousId": "c-d4-1-3",
+          "title": "The kitchenette has a waiting list",
+          "brief": "More people found the original workaround and are joining calls next to the sink.",
+          "safe": "Log affected seats and invite a planned coverage check",
+          "bold": "Ring-fence half the spare desks for calls"
+        },
+        {
+          "id": "c-d4-1-5",
+          "previousId": "c-d4-1-4",
+          "title": "A roaming handoff fails beside the lift",
+          "brief": "A walking test drops the call at the doorway between two coverage zones.",
+          "safe": "Record the transition points on the test walk",
+          "bold": "Post a verified stable call spot for the day"
+        },
+        {
+          "id": "c-d4-1-6",
+          "previousId": "c-d4-1-5",
+          "title": "The fix borrowed the training cart",
+          "brief": "The approved spare kit works, and training wants it back before class.",
+          "safe": "Document the replacement and return borrowed gear",
+          "bold": "Swap the temporary station with a verified portable kit"
+        }
+      ]
+    },
+    {
+      "rootId": "d4-2",
+      "chapters": [
+        {
+          "id": "c-d4-2-2",
+          "previousId": "d4-2",
+          "title": "The guest portal accepts yesterday’s pass",
+          "brief": "The live page is fixed, but forwarded invitations still open the older entrance.",
+          "safe": "Check which URL is in the visitor invite template",
+          "bold": "Give reception a tested one-day guest link"
+        },
+        {
+          "id": "c-d4-2-3",
+          "previousId": "c-d4-2-2",
+          "title": "The sign in the lobby is a screenshot",
+          "brief": "A QR code on last week’s printed sign still directs guests to the retired page.",
+          "safe": "Replace the sign after scanning a proof",
+          "bold": "Post a staffed check-in point with the verified URL"
+        },
+        {
+          "id": "c-d4-2-4",
+          "previousId": "c-d4-2-3",
+          "title": "The badge desk has two guest leaflets",
+          "brief": "Reception replaced the lobby sign but two leaflet runs still sit side by side.",
+          "safe": "Verify both print proofs against the approved URL",
+          "bold": "Give reception a clearly dated card for today’s arrivals"
+        }
+      ]
+    },
+    {
+      "rootId": "d4-3",
+      "chapters": [
+        {
+          "id": "c-d4-3-2",
+          "previousId": "d4-3",
+          "title": "The printer wants its network back",
+          "brief": "The laptop fix worked, but the setup profile keeps returning on freshly enrolled devices.",
+          "safe": "Confirm the enrollment profile with device support",
+          "bold": "Use the approved wired path for the new batch"
+        },
+        {
+          "id": "c-d4-3-3",
+          "previousId": "c-d4-3-2",
+          "title": "A touchscreen with no setup screen",
+          "brief": "The printer itself needs enrollment and the setup instructions belong to another model.",
+          "safe": "Find that model’s documented onboarding flow",
+          "bold": "Arrange printer support to enroll it in person"
+        },
+        {
+          "id": "c-d4-3-4",
+          "previousId": "c-d4-3-3",
+          "title": "Setup appears in the training guide",
+          "brief": "New starters are still told to choose the temporary printer network in the published guide.",
+          "safe": "Replace the stale image and check the enrollment steps",
+          "bold": "Add a verified desk card for the next group of starters"
+        }
+      ]
+    },
+    {
+      "rootId": "d4-4",
+      "chapters": [
+        {
+          "id": "c-d4-4-2",
+          "previousId": "d4-4",
+          "title": "The next floor keeps dropping at lunch",
+          "brief": "The handoff is clear, but another group has a different renewal schedule.",
+          "safe": "Compare lease timings across the affected floor",
+          "bold": "Move the active handoff to a tested backup connection"
+        },
+        {
+          "id": "c-d4-4-3",
+          "previousId": "c-d4-4-2",
+          "title": "The handoff test used the wrong floor",
+          "brief": "The test report came from a room that never had the lease problem.",
+          "safe": "Repeat the timed check in the affected room",
+          "bold": "Keep the verified backup path for one more handoff"
+        }
+      ]
+    },
+    {
+      "rootId": "d4-5",
+      "chapters": [
+        {
+          "id": "c-d4-5-2",
+          "previousId": "d4-5",
+          "title": "Guests can reach the demo, not the handout",
+          "brief": "The demo is finally visible; the takeaway link is still internal-only.",
+          "safe": "Ask the demo owner for the approved guest-facing handout",
+          "bold": "Provide a printed copy of the public materials"
+        },
+        {
+          "id": "c-d4-5-3",
+          "previousId": "c-d4-5-2",
+          "title": "The demo is stored in the wrong lane",
+          "brief": "The guest version now works but an updated asset was placed in the internal version only.",
+          "safe": "Verify the public asset list with the demo owner",
+          "bold": "Run a tested offline demo from the presenter’s laptop"
+        }
+      ]
+    },
+    {
+      "rootId": "d4-6",
+      "chapters": [
+        {
+          "id": "c-d4-6-2",
+          "previousId": "d4-6",
+          "title": "The lobby playlist lost its first track",
+          "brief": "The buffers are gone, but the quiet stretch is scheduled when the doors are busiest.",
+          "safe": "Check the start time against reception opening",
+          "bold": "Let reception run the approved playlist locally"
+        }
+      ]
+    },
+    {
+      "rootId": "d4-7",
+      "chapters": [
+        {
+          "id": "c-d4-7-2",
+          "previousId": "d4-7",
+          "title": "Decorative has a twin",
+          "brief": "A second cable with the same label feeds a different desk and is about to be removed.",
+          "safe": "Trace and tag both cables accurately",
+          "bold": "Leave the live pair in place until the move lead signs off"
+        }
+      ]
+    },
+    {
+      "rootId": "d4-8",
+      "chapters": [
+        {
+          "id": "c-d4-8-2",
+          "previousId": "d4-8",
+          "title": "The new network is on the old coaster",
+          "brief": "Visitors keep reading the old instructions printed on café giveaway coasters.",
+          "safe": "Retire old signage and test the new guest instructions",
+          "bold": "Have reception hand out a small verified connection card"
+        }
+      ]
+    },
+    {
+      "rootId": "d4-9",
+      "chapters": [
+        {
+          "id": "c-d4-9-2",
+          "previousId": "d4-9",
+          "title": "The map correction moved the floor",
+          "brief": "The access point is in the right building now, one level above the room it serves.",
+          "safe": "Check the physical label against the approved floor plan",
+          "bold": "Mark the correct desk location in the incident note"
+        }
+      ]
+    },
+    {
+      "rootId": "d4-10",
+      "chapters": [
+        {
+          "id": "c-d4-10-2",
+          "previousId": "d4-10",
+          "title": "One port, four bookings",
+          "brief": "Everyone agreed who gets the port, but two confidential calls now overlap.",
+          "safe": "Verify the shared-room booking order",
+          "bold": "Move one call to another known-good wired room"
+        }
+      ]
+    },
+    {
+      "rootId": "d5-1",
+      "chapters": [
+        {
+          "id": "c-d5-1-2",
+          "previousId": "d5-1",
+          "title": "The currency column says Thursday",
+          "brief": "The numbers are legible, but someone saved the old format in the quarterly template.",
+          "safe": "Repair the import template and test on one safe copy",
+          "bold": "Have Finance issue a verified static report for the meeting"
+        },
+        {
+          "id": "c-d5-1-3",
+          "previousId": "c-d5-1-2",
+          "title": "Wednesday has acquired revenue",
+          "brief": "A copied chart is still pulling category labels from the old formatted cells.",
+          "safe": "Trace the chart series to verified labels",
+          "bold": "Rebuild the chart from the approved export"
+        },
+        {
+          "id": "c-d5-1-4",
+          "previousId": "c-d5-1-3",
+          "title": "A year without dates",
+          "brief": "The suggested fix stripped dates from a different column that really was dates.",
+          "safe": "Compare the expected types one column at a time",
+          "bold": "Restore the last verified template and reimport today’s file"
+        },
+        {
+          "id": "c-d5-1-5",
+          "previousId": "c-d5-1-4",
+          "title": "The board wants a round number",
+          "brief": "Two versions differ by cents because the chart rounds before totaling.",
+          "safe": "Check rounding at the final subtotal",
+          "bold": "Give the board the verified total with a rounding note"
+        },
+        {
+          "id": "c-d5-1-6",
+          "previousId": "c-d5-1-5",
+          "title": "The workbook is called FINAL-TUESDAY",
+          "brief": "Someone attached the old workbook to the meeting pack after the fix.",
+          "safe": "Replace the pack attachment after confirming its revision",
+          "bold": "Have Finance send one corrected sign-off page directly"
+        }
+      ]
+    },
+    {
+      "rootId": "d5-2",
+      "chapters": [
+        {
+          "id": "c-d5-2-2",
+          "previousId": "d5-2",
+          "title": "The chart legend survived in color only",
+          "brief": "The label text is back, but the printed board pack drops the color distinction.",
+          "safe": "Add verified labels directly to each series",
+          "bold": "Send a proof with distinct patterns and text"
+        },
+        {
+          "id": "c-d5-2-3",
+          "previousId": "c-d5-2-2",
+          "title": "Sales turns out to be a forecast",
+          "brief": "The correctly labeled chart names sales and forecast as if they were equivalent.",
+          "safe": "Check each series against its source and name it accurately",
+          "bold": "Separate the forecast into a clearly labeled panel"
+        },
+        {
+          "id": "c-d5-2-4",
+          "previousId": "c-d5-2-3",
+          "title": "The forecast leaves its label at the border",
+          "brief": "The forecast panel is now correct, but the printed export cuts off the word forecast.",
+          "safe": "Proof the full label on the actual printer",
+          "bold": "Replace the panel with a compact verified table"
+        }
+      ]
+    },
+    {
+      "rootId": "d5-3",
+      "chapters": [
+        {
+          "id": "c-d5-3-2",
+          "previousId": "d5-3",
+          "title": "The copied total apologizes too",
+          "brief": "The summary is fixed but a linked weekly tab retained the circular formula.",
+          "safe": "Trace dependents from the corrected subtotal",
+          "bold": "Give Finance a verified values-only week-end export"
+        },
+        {
+          "id": "c-d5-3-3",
+          "previousId": "c-d5-3-2",
+          "title": "A manual override is now an input",
+          "brief": "Someone typed the corrected number into a cell other sheets depend on.",
+          "safe": "Restore the formula and show how the total is derived",
+          "bold": "Keep the audited value on a separately labeled snapshot"
+        },
+        {
+          "id": "c-d5-3-4",
+          "previousId": "c-d5-3-3",
+          "title": "The new total has an old footnote",
+          "brief": "A corrected formula produced the right amount, but the board slide still says it excludes a subtotal.",
+          "safe": "Compare the deck’s labels to the audited total",
+          "bold": "Issue a one-row replacement with Finance approval"
+        }
+      ]
+    },
+    {
+      "rootId": "d5-4",
+      "chapters": [
+        {
+          "id": "c-d5-4-2",
+          "previousId": "d5-4",
+          "title": "The unmerged column is missing rows",
+          "brief": "The individual cells are back, but the original merge discarded several labels.",
+          "safe": "Recover the missing labels from the approved source",
+          "bold": "Build a separate verified lookup for today’s report"
+        },
+        {
+          "id": "c-d5-4-3",
+          "previousId": "c-d5-4-2",
+          "title": "A beautiful useless PDF",
+          "brief": "The board PDF was made before the row fixes and still shows the merged block.",
+          "safe": "Regenerate the PDF and proof every revenue row",
+          "bold": "Send a verified replacement table with a correction notice"
+        }
+      ]
+    },
+    {
+      "rootId": "d5-5",
+      "chapters": [
+        {
+          "id": "c-d5-5-2",
+          "previousId": "d5-5",
+          "title": "The personal filter became the default",
+          "brief": "The division is visible to you. New viewers still open the shared restricted view.",
+          "safe": "Check the default view in a clean session",
+          "bold": "Publish an explicitly unfiltered static summary"
+        },
+        {
+          "id": "c-d5-5-3",
+          "previousId": "c-d5-5-2",
+          "title": "Two teams own the same saved view",
+          "brief": "Two similar report names now point at different division selections.",
+          "safe": "Agree one view name with both owners and archive the duplicate",
+          "bold": "Issue one verified link containing all divisions"
+        }
+      ]
+    },
+    {
+      "rootId": "d5-6",
+      "chapters": [
+        {
+          "id": "c-d5-6-2",
+          "previousId": "d5-6",
+          "title": "Positive zero has joined the report",
+          "brief": "A formatting fix splits the same expense type into two labeled rows.",
+          "safe": "Reconcile the source signs before formatting",
+          "bold": "Show a verified expenses table with explicit directions"
+        }
+      ]
+    },
+    {
+      "rootId": "d5-7",
+      "chapters": [
+        {
+          "id": "c-d5-7-2",
+          "previousId": "d5-7",
+          "title": "Read Me contains two rates",
+          "brief": "An older reference rate remains in the file without an effective date.",
+          "safe": "Match the rate to the approved dated source",
+          "bold": "Hand over a locked snapshot with the dated rate attached"
+        }
+      ]
+    },
+    {
+      "rootId": "d5-8",
+      "chapters": [
+        {
+          "id": "c-d5-8-2",
+          "previousId": "d5-8",
+          "title": "A comma inside a supplier name",
+          "brief": "The corrected separator works until it reaches a quoted company name with a comma.",
+          "safe": "Check the quoted fields against the supplier spec",
+          "bold": "Isolate and verify the affected rows with the supplier"
+        }
+      ]
+    },
+    {
+      "rootId": "d5-9",
+      "chapters": [
+        {
+          "id": "c-d5-9-2",
+          "previousId": "d5-9",
+          "title": "Saturday sent a Friday refund",
+          "brief": "The paid items now match, but the refund export uses a different zone setting.",
+          "safe": "Reconcile refund dates against the approved ledger clock",
+          "bold": "Separate midnight refunds into a verified adjustments tab"
+        }
+      ]
+    },
+    {
+      "rootId": "d5-10",
+      "chapters": [
+        {
+          "id": "c-d5-10-2",
+          "previousId": "d5-10",
+          "title": "The purple cell has an annual twin",
+          "brief": "Last year’s file contains the same override with a different amount.",
+          "safe": "Trace each override to its year-end sign-off",
+          "bold": "Ask the controller for a verified no-override summary"
+        }
+      ]
+    },
+    {
+      "rootId": "d6-1",
+      "chapters": [
+        {
+          "id": "c-d6-1-2",
+          "previousId": "d6-1",
+          "title": "Someone printed the reply-all thread",
+          "brief": "The mail is quieter, but a twenty-page transcript with the subject PLEASE STOP is making the rounds in the copy room.",
+          "safe": "Give Beck a one-page timeline with private addresses removed",
+          "bold": "Pin a verified two-sentence update where everyone can find it"
+        },
+        {
+          "id": "c-d6-1-3",
+          "previousId": "c-d6-1-2",
+          "title": "A reply to the printed reply",
+          "brief": "Someone has annotated the transcript by hand and asked reception to circulate it.",
+          "safe": "Help Beck collect old copies and post the current status",
+          "bold": "Put a correction card on the copy-room bulletin board"
+        },
+        {
+          "id": "c-d6-1-4",
+          "previousId": "c-d6-1-3",
+          "title": "The thread becomes a meeting",
+          "brief": "The meeting titled “Reply-all prevention” is addressed to the same enormous list.",
+          "safe": "Move the invite to the responsible owners only",
+          "bold": "Replace the meeting with a short verified desk note"
+        },
+        {
+          "id": "c-d6-1-5",
+          "previousId": "c-d6-1-4",
+          "title": "The apology goes to the test group",
+          "brief": "An apology is ready and a similar list name is selected.",
+          "safe": "Confirm the real recipient list with Beck before sending",
+          "bold": "Publish the note in the approved channel instead"
+        },
+        {
+          "id": "c-d6-1-6",
+          "previousId": "c-d6-1-5",
+          "title": "The office invents Reply Somewhere",
+          "brief": "A department made its own alternate channel after reading the rules and nobody knows where to ask for help.",
+          "safe": "Put one supported destination in the help guide",
+          "bold": "Post today’s approved answer channels at reception"
+        }
+      ]
+    },
+    {
+      "rootId": "d6-2",
+      "chapters": [
+        {
+          "id": "c-d6-2-2",
+          "previousId": "d6-2",
+          "title": "Yesterday’s archive needs today’s reply",
+          "brief": "The owner found the missing mail, but several requests still carry yesterday’s first-response timer.",
+          "safe": "Prioritize the verified urgent requests with Beck",
+          "bold": "Publish a staffed rescue queue for the oldest items"
+        },
+        {
+          "id": "c-d6-2-3",
+          "previousId": "c-d6-2-2",
+          "title": "The archive has a second archive",
+          "brief": "The restored inbox is clean, but the shared mailbox has a duplicate version of the same rule.",
+          "safe": "Audit related rules with the shared owner",
+          "bold": "Temporarily route new requests to the approved backup"
+        },
+        {
+          "id": "c-d6-2-4",
+          "previousId": "c-d6-2-3",
+          "title": "The restored mail is flagged twice",
+          "brief": "Both rescue queues contain requests that an agent has already answered.",
+          "safe": "Match open requests to the sent log and give each one an owner",
+          "bold": "Have Beck freeze duplicate intake and read back the urgent list"
+        }
+      ]
+    },
+    {
+      "rootId": "d6-3",
+      "chapters": [
+        {
+          "id": "c-d6-3-2",
+          "previousId": "d6-3",
+          "title": "The apology arrives as a slideshow",
+          "brief": "The original GIF is gone, but a presentation made from it now exceeds the same limit.",
+          "safe": "Ask the sender for one text-only note",
+          "bold": "Post a compact approved version in the team channel"
+        },
+        {
+          "id": "c-d6-3-3",
+          "previousId": "c-d6-3-2",
+          "title": "The text apology links to the huge file",
+          "brief": "The replacement note goes through, but its link still points to the rejected slideshow.",
+          "safe": "Verify a compact accessible version with the sender",
+          "bold": "Remove the link and publish the approved text only"
+        }
+      ]
+    },
+    {
+      "rootId": "d6-4",
+      "chapters": [
+        {
+          "id": "c-d6-4-2",
+          "previousId": "d6-4",
+          "title": "The loop moves to the travel calendar",
+          "brief": "One of the responders added a calendar invite that sends automatic updates to the other.",
+          "safe": "Check the organizer settings for this series",
+          "bold": "Have both offices use one staffed contact notice"
+        },
+        {
+          "id": "c-d6-4-3",
+          "previousId": "c-d6-4-2",
+          "title": "The travel calendar replies at midnight",
+          "brief": "The suppressed update is still queued for a second shared mailbox.",
+          "safe": "Confirm the pending sends with the mailbox owner",
+          "bold": "Put a single verified note on the travel calendar"
+        }
+      ]
+    },
+    {
+      "rootId": "d6-5",
+      "chapters": [
+        {
+          "id": "c-d6-5-2",
+          "previousId": "d6-5",
+          "title": "The opt-out file is out of date",
+          "brief": "The subscriber wants proof they’re gone, but the spreadsheet being used is yesterday’s export.",
+          "safe": "Verify current membership with the list owner",
+          "bold": "Give the requester a supported removal confirmation"
+        },
+        {
+          "id": "c-d6-5-3",
+          "previousId": "c-d6-5-2",
+          "title": "The public footer still says click here",
+          "brief": "The list is corrected, but the campaign template retains the broken URL.",
+          "safe": "Proof a safe test message before the next send",
+          "bold": "Replace the footer with the staffed preferences address"
+        }
+      ]
+    },
+    {
+      "rootId": "d6-6",
+      "chapters": [
+        {
+          "id": "c-d6-6-2",
+          "previousId": "d6-6",
+          "title": "The canceled room is full",
+          "brief": "The half who kept their invites are sitting in a room now booked by a third team.",
+          "safe": "Reconcile attendee lists through the organizer",
+          "bold": "Move the verified group to an available room"
+        }
+      ]
+    },
+    {
+      "rootId": "d6-7",
+      "chapters": [
+        {
+          "id": "c-d6-7-2",
+          "previousId": "d6-7",
+          "title": "The old team filed a duplicate",
+          "brief": "The new inbox and the old forwarding destination both acted on the same urgent request.",
+          "safe": "Name one owner and merge the references",
+          "bold": "Have the old team read back its current status"
+        }
+      ]
+    },
+    {
+      "rootId": "d6-8",
+      "chapters": [
+        {
+          "id": "c-d6-8-2",
+          "previousId": "d6-8",
+          "title": "The newsletter has one very loyal reader",
+          "brief": "The person who received it now gets all the replies addressed to the supposed group.",
+          "safe": "Verify the correct list alias before resending",
+          "bold": "Move replies to a staffed newsletter inbox"
+        }
+      ]
+    },
+    {
+      "rootId": "d6-9",
+      "chapters": [
+        {
+          "id": "c-d6-9-2",
+          "previousId": "d6-9",
+          "title": "The amended subject kept the old date",
+          "brief": "People forwarded the original mail and ignored the new attachment.",
+          "safe": "Put the verified date in the invitation summary",
+          "bold": "Pin a plain-text correction in the approved channel"
+        }
+      ]
+    },
+    {
+      "rootId": "d6-10",
+      "chapters": [
+        {
+          "id": "c-d6-10-2",
+          "previousId": "d6-10",
+          "title": "The draft is in two scheduled folders",
+          "brief": "The desktop and web clients show separate sends for the same old message.",
+          "safe": "Verify both drafts with the sender before canceling",
+          "bold": "Ask the sender to issue one explicitly approved replacement"
+        }
+      ]
+    },
+    {
+      "rootId": "d7-1",
+      "chapters": [
+        {
+          "id": "c-d7-1-2",
+          "previousId": "d7-1",
+          "title": "The other door now needs a list",
+          "brief": "The escorted route works, but the guard’s list has yesterday’s visitor names.",
+          "safe": "Confirm the day’s access roster with the badge desk",
+          "bold": "Arrange a staffed walk-in escort window"
+        },
+        {
+          "id": "c-d7-1-3",
+          "previousId": "c-d7-1-2",
+          "title": "The reader leaves a second ghost record",
+          "brief": "The reopened lobby reader logs two taps for every accepted badge.",
+          "safe": "Check the reader history against a supervised test",
+          "bold": "Route traffic through the staffed door while the log is checked"
+        },
+        {
+          "id": "c-d7-1-4",
+          "previousId": "c-d7-1-3",
+          "title": "A badge marked temporary won’t expire",
+          "brief": "One visitor badge remains active beyond its approved window.",
+          "safe": "Ask the badge desk to reconcile the temporary badge list",
+          "bold": "Collect and verify all temporary badges at one return desk"
+        },
+        {
+          "id": "c-d7-1-5",
+          "previousId": "c-d7-1-4",
+          "title": "The new door lost the directions",
+          "brief": "The returned lobby route is open, but the printed wayfinding still sends everyone through the escort door.",
+          "safe": "Proof signs at both entrances with reception",
+          "bold": "Station a greeter at the old turn for the arrival rush"
+        }
+      ]
+    },
+    {
+      "rootId": "d7-2",
+      "chapters": [
+        {
+          "id": "c-d7-2-2",
+          "previousId": "d7-2",
+          "title": "The thermostat serves the cupboard",
+          "brief": "The zone map places one sensor in a closet that’s warmer than either team’s desks.",
+          "safe": "Walk the mapped zone with Facilities",
+          "bold": "Give both teams one staffed comfort-report channel"
+        },
+        {
+          "id": "c-d7-2-3",
+          "previousId": "c-d7-2-2",
+          "title": "A committee bought desk thermometers",
+          "brief": "Five desk readings disagree because two devices sit in direct sun.",
+          "safe": "Take readings at comparable spots",
+          "bold": "Map warm and cool seats for temporary moves"
+        },
+        {
+          "id": "c-d7-2-4",
+          "previousId": "c-d7-2-3",
+          "title": "The thermostat has two office hours",
+          "brief": "The same area runs on a different schedule under the cleaning crew’s default.",
+          "safe": "Confirm occupied hours with both occupants and Facilities",
+          "bold": "Move evening work into the checked comfort zone"
+        }
+      ]
+    },
+    {
+      "rootId": "d7-3",
+      "chapters": [
+        {
+          "id": "c-d7-3-2",
+          "previousId": "d7-3",
+          "title": "Nobody can delete the old desk reservation",
+          "brief": "The retired account remains an organizer after its visibility changed.",
+          "safe": "Verify ownership before removing the recurring booking",
+          "bold": "Assign a verified spare desk for the incoming team"
+        },
+        {
+          "id": "c-d7-3-3",
+          "previousId": "c-d7-3-2",
+          "title": "The canceled desk still has a name card",
+          "brief": "The booking is fixed but the welcome cart printed a label for the retired account.",
+          "safe": "Remove the stale label and check the incoming assignment",
+          "bold": "Put a staffed pickup point next to the corrected desk map"
+        }
+      ]
+    },
+    {
+      "rootId": "d7-4",
+      "chapters": [
+        {
+          "id": "c-d7-4-2",
+          "previousId": "d7-4",
+          "title": "The whiteboard has confidential scribbles",
+          "brief": "Returning the board revealed another team’s planning notes behind the clean side.",
+          "safe": "Ask the owner to retrieve or clear their notes",
+          "bold": "Give training a fresh pad for today’s class"
+        },
+        {
+          "id": "c-d7-4-3",
+          "previousId": "c-d7-4-2",
+          "title": "A spare whiteboard won’t go through the lift",
+          "brief": "The facilities replacement fits the room but not the route upstairs.",
+          "safe": "Measure the move route and select the right size",
+          "bold": "Set up wall-safe paper and markers for this session"
+        }
+      ]
+    },
+    {
+      "rootId": "d7-5",
+      "chapters": [
+        {
+          "id": "c-d7-5-2",
+          "previousId": "d7-5",
+          "title": "The backup desk wobbles at standing height",
+          "brief": "The moved equipment is fine, but the replacement desk has a loose foot.",
+          "safe": "Take it out of service and have Facilities inspect it",
+          "bold": "Use a stable sitting-height workstation for the handover"
+        },
+        {
+          "id": "c-d7-5-3",
+          "previousId": "c-d7-5-2",
+          "title": "Someone removed the service tag",
+          "brief": "The original desk is showing available on the shared floor map.",
+          "safe": "Restore the out-of-service tag in both places",
+          "bold": "Move the desk out of the booking pool until signed off"
+        }
+      ]
+    },
+    {
+      "rootId": "d7-6",
+      "chapters": [
+        {
+          "id": "c-d7-6-2",
+          "previousId": "d7-6",
+          "title": "The elevator map names a closed stair",
+          "brief": "People follow the temporary suite sign to an inaccessible staircase.",
+          "safe": "Replace the sign with the verified step-free route",
+          "bold": "Put a greeter in the lobby for the appointment rush"
+        }
+      ]
+    },
+    {
+      "rootId": "d7-7",
+      "chapters": [
+        {
+          "id": "c-d7-7-2",
+          "previousId": "d7-7",
+          "title": "The sponsor went home early",
+          "brief": "The escorted plan is fine until the approved sponsor stops answering.",
+          "safe": "Confirm the alternate sponsor with the badge desk",
+          "bold": "Move the appointment to a staffed visitor room"
+        }
+      ]
+    },
+    {
+      "rootId": "d7-8",
+      "chapters": [
+        {
+          "id": "c-d7-8-2",
+          "previousId": "d7-8",
+          "title": "The lights stay on in the empty corner",
+          "brief": "The new sensitivity keeps the seats lit but triggers from the corridor all evening.",
+          "safe": "Test seated motion without corridor movement",
+          "bold": "Move evening work under a checked manual light"
+        }
+      ]
+    },
+    {
+      "rootId": "d7-9",
+      "chapters": [
+        {
+          "id": "c-d7-9-2",
+          "previousId": "d7-9",
+          "title": "There’s a new stain beside the bucket",
+          "brief": "The first drip is contained, but moisture appeared beyond the marked boundary.",
+          "safe": "Ask Facilities to expand the isolation area and inspect it",
+          "bold": "Relocate nearby work to a clear room until it’s signed off"
+        }
+      ]
+    },
+    {
+      "rootId": "d7-10",
+      "chapters": [
+        {
+          "id": "c-d7-10-2",
+          "previousId": "d7-10",
+          "title": "The recycling poster disagrees with the bins",
+          "brief": "The corrected labels are right, but the large wall diagram is from the previous floor.",
+          "safe": "Have the waste lead verify and replace the diagram",
+          "bold": "Put a staffed sorting cart by the exit for today"
+        }
+      ]
+    },
+    {
+      "rootId": "d8-1",
+      "chapters": [
+        {
+          "id": "c-d8-1-2",
+          "previousId": "d8-1",
+          "title": "The cached login got its own appointment",
+          "brief": "The current account works but the spare desk still presents yesterday’s saved session.",
+          "safe": "Have the user verify the current account on a clean session",
+          "bold": "Keep the verified alternate desk until the old session is cleared"
+        },
+        {
+          "id": "c-d8-1-3",
+          "previousId": "c-d8-1-2",
+          "title": "The printer remembers the old sign-in",
+          "brief": "The workstation is recovered but its print client still reports that the password expired.",
+          "safe": "Refresh the approved print profile with the user present",
+          "bold": "Use the staffed secure-print station for today"
+        },
+        {
+          "id": "c-d8-1-4",
+          "previousId": "c-d8-1-3",
+          "title": "The password reset becomes a training rumor",
+          "brief": "A whole team heard that returning from leave requires a password reset.",
+          "safe": "Ask the desk lead to correct the knowledge article",
+          "bold": "Post a pinned note explaining when recovery is actually needed"
+        },
+        {
+          "id": "c-d8-1-5",
+          "previousId": "c-d8-1-4",
+          "title": "The help desk gets a calendar reminder",
+          "brief": "Someone set a weekly reminder titled RESET EVERYONE before the next return date.",
+          "safe": "Check who owns the reminder and remove the group recurrence",
+          "bold": "Replace it with one verified desk-hours reminder"
+        }
+      ]
+    },
+    {
+      "rootId": "d8-2",
+      "chapters": [
+        {
+          "id": "c-d8-2-2",
+          "previousId": "d8-2",
+          "title": "The mouse setting follows the profile",
+          "brief": "The replacement mouse works on the desk; the wrong direction reappears when the user signs in elsewhere.",
+          "safe": "Review the approved user-level profile setting",
+          "bold": "Use the known-good profile on the loaner"
+        },
+        {
+          "id": "c-d8-2-3",
+          "previousId": "c-d8-2-2",
+          "title": "The trackball has its own driver note",
+          "brief": "The documentation labels horizontal scrolling an accessibility preference for this user.",
+          "safe": "Confirm the actual preference with the user",
+          "bold": "Give the user a tested alternate device without changing other settings"
+        },
+        {
+          "id": "c-d8-2-4",
+          "previousId": "c-d8-2-3",
+          "title": "The spare trackball has a left-handed preset",
+          "brief": "The new device scrolls normally but swaps the primary buttons.",
+          "safe": "Confirm the user’s expected buttons and test both",
+          "bold": "Send the checked older spare with its profile card"
+        }
+      ]
+    },
+    {
+      "rootId": "d8-3",
+      "chapters": [
+        {
+          "id": "c-d8-3-2",
+          "previousId": "d8-3",
+          "title": "The loaner reports nine percent",
+          "brief": "Another laptop has a similar frozen reading, but its runtime differs in a short verified test.",
+          "safe": "Compare diagnostics and record the actual battery behavior",
+          "bold": "Keep the affected users at staffed powered desks"
+        },
+        {
+          "id": "c-d8-3-3",
+          "previousId": "c-d8-3-2",
+          "title": "The battery report includes a retired dock",
+          "brief": "Two inventory sheets group different batteries under the same old dock label.",
+          "safe": "Check the actual device and dock records together",
+          "bold": "Issue a checked charger from the staffed desk for the afternoon"
+        }
+      ]
+    },
+    {
+      "rootId": "d8-4",
+      "chapters": [
+        {
+          "id": "c-d8-4-2",
+          "previousId": "d8-4",
+          "title": "Payroll opens, export crashes",
+          "brief": "The alternate workstation runs the main client but stops as soon as it saves the summary.",
+          "safe": "Verify the client export with an approved sample",
+          "bold": "Have the payroll owner run the export from the checked spare"
+        },
+        {
+          "id": "c-d8-4-3",
+          "previousId": "c-d8-4-2",
+          "title": "The export appears with tomorrow’s name",
+          "brief": "The verified export saved under the next processing date.",
+          "safe": "Check the selected business date and file naming rule",
+          "bold": "Have Payroll review and sign off one correctly labeled export"
+        }
+      ]
+    },
+    {
+      "rootId": "d8-5",
+      "chapters": [
+        {
+          "id": "c-d8-5-2",
+          "previousId": "d8-5",
+          "title": "The right monitor only works on Tuesdays",
+          "brief": "A desk note says the second screen works when the backup cable is used.",
+          "safe": "Test each dock output against the marked spare cable",
+          "bold": "Move the user to the two-screen seat that passed a test"
+        },
+        {
+          "id": "c-d8-5-3",
+          "previousId": "c-d8-5-2",
+          "title": "A spare screen arrives without a stand",
+          "brief": "Stores found a compatible replacement, but its stand is on a different work order.",
+          "safe": "Match the parts against the approved equipment list",
+          "bold": "Keep the checked alternate desk until the full kit arrives"
+        }
+      ]
+    },
+    {
+      "rootId": "d8-6",
+      "chapters": [
+        {
+          "id": "c-d8-6-2",
+          "previousId": "d8-6",
+          "title": "The museum reader needs a modern cable",
+          "brief": "The approved replacement application can read the file, but the old connector does not fit the loaner.",
+          "safe": "Verify an approved adapter and test with reference media",
+          "bold": "Arrange a controlled read at the supported archive station"
+        }
+      ]
+    },
+    {
+      "rootId": "d8-7",
+      "chapters": [
+        {
+          "id": "c-d8-7-2",
+          "previousId": "d8-7",
+          "title": "The login screen has different keys",
+          "brief": "The corrected layout works in applications. It changes again on the sign-in screen.",
+          "safe": "Check the approved defaults on both screens",
+          "bold": "Have the user sign in at the verified alternate workstation"
+        }
+      ]
+    },
+    {
+      "rootId": "d8-8",
+      "chapters": [
+        {
+          "id": "c-d8-8-2",
+          "previousId": "d8-8",
+          "title": "The dated export has no manifest",
+          "brief": "A correct timestamp still doesn’t prove which rows were included.",
+          "safe": "Compare the export against an approved count and manifest",
+          "bold": "Generate a fresh verified snapshot with the owner"
+        }
+      ]
+    },
+    {
+      "rootId": "d8-9",
+      "chapters": [
+        {
+          "id": "c-d8-9-2",
+          "previousId": "d8-9",
+          "title": "The old shortcut opens the staging app",
+          "brief": "The restored icon uses a name identical to the one in the deployment guide, but targets a different environment.",
+          "safe": "Verify the approved desktop target before distributing it",
+          "bold": "Direct the team to the known production launcher"
+        }
+      ]
+    },
+    {
+      "rootId": "d8-10",
+      "chapters": [
+        {
+          "id": "c-d8-10-2",
+          "previousId": "d8-10",
+          "title": "Nobody has a vacation reply",
+          "brief": "A second intake rule announces a response time from the retired queue.",
+          "safe": "Ask the service owner to verify replies from a test ticket",
+          "bold": "Route current requests through the documented desk inbox"
+        }
+      ]
+    },
+    {
+      "rootId": "d9-1",
+      "chapters": [
+        {
+          "id": "c-d9-1-2",
+          "previousId": "d9-1",
+          "title": "The new org chart has old extensions",
+          "brief": "The corrected diagram names the right leads but sends calls to their previous desks.",
+          "safe": "Confirm contact details against the verified directory",
+          "bold": "Distribute a small corrected contact card"
+        },
+        {
+          "id": "c-d9-1-3",
+          "previousId": "c-d9-1-2",
+          "title": "The contact card became a slide",
+          "brief": "A trainer pasted a screenshot into the deck, so contact changes won’t reach the slide.",
+          "safe": "Replace the screenshot with a link to the live directory",
+          "bold": "Put a verified one-time insert in the printed packet"
+        },
+        {
+          "id": "c-d9-1-4",
+          "previousId": "c-d9-1-3",
+          "title": "The chart has two acting leads",
+          "brief": "The attachment and the directory disagree on who covers next week.",
+          "safe": "Ask People Ops to confirm the acting dates",
+          "bold": "Give the cohort the staffed team contact until confirmed"
+        },
+        {
+          "id": "c-d9-1-5",
+          "previousId": "c-d9-1-4",
+          "title": "The directory owner needs a correction form",
+          "brief": "People Ops wants a workflow that doesn’t wait for someone’s next orientation to find stale names.",
+          "safe": "Add the verified owner and review date to the guide",
+          "bold": "Set a staffed verification slot before the next cohort arrives"
+        }
+      ]
+    },
+    {
+      "rootId": "d9-2",
+      "chapters": [
+        {
+          "id": "c-d9-2-2",
+          "previousId": "d9-2",
+          "title": "Welcome kits no longer have keys",
+          "brief": "The corrected kits are on the cart, but one room key is still in the unlabeled box.",
+          "safe": "Check kit contents against the issued-items list",
+          "bold": "Have reception distribute keys separately on check-in"
+        },
+        {
+          "id": "c-d9-2-3",
+          "previousId": "c-d9-2-2",
+          "title": "The wrong mug has a return address",
+          "brief": "Someone matched the mug to a different floor which has already sent a replacement.",
+          "safe": "Return it to the verified owner and close the duplicate",
+          "bold": "Create one small staffed lost-property pickup point"
+        },
+        {
+          "id": "c-d9-2-4",
+          "previousId": "c-d9-2-3",
+          "title": "The pickup bin has identical labels",
+          "brief": "The recovered kits sit in bins named New Starter A even though the names differ.",
+          "safe": "Reconcile the issued kits with the staffed roster",
+          "bold": "Have People Ops hand out each verified kit at check-in"
+        }
+      ]
+    },
+    {
+      "rootId": "d9-3",
+      "chapters": [
+        {
+          "id": "c-d9-3-2",
+          "previousId": "d9-3",
+          "title": "The current invite links to last year’s survey",
+          "brief": "New hires can join the right session, but the last slide still has a stale feedback link.",
+          "safe": "Proof the whole deck’s links with a test attendee",
+          "bold": "Post the verified survey in the session chat"
+        },
+        {
+          "id": "c-d9-3-3",
+          "previousId": "c-d9-3-2",
+          "title": "The expired survey is still the QR code",
+          "brief": "The chat has the correct survey, but the printed takeaway links to the older one.",
+          "safe": "Scan the new proof with the orientation lead",
+          "bold": "Use a readable short address on a replacement card"
+        }
+      ]
+    },
+    {
+      "rootId": "d9-4",
+      "chapters": [
+        {
+          "id": "c-d9-4-2",
+          "previousId": "d9-4",
+          "title": "Both names are still on the desk phone",
+          "brief": "The seating problem is fixed but the extension directory retained both assignments.",
+          "safe": "Confirm the extension owner before changing the directory",
+          "bold": "Give both hires the correct temporary contact details"
+        },
+        {
+          "id": "c-d9-4-3",
+          "previousId": "c-d9-4-2",
+          "title": "A badge map has the old seating plan",
+          "brief": "An evacuation handout directs each hire to the first assigned seat.",
+          "safe": "Replace the verified floor plan in both packets",
+          "bold": "Have the onboarding lead point out the actual route in person"
+        }
+      ]
+    },
+    {
+      "rootId": "d9-5",
+      "chapters": [
+        {
+          "id": "c-d9-5-2",
+          "previousId": "d9-5",
+          "title": "The step-free room has a low table only",
+          "brief": "The room is accessible but the assigned working surface doesn’t meet the session’s needs.",
+          "safe": "Ask the accessibility lead to verify the setup with the attendee",
+          "bold": "Use the checked alternate training room"
+        },
+        {
+          "id": "c-d9-5-3",
+          "previousId": "c-d9-5-2",
+          "title": "The old room assignment is in the calendar",
+          "brief": "People follow the copied calendar address instead of the new directions.",
+          "safe": "Update the source invite and verify the address",
+          "bold": "Place a greeter at the old door to redirect the group"
+        }
+      ]
+    },
+    {
+      "rootId": "d9-6",
+      "chapters": [
+        {
+          "id": "c-d9-6-2",
+          "previousId": "d9-6",
+          "title": "The captions call Dev Dave",
+          "brief": "Captions are loaded, but several proper names and one important term are wrong.",
+          "safe": "Correct the caption file and review the affected segment",
+          "bold": "Provide a verified transcript with the lesson"
+        }
+      ]
+    },
+    {
+      "rootId": "d9-7",
+      "chapters": [
+        {
+          "id": "c-d9-7-2",
+          "previousId": "d9-7",
+          "title": "The reminders still use office time",
+          "brief": "The corrected invite is right in both zones; a separately scheduled reminder is not.",
+          "safe": "Correct the reminder template and send a verified example",
+          "bold": "Direct everyone to the current calendar entry only"
+        }
+      ]
+    },
+    {
+      "rootId": "d9-8",
+      "chapters": [
+        {
+          "id": "c-d9-8-2",
+          "previousId": "d9-8",
+          "title": "The fixed paperwork link needs a desk code",
+          "brief": "The working page asks for a field new hires haven’t been issued yet.",
+          "safe": "Have People Ops confirm the expected fields in a test account",
+          "bold": "Set up a supported manual intake at orientation"
+        }
+      ]
+    },
+    {
+      "rootId": "d9-9",
+      "chapters": [
+        {
+          "id": "c-d9-9-2",
+          "previousId": "d9-9",
+          "title": "The replacement buddy has four buddies",
+          "brief": "One person was assigned all the coverage while the original buddies are out.",
+          "safe": "Split coverage with the verified buddy roster",
+          "bold": "Run one staffed group question slot this afternoon"
+        }
+      ]
+    },
+    {
+      "rootId": "d9-10",
+      "chapters": [
+        {
+          "id": "c-d9-10-2",
+          "previousId": "d9-10",
+          "title": "The photo now appears on the welcome slide",
+          "brief": "Someone added last session’s group photo before checking who agreed to share it.",
+          "safe": "Have the organizer confirm the recorded permissions",
+          "bold": "Use a neutral welcome graphic until reviewed"
+        }
+      ]
+    },
+    {
+      "rootId": "d10-1",
+      "chapters": [
+        {
+          "id": "c-d10-1-2",
+          "previousId": "d10-1",
+          "title": "The monitor has a duplicate in another folder",
+          "brief": "The obsolete watch is quiet, but a copy under “Weekend” still pages for the retired service.",
+          "safe": "Verify the retired targets against the monitor inventory",
+          "bold": "Route the duplicate to a staffed review queue"
+        },
+        {
+          "id": "c-d10-1-3",
+          "previousId": "c-d10-1-2",
+          "title": "The duplicate has an enthusiastic subscriber",
+          "brief": "A team still opens the monitor dashboard every morning and called the missing graph an outage.",
+          "safe": "Confirm the real replacement signal with the dashboard owner",
+          "bold": "Add a verified note and link next to the old tile"
+        },
+        {
+          "id": "c-d10-1-4",
+          "previousId": "c-d10-1-3",
+          "title": "A dormant alert got copied into a template",
+          "brief": "New monitors inherit the stale check from a shared template.",
+          "safe": "Review and remove the retired check from the approved template",
+          "bold": "Use a verified clean template for the next rollout"
+        },
+        {
+          "id": "c-d10-1-5",
+          "previousId": "c-d10-1-4",
+          "title": "The retired dashboard wins a quality award",
+          "brief": "A report credits the silent old monitor for a flawless week and ignores the actual service.",
+          "safe": "Verify the report’s source and recalculate the week",
+          "bold": "Give the desk a corrected scorecard with a provenance note"
+        }
+      ]
+    },
+    {
+      "rootId": "d10-2",
+      "chapters": [
+        {
+          "id": "c-d10-2-2",
+          "previousId": "d10-2",
+          "title": "The status page can’t find its editor",
+          "brief": "The timestamped correction exists but the usual owner is still marked as away.",
+          "safe": "Check the status-page publishing handoff",
+          "bold": "Ask the designated backup to publish the verified note"
+        },
+        {
+          "id": "c-d10-2-3",
+          "previousId": "c-d10-2-2",
+          "title": "The banner says red in a healthy color",
+          "brief": "Only the banner wording was corrected; the incident badge still reads active.",
+          "safe": "Check all public surfaces against the verified incident state",
+          "bold": "Publish a short corrected status notice on the approved channel"
+        },
+        {
+          "id": "c-d10-2-4",
+          "previousId": "c-d10-2-3",
+          "title": "The public note has no next update",
+          "brief": "The corrected banner is clear, but readers can’t tell if more work is planned.",
+          "safe": "Confirm and include the next update time with the owner",
+          "bold": "Publish a closure notice if the owner verifies recovery"
+        }
+      ]
+    },
+    {
+      "rootId": "d10-3",
+      "chapters": [
+        {
+          "id": "c-d10-3-2",
+          "previousId": "d10-3",
+          "title": "One duplicate contains the real report",
+          "brief": "A grouped ticket has an attachment that none of the others carry.",
+          "safe": "Review the grouped samples and attach the unique evidence",
+          "bold": "Ask the reporter to confirm it against the primary ticket"
+        },
+        {
+          "id": "c-d10-3-3",
+          "previousId": "c-d10-3-2",
+          "title": "A reporter cannot find the primary ticket",
+          "brief": "The requester followed a duplicate ID and sees no status after the merge.",
+          "safe": "Link the duplicate to the verified primary case",
+          "bold": "Have the desk send the reporter one approved status note"
+        }
+      ]
+    },
+    {
+      "rootId": "d10-4",
+      "chapters": [
+        {
+          "id": "c-d10-4-2",
+          "previousId": "d10-4",
+          "title": "The clearer screenshot has the wrong clock",
+          "brief": "The text is readable now, but its timestamp doesn’t match the event window.",
+          "safe": "Reconcile the screenshot clock with the incident log",
+          "bold": "Ask the reporter for a current reproduction and verified time"
+        },
+        {
+          "id": "c-d10-4-3",
+          "previousId": "c-d10-4-2",
+          "title": "The alert words appeared in a different app",
+          "brief": "A second screenshot shows the same error in another client.",
+          "safe": "Compare the two reports against shared service events",
+          "bold": "Request a verified fresh report from one known-good client"
+        }
+      ]
+    },
+    {
+      "rootId": "d10-5",
+      "chapters": [
+        {
+          "id": "c-d10-5-2",
+          "previousId": "d10-5",
+          "title": "The operator remembers a different rollback",
+          "brief": "Two handoff notes name different revisions as the one that worked.",
+          "safe": "Check the approved change record against the running version",
+          "bold": "Have the operator validate a written readback"
+        },
+        {
+          "id": "c-d10-5-3",
+          "previousId": "c-d10-5-2",
+          "title": "The corrected rollback has no safe window",
+          "brief": "The new note is accurate but overlaps an unrelated scheduled change.",
+          "safe": "Confirm dependencies and the approved change window",
+          "bold": "Route the verified plan to the on-call shift lead"
+        }
+      ]
+    },
+    {
+      "rootId": "d10-6",
+      "chapters": [
+        {
+          "id": "c-d10-6-2",
+          "previousId": "d10-6",
+          "title": "A fourth title on the executive slide",
+          "brief": "The merged incident is now called something else in the management briefing.",
+          "safe": "Add known aliases to the single incident record",
+          "bold": "Give leadership the verified case ID and summary"
+        }
+      ]
+    },
+    {
+      "rootId": "d10-7",
+      "chapters": [
+        {
+          "id": "c-d10-7-2",
+          "previousId": "d10-7",
+          "title": "The weekend fallback is out of date",
+          "brief": "The roster now has people on it, but the backup number belongs to the old desk.",
+          "safe": "Confirm coverage via the approved on-call directory",
+          "bold": "Use the verified alternate escalation channel for tonight"
+        }
+      ]
+    },
+    {
+      "rootId": "d10-8",
+      "chapters": [
+        {
+          "id": "c-d10-8-2",
+          "previousId": "d10-8",
+          "title": "A third team found the quiet window",
+          "brief": "The resolved scheduling conflict exposed a separate approved change in the same slot.",
+          "safe": "Compare dependencies with the three owners",
+          "bold": "Reschedule one change to a verified open window"
+        }
+      ]
+    },
+    {
+      "rootId": "d10-9",
+      "chapters": [
+        {
+          "id": "c-d10-9-2",
+          "previousId": "d10-9",
+          "title": "The all-clear lives on a poster",
+          "brief": "Remote users still see yesterday’s recovery notice on the room screen.",
+          "safe": "Update the displayed status after the cross-site check",
+          "bold": "Label the verified recovery state at the support desk"
+        }
+      ]
+    },
+    {
+      "rootId": "d10-10",
+      "chapters": [
+        {
+          "id": "c-d10-10-2",
+          "previousId": "d10-10",
+          "title": "The handover got copied with the old owner",
+          "brief": "The next shift has useful notes, but every entry says the departed shift owns it.",
+          "safe": "Assign each active issue to the verified next owner",
+          "bold": "Walk through the three urgent items with the incoming lead"
+        }
+      ]
+    }
+  ]
+}

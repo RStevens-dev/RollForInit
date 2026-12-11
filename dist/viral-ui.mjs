@@ -1,19 +1,20 @@
+import {linkedTicket,linkedChoices} from './ticket-chains.mjs?v=p4-1';
 import {officeContext,localSetting,fridaySetting,timeAwareBrief} from './office-clock.mjs?v=office-story-1';
 import {wildTicket,wildcardChoice} from './wild-tickets.mjs?v=office-story-1';
 import {classicTrialId,dealTrial,trialCard} from './trial-bank.mjs?v=one-trial-1';
-import {currentRules,formattedShiftCode} from './probation.mjs?v=office-story-1';
-import {slotState} from './shift-saves.mjs?v=office-story-1';
+import {currentRules,formattedShiftCode} from './probation.mjs?v=p4-1';
+import {slotState} from './shift-saves.mjs?v=p4-1';
 import {deskFocus} from './desk-status.mjs?v=next-shift-1';
 import {printerBrief,printerChoice} from './printer-trial.mjs?v=office-story-1';
-import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=office-story-1';
+import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=p4-1';
 import {award,packs} from './viral-content.mjs';
-import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs?v=office-story-1';
-import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=office-story-1';
+import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs?v=p4-1';
+import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=p4-1';
 import {canMakeClip,makeCard,makeClip,saveBlob,shareLink} from './share-media.mjs?v=hiring-desk-1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const ticketById=new Map(allTickets.map(x=>[x.id,x]));
-const findTicket=id=>ticketById.get(id)??trialCard(id)??wildTicket(id);
+const findTicket=id=>ticketById.get(id)??trialCard(id)??wildTicket(id)??linkedTicket(id);
 const briefFor=(config,t)=>timeAwareBrief(config,t,config.mode==='trial'&&t.id===classicTrialId?printerBrief:t.brief);
 const via=s=>decodeChallenge((String(s).match(/#c=[A-Za-z0-9_-]+/)??[])[0]);
 const score=r=>r.points+' PTS · '+r.trust+' TRUST · '+r.heat+' HEAT';
@@ -86,7 +87,7 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
   const t=findTicket(run.deck[c.scene]);
   if(!t){show('Poll unavailable','<p>This ticket is not in the linked shift.</p>');return;}
   const printer=c.mode==='trial'&&t.id===classicTrialId;
-  const actions=approaches.map((a,i)=>wildcardChoice(t,a.id)?.action??(printer?printerChoice(a.id).action:[t.safe,t.bold,'Hand off to '+t.lead][i]));
+  const actions=approaches.map((a,i)=>(wildcardChoice(t,a.id)??linkedChoices(t,a.id))?.action??(printer?printerChoice(a.id).action:[t.safe,t.bold,'Hand off to '+t.lead][i]));
   show('What would you do?','<p><strong>'+esc(t.title)+'</strong> · '+esc(briefFor(c,t))+'</p>'+
    (c.vote?'<p class="result">This reply voted: '+esc(actions[approaches.findIndex(a=>a.id===c.vote)])+'</p>':'<div class="share-stack">'+approaches.map((a,i)=>'<button data-vote="'+a.id+'">'+esc(actions[i])+'</button>').join('')+'</div>')+
    (c.moves?'<details><summary>Reveal the sender’s decision and result</summary><p>'+esc((()=>{try{const e=receiptRun(c,c.moves).entries[c.scene];return e?e.action+' · Rolled '+e.face+' · '+e.label:'Not yet played.';}catch{return 'Not available.';}})())+'</p></details>':'')+
@@ -202,7 +203,7 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
  }
  window.addEventListener('hashchange',acceptDirect);
  acceptDirect();
- return {sharePanel,compare,startScheduled,startFull:trialIntro=>begin({rules:currentRules,wild:true,setting:localSetting(),trialIntro}),startCode:config=>begin(config),trialReplayLink:run=>urlFor(run.config),spectator(){
+ return {sharePanel,compare,startScheduled,startFull:trialIntro=>begin({rules:currentRules,wild:true,chains:true,setting:localSetting(),trialIntro}),startCode:config=>begin(config),trialReplayLink:run=>urlFor(run.config),spectator(){
   const on=document.documentElement.classList.toggle('spectator');
   document.querySelectorAll('[data-act="spectator"]').forEach(x=>x.setAttribute('aria-pressed',String(on)));
  }};

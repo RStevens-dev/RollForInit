@@ -1,5 +1,6 @@
+import {linkedTicket,linkedChoices} from './ticket-chains.mjs?v=p4-1';
 import {wildTicket,wildcardOutcome} from './wild-tickets.mjs?v=office-story-1';
-import {probationState,comicFailure,currentRules} from './probation.mjs?v=office-story-1';
+import {probationState,comicFailure,currentRules} from './probation.mjs?v=p4-1';
 import {printerOutcome} from './printer-trial.mjs?v=office-story-1';
 import {classicTrialId,trialCard,alternateTrialOutcome} from './trial-bank.mjs?v=trial-tickets-1';
 import {bank} from './shift-bank.mjs';
@@ -46,7 +47,7 @@ export function route(seed) {
 export const seededFace=(seed,slot)=>1+Math.floor(rng('d20:'+seed.toUpperCase()+':'+slot)()*20);
 export const allTickets=Object.freeze([...bank,...extraTickets]);
 const byId=new Map(allTickets.map(t=>[t.id,t]));
-const lookup=id=>byId.get(id)??trialCard(id)??wildTicket(id);
+const lookup=id=>byId.get(id)??trialCard(id)??wildTicket(id)??linkedTicket(id);
 export const currentTicket=run=>run.ended?undefined:lookup(run.deck[run.entries.length]);
 export function createShift(seed=makeSeed()) {
  if(!validSeed(seed))throw Error('Invalid shift code');
@@ -88,7 +89,7 @@ function resolveFace(run,id,assist,face){
   points=0;heat=id==='bold'?4:2;trust=0;
  }
  if(face===20)points++;
- const action=id==='careful'?t.safe:id==='bold'?t.bold:'Hand off to '+t.lead;
+ const action=linkedChoices(t,id)?.action??(id==='careful'?t.safe:id==='bold'?t.bold:'Hand off to '+t.lead);
  let entry={id:t.id,title:t.title,action,approach:id,face,bonus,total,target:t.difficulty,label,summary,points,heat,trust,assist,closed:hit&&id!=='handoff'};
  if(wildTicket(t.id))entry=wildcardOutcome(t,entry);
  else if(run.config?.mode==='trial'&&t.id===classicTrialId)entry=printerOutcome(entry);
