@@ -1,3 +1,4 @@
+import {makeTicketRepro,readTicketRepro} from './ticket-repro.mjs';
 import {acceptsDeskCode,libraryTicketHash,qaReport} from './qa-mode.mjs';
 import {ticketBrief,ticketOptions} from './ticket-options.mjs';
 import {visitorBadgeKey,isInterview,awardVisitorBadge,retireTrialOffer,readVisitorBadge,badgeTicketLimit,badgeReturned,recordBadgeRoll,badgeReturnMatches,returnStory} from './visitor-badge.mjs';
@@ -367,9 +368,27 @@ function loadQAScenario(next){
  phase='ticket';move=null;help=false;armed=null;
  testCheckpoint=null;lastDeskAward='';setForce(null);updateCount();render();focusHeading();
 }
+function copyRepro(target,status){
+ let code;
+ try{code=makeTicketRepro({
+  run,phase,move,help,armed,desk,forcedFace,
+  badge:testSession?qaLab?.badge:visitorBadge,
+  diceProgress:testSession?qaLab?.dice:diceProgress,
+  appearance:{style:deskStyle,die:theme.id,simple:lightweight,skipMotion}
+ });}catch{status.textContent='Couldn’t create a repro code for this ticket.';return;}
+ target.hidden=false;target.value=code;
+ if(navigator.clipboard?.writeText){
+  navigator.clipboard.writeText(code).then(()=>{status.textContent='Repro code copied. Paste it into your bug report.';},()=>showReproText(target,status,code));
+ }else showReproText(target,status,code);
+}
+function showReproText(target,status,code){
+ target.hidden=false;target.value=code;target.focus();target.select();
+ status.textContent='Repro code selected. Use your device’s copy command.';
+}
 function requestQA(){
  if(testSession)return openQA();
- show('Ticket utilities','<form id="qaUnlock"><label for="deskCode">Desk code</label><input id="deskCode" type="text" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="48"><div class="action-bar"><button type="submit">Open utilities</button></div><p id="qaError" class="error" role="status"></p></form>');
+ show('Ticket menu','<div class="action-bar"><button type="button" id="ticketCopyRepro">Copy repro</button></div><p>Copies this shift’s ticket state and display settings. It does not include other saves or account details.</p><textarea id="ticketReproText" aria-label="Repro code to copy" readonly rows="3" hidden></textarea><p id="ticketReproStatus" role="status"></p><form id="qaUnlock"><label for="deskCode">Desk code</label><input id="deskCode" type="text" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="48"><div class="action-bar"><button type="submit">Open utilities</button></div><p id="qaError" class="error" role="status"></p></form>');
+ $('ticketCopyRepro').onclick=()=>copyRepro($('ticketReproText'),$('ticketReproStatus'));
  const field=$('deskCode');
  field.focus();
  $('qaUnlock').onsubmit=e=>{
@@ -388,7 +407,7 @@ function resetTest(){
 }
 function startTest(){
  if(testSession)return;
- testSession={run,phase,move,help,shown,armed,desk,lastDeskAward};
+ testSession={run,phase,move,help,shown,armed,desk,lastDeskAward,deskStyle,theme,lightweight,skipMotion};
  // Only the sandbox mutates the copied run or inventory. Nothing survives reload.
  run=structuredClone(run);desk=cleanDesk(desk);testCheckpoint=null;qaLab=null;
  testPanel.hidden=false;
@@ -399,8 +418,9 @@ function startTest(){
 function exitTest(){
  if(!testSession)return;
  if(testPanel.open)testPanel.close();
- ({run,phase,move,help,shown,armed,desk,lastDeskAward}=testSession);testSession=null;testCheckpoint=null;qaLab=null;
+ ({run,phase,move,help,shown,armed,desk,lastDeskAward,deskStyle,theme,lightweight,skipMotion}=testSession);testSession=null;testCheckpoint=null;qaLab=null;
  testPanel.hidden=true;
+ document.documentElement.dataset.deskStyle=deskStyle;paintTheme();
  setForce(null);
  sidebar.inert=false;menu.disabled=false;
  box.hidden=!shown;board.hidden=shown;syncNavigation(shown);controls();render();
@@ -416,6 +436,23 @@ $('retryTestTicket').onclick=()=>{
  testPanel.close();
  ({run,move,help,armed,desk,lastDeskAward,qaLab}=testCheckpoint);
  testCheckpoint=null;phase='ticket';setForce(null);updateCount();render();focusHeading();
+};
+$('qaCopyRepro').onclick=()=>copyRepro($('qaReproInput'),$('qaReproCopyStatus'));
+$('qaLoadRepro').onsubmit=e=>{
+ e.preventDefault();
+ if(!testSession)return;
+ const input=$('qaReproInput'),status=$('qaReproError');
+ let snapshot;
+ try{snapshot=readTicketRepro(input.value);}
+ catch{input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby','qaReproError');
+  status.textContent='That repro code is invalid or uses an unsupported version.';input.focus();return;}
+ input.value='';status.textContent='';input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby');
+ testPanel.close();
+ ({run,phase,move,help,armed,desk,lab:qaLab}=snapshot);
+ const {style,die,simple,skipMotion:skip}=snapshot.appearance;
+ deskStyle=style;theme=diceFinishes[die];lightweight=simple;skipMotion=skip;
+ document.documentElement.dataset.deskStyle=deskStyle;paintTheme();
+ testCheckpoint=null;lastDeskAward='';setForce(snapshot.forcedFace);updateCount();render();focusHeading();
 };
 $('copyQAReport').onclick=async()=>{
  const report=$('qaReport');
@@ -477,7 +514,7 @@ $('logbook').onclick=()=>{const r=run??saved?.run,waiting=office.pending.length;
  show('Shift log',(waiting?'<p>'+waiting+' case'+(waiting===1?'':'s')+' waiting in your follow-up queue.</p>':'')+
  (r?(r.config.mode==='trial'?'':'<p>'+(r.config.carry?'Fresh-desk code ':'Shift code ')+'<code>'+formattedShiftCode(r)+'</code></p>')+log(r,deskFocus(r,saved?.phase)==='after-shift'):'<p>Clock in to start your incident record.</p>'));};
 function icon(name){return '<svg class="icon" aria-hidden="true"><use href="#i-'+name+'"/></svg>';}
-function die(face='?',framed=false){
+function die(face='?',framed=false,interactive=false){
  const mesh=settledDie(face==='?'?20:face,60,60,56);
  const polygons=mesh.map(f=>{
   const main=f.normal[2]>.99;
@@ -487,7 +524,9 @@ function die(face='?',framed=false){
   const texture=lightweight?'':projectedTexture(theme.texture,f.number,f.screen).map(mark=>'<line stroke="'+mark.color+'" stroke-width="'+mark.width+'" stroke-linecap="round" x1="'+mark.from[0]+'" y1="'+mark.from[1]+'" x2="'+mark.to[0]+'" y2="'+mark.to[1]+'"/>').join('');
   return '<polygon points="'+vertices+'" class="die-'+facet+'"/>'+texture+(main?'<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central">'+face+'</text>':'');
  }).join('');
- return '<div class="dice-tray" '+(face==='?'||framed?'aria-hidden="true"':'role="img" aria-label="D20 rolled '+face+'"')+'><div class="dice-viewport"><svg class="die3" viewBox="0 0 120 120" aria-hidden="true">'+polygons+'</svg></div>'+(framed?'':'<div class="die-caption">'+(face==='?'?'Ready to roll':'d20 · '+face)+'</div>')+'</div>';
+ const tag=interactive?'span':'div';
+ const tray='<'+tag+' class="dice-tray" '+(face==='?'||framed?'aria-hidden="true"':'role="img" aria-label="D20 rolled '+face+'"')+'><'+tag+' class="dice-viewport"><svg class="die3" viewBox="0 0 120 120" aria-hidden="true">'+polygons+'</svg></'+tag+'>'+(framed?'':'<'+tag+' class="die-caption">'+(face==='?'?(interactive&&!move?'Choose a response':'Roll d20'):'d20 · '+face)+'</'+tag+'>')+'</'+tag+'>';
+ return interactive?'<button type="button" class="roll-die physical-tray" data-act="roll" aria-label="Roll d20" '+(!move?'disabled':'')+'>'+tray+'</button>':tray;
 }
 function rollStage(entry,cue){
  const erased=cue.cleared?'<span class="erase-record" aria-hidden="true"><span>HR FILE</span><span class="erase-marks">'+('× '.repeat(cue.cleared)).trim()+'</span></span>':'';
@@ -608,8 +647,8 @@ function styleScene(){
  const palette=liveDieTheme();
  for(const [key,value] of Object.entries({ink:palette.foreground,base:palette.background,edge:palette.edge}))article.style.setProperty('--desk-die-'+key,value);
  const stage=article.querySelector('.stage');
- const tray=stage.querySelector(phase==='result'?'.throw-stage':'.briefing>.dice-tray');
- tray.classList.add('physical-tray');
+ const tray=stage.querySelector('.throw-stage');
+ tray?.classList.add('physical-tray');
  const screen=document.createElement('div');
  screen.className='crt-screen-content';
  configureScreen(screen);
@@ -625,6 +664,7 @@ function styleScene(){
  const props=held.map((id,i)=>'<button type="button" class="desk-prop" data-desk-item="'+id+'" aria-label="'+esc(items[id].name)+'" style="--prop-x:'+([8,87,20,75,3,94][i])+'%;--prop-y:'+([0,0,34,34,61,61][i])+'px">'+deskImage(id)+'</button>').join('');
  article.insertAdjacentHTML('beforeend',row+(props?'<div class="desk-props">'+props+'</div>':''));
 }
+function callStatus(){return help?'On this roll':run.help?run.help+' left':'No calls left';}
 function ticketRef(text){
  return '<button type="button" class="tag ticket-ref" data-act="ticketUtilities" aria-label="'+esc(text)+' · Ticket details">'+esc(text)+'</button>';
 }
@@ -663,22 +703,21 @@ function render(){
  const printer=run.config?.mode==='trial'&&t.id===classicTrialId;
  const callback=openingBrief(run),context=officeContext(run.config,t,index),followUp=sceneFollowUp(run),linked=linkedUpdate(run,t);
  const lead=printer?printerLead:run.config?.mode==='trial'?'Dev: Read the ticket, pick one response, then roll. If you need me, call before you roll.':!callback&&run.config?.intro&&index===0?run.config.intro:line;
- box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading">'+ticketRef('Ticket '+(index+1)+' of '+run.deck.length+' / '+(t.id===galaxyTicketId?'Career ticket 37 · ':'')+t.desk)+'<h2 tabindex="-1">'+esc(t.title)+'</h2></div>'+die()+'<div class="brief-copy"><p class="ticket-description">'+esc(timeAwareBrief(run.config,t,ticketBrief(t,run.config)))+'</p>'+
+ box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading">'+ticketRef('Ticket '+(index+1)+' of '+run.deck.length+' / '+(t.id===galaxyTicketId?'Career ticket 37 · ':'')+t.desk)+'<h2 tabindex="-1">'+esc(t.title)+'</h2></div><div class="brief-copy"><p class="ticket-description">'+esc(timeAwareBrief(run.config,t,ticketBrief(t,run.config)))+'</p>'+
  (debt?'<p class="desk-note"><strong>Follow-up:</strong> '+esc(debtLine(debt))+' A bold fix brings extra scrutiny.</p>':'')+
- (context?'<p class="office-context"><strong>'+esc(context.label)+'</strong> '+esc(context.line)+'</p>'+
- '<details class="phone-office-context"><summary>'+esc(context.label)+'<span class="sr-only"> office context</span></summary><p>'+esc(context.line)+'</p></details>':'')+
+ (context?'<details class="ticket-context"><summary>'+esc(context.label)+'<span class="sr-only"> office context</span></summary><p>'+esc(context.line)+'</p></details>':'')+
  (linked?'<div class="lead-callback linked-ticket"><strong>'+esc(linked.label)+': '+esc(linked.previousTitle)+'</strong><p>'+esc(edited?.callback??linked.line)+'</p><details><summary>Your earlier choice</summary><p>'+esc(linked.previousAction)+'</p></details></div>':'')+
  (followUp?'<p class="lead-callback"><strong>'+esc(followUp.label)+':</strong> '+esc(followUp.line)+'</p>':'')+(callback?'<p class="lead-callback"><strong>Dev:</strong> '+esc(callback)+'</p>':'')+'</div><div class="ticket-actions"><h3 id="responseTitle" class="choice-title">What do you do?</h3><div class="shift-choices" role="group" aria-labelledby="responseTitle">'+ticketOptions(t,run.config).map(a=>{
  return '<button class="shift-choice" data-move="'+a.id+'" aria-pressed="'+(move===a.id)+'">'+
   '<strong>'+esc(a.action)+'</strong><small class="selected-response" aria-hidden="true">Selected</small><small>'+esc(a.hint)+'</small></button>';
- }).join('')+'</div><div class="action-bar"><button class="primary" data-act="roll" '+(!move?'disabled':'')+'>Roll d20</button><button class="assist" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'>Call Dev'+(run.help?' ('+run.help+' left)':' (unavailable)')+'</button></div></div></div><details class="lead-note"><summary>Note from Dev</summary><p>'+esc(lead)+'</p></details></div>';styleScene();
+ }).join('')+'</div></div></div><div class="dev-notes"><details class="lead-note" open><summary>Note from Dev</summary><p>'+esc(lead)+'</p></details><button type="button" class="call-note" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'><strong>Call Dev</strong><span class="call-state">'+callStatus()+'</span></button></div>'+die('?',false,true)+'</div>';styleScene();
 }
 box.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.deskItem)return openKeepsakes(b.dataset.deskItem);
  if(b.dataset.move){move=b.dataset.move;save();
   box.querySelectorAll('[data-move]').forEach(choice=>choice.setAttribute('aria-pressed',String(choice===b)));
-  box.querySelector('[data-act=roll]').disabled=false;return;}
+  const die=box.querySelector('[data-act=roll]');die.disabled=false;die.querySelector('.die-caption').textContent='Roll d20';return;}
  switch(b.dataset.act){
  case 'desk':return home();
  case 'resetTest':if(testSession)return resetTest();return;
@@ -688,7 +727,7 @@ box.addEventListener('click',async e=>{
  case 'reviewShare':return viral.sharePanel(run,'review');
  case 'challenge':return viral.sharePanel(run,'invite');
  case 'compare':return viral.compare(run);
- case 'help':help=!help;save();b.setAttribute('aria-pressed',String(help));return;
+ case 'help':if(!run.help)return;help=!help;save();b.setAttribute('aria-pressed',String(help));b.querySelector('.call-state').textContent=callStatus();return;
  case 'keepsakes':return openKeepsakes();
  case 'next':phase='ticket';move=null;help=false;armed=null;save();render();focusHeading();return;
  case 'recommended':return launchAssignment(run);

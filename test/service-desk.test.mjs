@@ -103,3 +103,15 @@ test('the new brand, trial button and clean footer are consistent across entry U
  assert.equal(png.readUInt32BE(16),1200);
  assert.equal(png.readUInt32BE(20),630);
 });
+
+test('Dev’s note is an expanded native disclosure on each ticket',()=>{
+ const game=readFileSync(new URL('../dist/game.mjs',import.meta.url),'utf8');
+ assert.match(game,/<details class="lead-note" open><summary>Note from Dev<\/summary>/);
+});
+
+test('the d20 is the only roll action and the Call Dev button sits beside the open note',()=>{
+ const game=readFileSync(new URL('../dist/game.mjs',import.meta.url),'utf8');
+ assert.equal(game.match(/data-act="roll"/g).length,1);
+ assert.match(game,/<button type="button" class="roll-die physical-tray" data-act="roll" aria-label="Roll d20"/);
+ assert.match(game,/<div class="dev-notes"><details class="lead-note" open>[\s\S]*?<button type="button" class="call-note" data-act="help"/);
+});

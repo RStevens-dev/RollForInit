@@ -301,7 +301,7 @@ input, textarea, select { background: var(--card); color: var(--text); border: 1
 #testPanel .qa-links a[hidden] { display: none }
 #testPanel summary { min-height: 28px }
 #testPanel label { display: block; margin-block-start: .4rem }
-#qaReport { display:block; min-width:0; width:100%; margin-block:.3rem .5rem; font: .9rem var(--mono) }
+#qaReport,#qaReproInput { display:block; min-width:0; width:100%; margin-block:.3rem .5rem; font: .9rem var(--mono) }
 #testPanel .qa-section { border-top: 1px solid var(--line); margin-block: .75rem; padding-block-start: .65rem }
 #testPanel .qa-section summary { cursor: pointer; font-weight: 700 }
 #testPanel .qa-section :is(input[type=search],select) { width:100%; min-width:0; min-height:44px }

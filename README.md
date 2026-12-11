@@ -51,6 +51,8 @@ You can read the result and take the next ticket without waiting. **Skip roll an
 
 ## Play-test the dice
 
+On an active ticket, click the ticket number and choose **Copy repro** to send a reproducible bug report. It includes this shift’s game state and appearance settings, not account information or other saves. In QA tools, paste the code under **Copy or load a ticket repro** to open it in a sandbox. Paste the code as text, not into the **Replay a shift** dialog.
+
 Click the ticket number and enter the QA desk code in **Ticket utilities**. **QA tools** can force the next roll to 1, 4, 10, 16, or 20, undo the last test roll, start a fresh test shift, and open the Content Library or the current ticket’s record. **Scenario presets** reproduce the Visitor Badge return, Galaxy unlock, two-warning probation and a full desk. **Browse and play tickets** searches the Content Library and can set the prior outcome for a linked case. **Set up a desk item** stages its perk, sacrifice, or catch. **Last roll breakdown** shows the actual modifiers used. Ticket diagnostics provides a copyable report. **Exit QA and restore game** returns to the original shift. The code only hides local tools; it is not authentication. Test runs don’t grant rewards, write progress, or create shareable scores.
 
 ## Credits
