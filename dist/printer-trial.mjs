@@ -1,4 +1,4 @@
-import {trialPitch} from './trial-callbacks.mjs?v=dev-remembers-1';
+import {trialPitch} from './trial-callbacks.mjs?v=office-story-1';
 // The trial gets its own writing. It does not change the route, roll, or score.
 export const printerBrief='It’s 4:57. Finance needs one signed page. The printer says CYAN. The page is black and white.';
 export const printerLead='Dev: Finance is still upstairs. You’ve got time to try one thing.';

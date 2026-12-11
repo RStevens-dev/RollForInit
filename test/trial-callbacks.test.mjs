@@ -36,7 +36,14 @@ test('the callback survives reload and ends after the first ticket without affec
  const intro=firstFullTrialIntro(savedTrial);
  const promoted=playable({...regular.config,intro});
  assert.equal(openingBrief(unpackSave(packSave({run:promoted,phase:'ticket'})).run),intro);
- assert.equal(decodeChallenge(encodeChallenge(promoted.config)).intro,intro);
+ assert.equal(promoted.config.trialIntro,intro);
+ assert.equal(decodeChallenge(encodeChallenge(promoted.config)).intro,undefined);
+ const old=Buffer.from(JSON.stringify([2,seed,0,null,null,intro])).toString('base64url');
+ assert.equal(decodeChallenge('#c='+old).intro,undefined);
+ for(const mode of ['friday','custom']){
+  const config={seed,mode,intro:'The original shift intro stays.',...(mode==='custom'?{tickets:['d1-1','d2-1','d3-1']}:{})};
+  assert.equal(decodeChallenge(encodeChallenge(config)).intro,config.intro);
+ }
  assert.equal(openingBrief(resolve(promoted,'careful')),undefined);
  assert.equal(openingBrief(playable({mode:'daily',seed,intro})),undefined);
  assert.deepEqual(promoted.deck,regular.deck);

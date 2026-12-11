@@ -1,5 +1,5 @@
 import {deskFocus} from './desk-status.mjs';
-import {movesOf,restoreRun} from './viral-runs.mjs?v=trial-tickets-1';
+import {movesOf,restoreRun} from './viral-runs.mjs?v=office-story-1';
 
 export const libraryKey='roll-for-init.desk.v1';
 export const oldShiftKey='roll-for-init.shift.v2';
@@ -9,7 +9,8 @@ export function slotFor(run){
  return mode;
 }
 export function sameShift(a,b){
- return !!a&&!!b&&a.config.mode===b.config.mode&&a.seed===b.seed&&a.config.rules===b.config.rules&&
+ return !!a&&!!b&&a.config.mode===b.config.mode&&a.seed===b.seed&&a.config.rules===b.config.rules&&a.config.wild===b.config.wild&&
+  (a.config.setting===undefined||b.config.setting===undefined||a.config.setting===b.config.setting)&&
   a.deck.length===b.deck.length&&a.deck.every((id,i)=>b.deck[i]===id);
 }
 export function slotState(saved){

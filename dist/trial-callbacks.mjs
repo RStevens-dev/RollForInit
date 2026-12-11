@@ -77,6 +77,8 @@ export function firstFullTrialIntro(trialSave,fullSave){
  if(fullSave||trial?.config?.mode!=='trial'||trial.entries.length!==1)return undefined;
  return storyFor(trial.entries[0])?.[1];
 }
+const knownIntros=new Set(Object.values(stories).flat().map(pair=>pair[1]));
+export const isTrialIntro=value=>knownIntros.has(value);
 export function openingBrief(run){
- return run.config?.mode==='full'&&run.entries.length===0?run.config.intro:undefined;
+ return run.config?.mode==='full'&&run.entries.length===0?run.config.trialIntro:undefined;
 }
