@@ -1,4 +1,5 @@
-import {deskLimit,deskKey,items,cleanDesk,enabled,offerFor,effects,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=desk-5';
+import {styleProgressKey,styleChoiceKey,unlockTarget,countsFor,readStyleProgress,recordStyleProgress,pendingStyles,revealStyles,availableStyles} from './desk-unlocks.mjs?v=desk-6';
+import {deskStyleNames,deskLimit,deskKey,items,cleanDesk,enabled,offerFor,effects,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=desk-5';
 import {emptyCallbackQueue,rememberCallbacks} from './callback-queue.mjs?v=p5-1';
 import {linkedChoices,linkedUpdate} from './ticket-chains.mjs?v=p5-1';
 import {officeContext,localSetting,timeAwareBrief} from './office-clock.mjs?v=office-story-1';
@@ -24,11 +25,32 @@ const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;
 let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
 let testSession=null,forcedFace=null,armed=null,lastDeskAward='';
 let desk=cleanDesk();
-// Alternate desk art is retained for future unlocks. Do not overwrite prior preferences.
-const deskStyle='professional';
-try{desk=cleanDesk(JSON.parse(localStorage.getItem(deskKey)));}catch{}
+let styleProgress=readStyleProgress(),deskStyle='professional',styleNotice=null;
+try{
+ desk=cleanDesk(JSON.parse(localStorage.getItem(deskKey)));
+ styleProgress=readStyleProgress(JSON.parse(localStorage.getItem(styleProgressKey)));
+ const prior=localStorage.getItem(styleChoiceKey);
+ if(availableStyles(styleProgress).includes(prior))deskStyle=prior;
+}catch{}
 const writeKeepsakes=()=>{if(!testSession)try{localStorage.setItem(deskKey,JSON.stringify(desk));}catch{}};
+const setStyleProgress=next=>{
+ if(next===styleProgress)return;
+ styleProgress=next;
+ try{localStorage.setItem(styleProgressKey,JSON.stringify(next));}catch{}
+};
 document.documentElement.dataset.deskStyle=deskStyle;
+function styleChoices(){
+ const choices=availableStyles(styleProgress);
+ return choices.length===1?'':'<h3>Desk style</h3><div class="desk-style-options" role="group" aria-label="Desk style">'+choices.map(id=>'<button type="button" data-desk-style-choice="'+id+'" aria-pressed="'+(id===deskStyle)+'">'+esc(deskStyleNames[id])+'</button>').join('')+'</div>';
+}
+function pickDeskStyle(id){
+ if(!availableStyles(styleProgress).includes(id))return false;
+ deskStyle=id;document.documentElement.dataset.deskStyle=id;
+ try{localStorage.setItem(styleChoiceKey,id);}catch{}
+ render();
+ $('announcement').textContent=deskStyleNames[id]+' desk selected.';
+ return true;
+}
 const deskDiePalettes={
  professional:{background:'#a6533e',foreground:'#fff1d7',edge:'#542b26'},
  cartoon:{background:'#df5838',foreground:'#fff2cc',edge:'#291d2d'},
@@ -53,13 +75,18 @@ function paintTheme(){
 }
 paintTheme();
 $('theme').onclick=()=>{
- show('Appearance','<div class="theme-list">'+themes.map(t=>'<button class="theme-card" data-theme-id="'+t.id+'" aria-pressed="'+(t.id===theme.id)+'" style="--swatch:'+t.swatch+';--mini-die:'+t.background+';--mini-ink:'+t.foreground+'"><span class="theme-mini" aria-hidden="true">20</span><span><strong>'+t.name+'</strong><small>'+t.desc+'</small></span></button>').join('')+'</div><label class="roll-preference"><input type="checkbox" id="lightRoll" '+(lightweight?'checked':'')+'> Use simpler dice graphics</label><label class="roll-preference"><input type="checkbox" id="skipRoll" '+(skipMotion?'checked':'')+'> Skip roll animation</label>');
+ show('Appearance',styleChoices()+'<div class="theme-list">'+themes.map(t=>'<button class="theme-card" data-theme-id="'+t.id+'" aria-pressed="'+(t.id===theme.id)+'" style="--swatch:'+t.swatch+';--mini-die:'+t.background+';--mini-ink:'+t.foreground+'"><span class="theme-mini" aria-hidden="true">20</span><span><strong>'+t.name+'</strong><small>'+t.desc+'</small></span></button>').join('')+'</div><label class="roll-preference"><input type="checkbox" id="lightRoll" '+(lightweight?'checked':'')+'> Use simpler dice graphics</label><label class="roll-preference"><input type="checkbox" id="skipRoll" '+(skipMotion?'checked':'')+'> Skip roll animation</label>');
 };
 $('modalBody').addEventListener('change',e=>{
  if(e.target.id==='lightRoll'){lightweight=e.target.checked;try{localStorage.setItem('roll-for-init.lightweight.v1',String(lightweight));}catch{}}
  if(e.target.id==='skipRoll'){skipMotion=e.target.checked;try{localStorage.setItem('roll-for-init.skip-roll.v1',String(skipMotion));}catch{}}
 });
 $('modalBody').addEventListener('click',e=>{
+ const appearance=e.target.closest('[data-desk-style-choice]');
+ if(appearance&&pickDeskStyle(appearance.dataset.deskStyleChoice)){
+  $('modalBody').querySelectorAll('[data-desk-style-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b===appearance)));
+  return;
+ }
  const option=e.target.closest('[data-theme-id]');
  if(!option)return;
  theme=getTheme(option.dataset.themeId);
@@ -71,6 +98,7 @@ let slots=new Map(),office=emptyCallbackQueue();
 try{
  const desk=readDesk(localStorage);slots=desk.slots;office=desk.office;
  saved=slots.get(desk.active)??null;
+ for(const row of slots.values())setStyleProgress(recordStyleProgress(styleProgress,row.run));
  if(slotState(saved)!=='resume')saved=[...slots.values()].reverse().find(s=>slotState(s)==='resume')??saved;
 }catch{}
 const menu=$('menuToggle'), sidebar=$('sidebar'), narrow=matchMedia('(max-width: 820px)');
@@ -355,6 +383,15 @@ const reviewTip={
 };
 function performanceReview(){
  const v=resultFor(run),next=recommendation(run),finale=lastTicketPayoff(run);
+ const personal=!testSession&&countsFor(run);
+ if(personal){
+  const earned=pendingStyles(styleProgress);
+  if(earned.length){styleNotice={seed:run.seed,earned};setStyleProgress(revealStyles(styleProgress));}
+ }
+ const newStyles=personal&&styleNotice?.seed===run.seed?styleNotice.earned:[];
+ const milestoneHtml=personal?'<details class="face-detail review-drawer"><summary>Desk milestones</summary><p>Non-IT tickets closed: '+styleProgress.closed.cartoon.length+'/'+unlockTarget+' · Callbacks closed: '+styleProgress.closed.pencil.length+'/'+unlockTarget+'</p></details>':'';
+ const styleNews=newStyles.length?'<div class="result good" role="status"><div><strong>Desk style unlocked: '+esc(newStyles.map(id=>deskStyleNames[id]).join(' and '))+'</strong><p>Change your desk whenever you like in Preferences or from the Desk button on your next ticket.</p></div></div>':'';
+
  const hired=run.deck.length===10&&v.grade==='PASS',count=run.entries.length;
  const calls=run.entries.filter(e=>e.assist).length,handoffs=run.entries.filter(e=>e.approach==='handoff').length,naturals=run.entries.filter(e=>e.face===20).length;
  const tone=v.grade==='PASS'?'good':v.grade==='EXTEND'?'warning':'bad';
@@ -366,7 +403,7 @@ function performanceReview(){
   (testSession?'<div class="action-bar review-actions"><button class="primary" data-act="resetTest">Start a fresh test shift</button></div>':
   '<div class="action-bar review-actions"><button class="primary" data-act="recommended">'+esc(next.cta)+'</button>'+
   '<button data-act="reviewShare">'+(hired?'Share my badge':'Share my review')+'</button></div>')+
-  '<details class="face-detail review-drawer"><summary>Score breakdown</summary>'+stats()+
+  styleNews+milestoneHtml+'<details class="face-detail review-drawer"><summary>Score breakdown</summary>'+stats()+
   '<p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to Dev · '+naturals+' natural 20'+(naturals===1?'':'s')+'</p>'+
   '<p><strong>'+esc(v.sub)+'</strong> · '+esc(award(run))+'</p><p>'+esc(v.note)+'</p>'+run.entries.filter(e=>e.deskPlay?.spent).map(e=>'<p><strong>Desk note:</strong> You gave up '+esc(items[e.deskPlay.spent].name)+' on “'+esc(e.title)+'.” '+esc(items[e.deskPlay.spent].filed)+'</p>').join('')+
   (finale?'<p class="lead-callback"><strong>Dev’s note:</strong> '+esc(finale.review)+'</p>':'')+'</details>'+
@@ -384,7 +421,7 @@ function openKeepsakes(id){
  const earned=phase==='result'&&run.entries.at(-1)?.deskAward;
  const swap=earned&&desk.held.length===deskLimit&&!desk.held.includes(earned)&&(!desk.seen.includes(earned)||lastDeskAward===earned)?'<h3>Make room for '+esc(items[earned].name)+'</h3><p>Retiring an item never triggers its sacrifice.</p>'+desk.held.map(id=>'<button data-retire-item="'+id+'">Retire '+esc(items[id].name)+'</button>').join(''):'';
  const log=(enabled(run)?desk.seen:[]).filter(id=>!desk.held.includes(id)).map(id=>'<button type="button" data-desk-item="'+id+'">'+esc(items[id].name)+'</button>').join('');
- show(item?.name??'Your desk',about+'<div class="desk-item-list">'+held+'</div>'+(held?'':'<p>Close tickets to earn keepsakes. Your first opportunity comes early in a new Full Shift.</p>')+swap+(log?'<details><summary>Desk log</summary><div class="desk-style-options">'+log+'</div></details>':''),true);
+ show(item?.name??'Your desk',about+'<div class="desk-item-list">'+held+'</div>'+(held?'':'<p>Close tickets to earn keepsakes. Your first opportunity comes early in a new Full Shift.</p>')+swap+(log?'<details><summary>Desk log</summary><div class="desk-style-options">'+log+'</div></details>':'')+styleChoices(),true);
  for(const b of $('modalBody').querySelectorAll('[data-desk-item]'))b.onclick=()=>openKeepsakes(b.getAttribute('data-desk-item'));
  for(const b of $('modalBody').querySelectorAll('[data-arm-item]'))b.onclick=()=>{
   const pick=b.getAttribute('data-arm-item');armed=armed===pick?null:pick;
@@ -506,7 +543,7 @@ function playRoll(){
  office=rememberCallbacks(office,run,{testing:!!testSession});
  const entry=run.entries.at(-1);
  const reduced=skipMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
- phase='result';save();render();
+ phase='result';save();setStyleProgress(recordStyleProgress(styleProgress,run,{testing:!!testSession}));render();
  const verdict=box.querySelector('.verdict h2');
  verdict?.focus({preventScroll:true});
  if(verdict && (verdict.getBoundingClientRect().top<12 || verdict.getBoundingClientRect().bottom>window.innerHeight))
