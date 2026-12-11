@@ -187,3 +187,55 @@
  #run .crt-workstation .briefing.has-probation{grid-template-areas:"warning" "headline" "detail" "actions"}
  #run .crt-workstation .verdict.has-probation{grid-template-areas:"warning" "headline" "throw" "detail"}
 }
+
+/* Scene geometry is viewport-driven. Ticket length never moves the hardware. */
+.crt-screen-content {display:contents}
+@media(min-width:970px){
+ .on-crt .shell,.on-crt:not(.spectator) .shell {
+  height:100dvh;min-height:0;grid-template-rows:auto auto minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "sidebar" "main";
+ }
+ .on-crt .shell footer {display:none}
+ .on-crt main {max-width:none;min-height:0;overflow:auto;padding:clamp(.4rem,1vh,.8rem) clamp(.8rem,1.5vw,1.5rem)}
+ .on-crt #run {display:flex;flex-direction:column;min-height:100%;max-width:none}
+ .on-crt #run .shift-progress,.on-crt #run .shift-head {flex-shrink:0}
+ #run .crt-workstation {
+  --desk-top:clamp(.75rem,2.25dvh,1.65rem);
+  --monitor-h:clamp(235px,54dvh,620px);
+  --desk-front:clamp(42px,11dvh,130px);
+  flex:1 0 auto;min-height:calc(var(--desk-top) + var(--monitor-h) + 35px + var(--tray-height) + var(--desk-front));
+  padding-block:var(--desk-top) 0;
+  background-size:100% 150%;background-position:center 95%;
+ }
+ #run .crt-workstation .stage {
+  display:block;height:var(--monitor-h);min-height:0;
+  max-width:min(1040px,78vw);
+  padding:clamp(.75rem,1.7vw,1.45rem);
+ }
+ .crt-screen-content {
+  display:block;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;
+  scrollbar-gutter:stable;scrollbar-width:thin;padding:0 .32rem .2rem .02rem;
+  scrollbar-color:var(--desk-line) transparent;
+ }
+ #run .crt-screen-content:focus-visible {outline-offset:-2px}
+ #run .crt-screen-content .brief-copy,#run .crt-screen-content .verdict-detail {margin-top:.65rem}
+ #run .crt-screen-content .ticket-actions {margin-top:.6rem}
+ #run .crt-workstation .physical-tray,#run .crt-workstation .desk-controls {bottom:var(--desk-front)}
+ #run .crt-workstation .desk-props {bottom:calc(var(--desk-front) + .15rem)}
+ #run .crt-workstation .crt-controls {
+  top:calc(var(--desk-top) + var(--monitor-h) - var(--bottom-frame)/2 - .39rem);
+  right:max(calc(50% - 465px),calc(clamp(70px,10vw,175px) + 1.35rem));bottom:auto;
+ }
+}
+@media(min-width:970px) and (max-height:710px){
+ #run .crt-workstation {--monitor-h:clamp(200px,51dvh,362px);--tray-height:75px;--desk-front:clamp(37px,9dvh,64px)}
+}
+@media(min-width:970px){
+ .on-crt,.on-crt body {overflow:hidden}
+ .on-crt body,.on-crt.test-mode body {padding-bottom:0}
+ .on-crt #run {height:100%;min-height:0}
+ .on-crt #run .test-banner {display:none}
+}
+@media(min-width:970px) and (max-height:710px){
+ #run .crt-workstation {--monitor-h:clamp(200px,48dvh,340px)}
+}

@@ -412,13 +412,19 @@ function styleScene(){
  const palette=liveDieTheme();
  for(const [key,value] of Object.entries({ink:palette.foreground,base:palette.background,edge:palette.edge}))article.style.setProperty('--desk-die-'+key,value);
  const stage=article.querySelector('.stage');
+ const tray=stage.querySelector(phase==='result'?'.throw-stage':'.briefing>.dice-tray');
+ tray.classList.add('physical-tray');
+ const screen=document.createElement('div');
+ screen.className='crt-screen-content';
+ screen.tabIndex=0;
+ screen.setAttribute('role','region');
+ screen.setAttribute('aria-label','Ticket screen');
+ for(const child of [...stage.children])if(child!==tray)screen.append(child);
+ stage.prepend(screen);
  stage.insertAdjacentHTML('beforeend','<div class="crt-controls" aria-hidden="true"><i class="crt-speaker"></i><i class="crt-led"></i><i class="crt-power"></i></div>');
  stage.insertAdjacentHTML('afterend','<div class="crt-stand" aria-hidden="true"></div>');
- if(phase==='result')article.querySelector('.throw-stage').classList.add('physical-tray');
- else article.querySelector('.briefing>.dice-tray').classList.add('physical-tray');
  const strikes=box.querySelector('.probation-warning');
  if(strikes){stage.classList.add('has-probation');stage.append(strikes);}
-
  const active=enabled(run), held=active||run.config?.mode==='full'&&run.config?.queueOwned?desk.held:[];
  const row='<div class="desk-controls"><button type="button" data-act="keepsakes">Desk · '+held.length+' / '+deskLimit+'</button>'+
  (active&&armed&&desk.held.includes(armed)?'<span>Selected: '+esc(items[armed].name)+' · '+(armed==='key'?'bold fix':armed==='clip'?'careful fix':'any approach')+'</span>':'')+'</div>';
