@@ -1,4 +1,4 @@
-import {itemCatalog,itemInfo,presets,rollBreakdown,scenario,stageItem,ticketCatalog,ticketRun} from './qa-lab.mjs?v=chat-exit-2';
+import {itemCatalog,itemInfo,presets,rollBreakdown,scenario,stageItem,ticketCatalog,ticketRun} from './qa-lab.mjs?v=dice-gallery-1';
 
 export function mountLab(root,api){
  root.innerHTML=`<section class="qa-section" aria-labelledby="qaScenarioTitle">

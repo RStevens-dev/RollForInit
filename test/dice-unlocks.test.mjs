@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {recordDiceProgress,readDiceProgress,shouldDealGalaxy,availableDice,revealDice} from '../dist/dice-unlocks.mjs';
+import {recordDiceProgress,readDiceProgress,shouldDealGalaxy,availableDice,revealDice,diceGalleryStatus,diceReviewAwards} from '../dist/dice-unlocks.mjs';
 import {galaxyTicketId} from '../dist/galaxy-ticket.mjs';
 import {playable,restoreRun,movesOf} from '../dist/viral-runs.mjs';
 import {resolve,resolveTestRoll} from '../dist/engine.mjs';
@@ -50,4 +50,32 @@ test('textures have anchored face geometry and Galaxy adds star and nebula marks
  assert.ok(a.length>10);assert.ok(a.some(m=>m.width>4));
  assert.ok(a.every((m,i)=>Math.abs(b[i].from[0]-m.from[0]-4)<1e-9&&Math.abs(b[i].from[1]-m.from[1]-7)<1e-9));
  assert.deepEqual(projectedTexture(undefined,1,face),[]);
+});
+test('collection shows progress across shifts but never gives away the Galaxy ticket number',()=>{
+ const progress=readDiceProgress({attempts,earned:{blueprint:attempts.slice(0,12)}});
+ assert.match(diceGalleryStatus(progress,'blueprint','night').text,/12 of 20 tickets closed/);
+ assert.deepEqual(diceGalleryStatus(progress,'galaxy','night'),{text:'Locked. Found on a mystery ticket.',canEquip:false});
+ assert.equal(diceGalleryStatus(progress,'night','night').canEquip,false);
+ assert.equal(diceGalleryStatus(progress,'night','amber').canEquip,true);
+ const run=resolveTestRoll(playable(config),'careful',false,20),earned=recordDiceProgress(progress,run);
+ assert.match(diceGalleryStatus(earned,'amber','night').text,/performance review/);
+ assert.equal(diceGalleryStatus(revealDice(earned),'amber','night').canEquip,true);
+});
+test('a review can cite the exact award ticket after a reload, but replays do not get award cards',()=>{
+ const run=resolveTestRoll(playable(config),'careful',false,20);
+ const progress=recordDiceProgress(readDiceProgress(),run);
+ assert.deepEqual(diceReviewAwards(progress,run),[]);
+ const afterReload=readDiceProgress(JSON.parse(JSON.stringify(revealDice(progress))));
+ assert.deepEqual(diceReviewAwards(afterReload,run),[{id:'amber',reason:'Rolled a natural 20.',entry:run.entries[0]}]);
+ assert.deepEqual(diceReviewAwards(afterReload,{...run,seed:'0000000000A8'}),[]);
+ assert.deepEqual(diceReviewAwards(afterReload,{...run,config:{...run.config,queueOwned:false}}),[]);
+});
+test('material patterns are deterministic, distinct and remain inside face coordinates',()=>{
+ const face=[[0,0],[1,0],[0,1]],types=['resin','speckle','brushed','grid','galaxy'];
+ const textures=types.map(type=>projectedTexture(type,7,face));
+ assert.equal(new Set(textures.map(rows=>JSON.stringify(rows))).size,types.length);
+ for(const [i,rows] of textures.entries()){
+  assert.deepEqual(rows,projectedTexture(types[i],7,face));
+  assert.ok(rows.every(mark=>[mark.from,mark.to].every(([x,y])=>x>=0&&y>=0&&x+y<=1)));
+ }
 });

@@ -260,11 +260,26 @@
 [data-desk-style=pencil] #run .crt-workstation .result.good .icon {color:#216748}
 [data-desk-style=pencil] #run .crt-workstation .result.bad .icon {color:#8b2829}
 [data-desk-style=pencil] #run .crt-workstation .result.warning .icon {color:#76500f}
-.dice-preview-controls {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
-.dice-preview-stage {width:min(100%,240px)}
-.dice-preview-stage .dice-viewport {min-height:83px;height:83px}
-.dice-preview-stage .dice-tray {padding:0}
-.dice-preview-stage .die3 {width:70px}
+.dice-gallery {display:grid;gap:.48rem;margin-block:.75rem 1rem}
+.dice-gallery :is(h3,p) {margin:0}
+.dice-gallery label {font-weight:650}
+.dice-gallery select {width:100%;min-width:0;min-height:44px;padding:.55rem .7rem;border:1px solid var(--line);border-radius:.4rem;background:var(--card);color:var(--text);font:inherit}
+.dice-gallery-stage {height:clamp(8rem,24vw,10.5rem)}
+.dice-gallery-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+.dice-gallery-actions button,.dice-award button {min-height:44px}
+.dice-gallery-actions [hidden] {display:none}
+#diceGalleryResult {min-height:1.4em}
+.dice-awards {display:grid;gap:.45rem;margin-block:1rem}
+.dice-awards h3 {margin:0}
+.dice-award {display:grid;grid-template-columns:clamp(2.6rem,9vw,4rem) minmax(0,1fr) auto;align-items:center;gap:.6rem;padding:.55rem;border:1px solid var(--line);border-radius:.45rem}
+.dice-award p {margin:0}
+.dice-award small {display:block;color:var(--muted)}
+.dice-award-art .dice-tray,.dice-award-art .dice-viewport {display:grid;min-height:0;background:none;border:0;padding:0}
+.dice-award-art .die3 {width:100%;height:auto}
+@media(max-width:24rem){
+ .dice-award {grid-template-columns:2.6rem minmax(0,1fr)}
+ .dice-award button {grid-column:2;justify-self:start}
+}
 
 .relic-source {font-size:.86rem;color:var(--muted)}
 .desk-inspect>svg,.desk-item-list button>svg {display:block;flex:none;width:100%;height:auto;max-width:92px}

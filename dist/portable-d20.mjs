@@ -1,4 +1,4 @@
-import {projectedTexture} from './die-textures.mjs';
+import {projectedTexture} from './die-textures.mjs?v=dice-gallery-1';
 import {throwPose} from './roll-stage.mjs';
 // Canvas 2D projection of a numbered icosahedron. No shaders, assets, or physics downloads.
 const phi=(1+Math.sqrt(5))/2;
@@ -85,8 +85,12 @@ export function portableRoll(slot,face,theme,{duration=880,travel=.23,hero=false
    const light=.79+.18*z[2]+.20*z[1]-.13*z[0];
    if(kind&&!simple){
     const grad=ctx.createLinearGradient(cx-radius,cy-radius,cx+radius,cy+radius);
-    grad.addColorStop(0,shade(theme.background,light+.2));
-    grad.addColorStop(1,shade(theme.background,light-.13));
+    const finish=theme.texture;
+    const highlight=finish==='grid'?.065:finish==='resin'?.30:finish==='brushed'?.23:.16;
+    const shadow=finish==='grid'?.05:finish==='resin'?.22:.13;
+    grad.addColorStop(0,shade(theme.background,light+highlight));
+    if(finish==='brushed')grad.addColorStop(.42,shade(theme.background,light+.06));
+    grad.addColorStop(1,shade(theme.background,light-shadow));
     ctx.fillStyle=grad;
    }else ctx.fillStyle=shade(theme.background,light);
    ctx.fill();

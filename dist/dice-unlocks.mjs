@@ -39,3 +39,31 @@ export const revealDice=progress=>({...progress,revealed:[...progress.revealed,.
 export function shouldDealGalaxy(progress,run,{testing=false}={}){
  return !testing&&countsFor(run)&&progress.attempts.length===galaxyAt-1&&!progress.earned.galaxy.length&&run.config.galaxyAt===undefined&&run.entries.length<run.deck.length&&!run.ended;
 }
+
+const awardReasons=Object.freeze({
+ amber:'Rolled a natural 20.',
+ helpdesk:'Made your fifth clean handoff.',
+ red:'Closed a ticket while on probation.',
+ blueprint:'Closed your twentieth ticket.',
+ galaxy:'Worked the planetarium case on your 37th ticket.'
+});
+export function diceGalleryStatus(progress,id,equipped){
+ if(!id||!(id==='night'||Object.hasOwn(diceGoals,id)))return {text:'',canEquip:false};
+ if(id===equipped)return {text:'Equipped.',canEquip:false};
+ if(availableDice(progress).includes(id))return {text:'Unlocked.',canEquip:true};
+ const count=progress.earned[id].length,{target,hint}=diceGoals[id];
+ if(count===target)return {text:'Earned. Read your performance review to equip it.',canEquip:false};
+ if(id==='galaxy')return {text:'Locked. Found on a mystery ticket.',canEquip:false};
+ const progressLine=target>1?' '+count+' of '+target+(id==='helpdesk'?' clean handoffs.':' tickets closed.'):'';
+ return {text:'Locked. '+hint+'.'+progressLine,canEquip:false};
+}
+// The final qualifying ticket is already stored in the progression keys, so a
+// re-opened or reloaded review can show the same award without another save.
+export function diceReviewAwards(progress,run){
+ if(!countsFor(run)||!Array.isArray(run.entries))return [];
+ return kinds.flatMap(id=>{
+  if(progress.earned[id].length!==diceGoals[id].target||!progress.revealed.includes(id))return [];
+  const at=run.entries.findIndex((_,i)=>progress.earned[id].at(-1)===run.seed+':'+i);
+  return at<0?[]:[{id,reason:awardReasons[id],entry:run.entries[at]}];
+ });
+}

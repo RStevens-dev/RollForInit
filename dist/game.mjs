@@ -1,12 +1,12 @@
-import {makeTicketRepro,readTicketRepro} from './ticket-repro.mjs?v=chat-exit-2';
+import {makeTicketRepro,readTicketRepro} from './ticket-repro.mjs?v=dice-gallery-1';
 import {acceptsDeskCode,libraryTicketHash,qaReport} from './qa-mode.mjs';
 import {ticketBrief,ticketOptions} from './ticket-options.mjs?v=chat-exit-2';
 import {visitorBadgeKey,isInterview,awardVisitorBadge,retireTrialOffer,readVisitorBadge,badgeTicketLimit,badgeReturned,recordBadgeRoll,badgeReturnMatches,returnStory,syncBadgeDesk} from './visitor-badge.mjs?v=chat-exit-2';
 import {ticketWriting,reviewDecision,returnHandoff} from './ticket-writing.mjs';
 import {keepsakeIllustration} from './keepsake-illustrations.mjs?v=studio-1';
-import {diceProgressKey,diceChoiceKey,diceGoals,readDiceProgress,recordDiceProgress,pendingDice,availableDice,revealDice,shouldDealGalaxy} from './dice-unlocks.mjs?v=chat-exit-2';
+import {diceProgressKey,diceChoiceKey,diceGoals,readDiceProgress,recordDiceProgress,pendingDice,availableDice,revealDice,diceGalleryStatus,diceReviewAwards,shouldDealGalaxy} from './dice-unlocks.mjs?v=dice-gallery-1';
 import {galaxyTicketId,galaxyTicket} from './galaxy-ticket.mjs';
-import {projectedTexture} from './die-textures.mjs';
+import {projectedTexture} from './die-textures.mjs?v=dice-gallery-1';
 import {styleProgressKey,styleChoiceKey,unlockTarget,countsFor,readStyleProgress,recordStyleProgress,pendingStyles,revealStyles,availableStyles} from './desk-unlocks.mjs?v=chat-exit-2';
 import {deskStyleNames,deskLimit,deskKey,visitorBadgeItem,items,cleanDesk,enabled,offerFor,effects,moveForItem,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=active-badge-1';
 import {emptyCallbackQueue,rememberCallbacks} from './callback-queue.mjs?v=chat-exit-2';
@@ -20,7 +20,7 @@ import {initVirality} from './viral-ui.mjs?v=share-preview-1';
 import {done,modeName,resultFor,playable,restoreRun,movesOf} from './viral-runs.mjs?v=chat-exit-2';
 import {award} from './viral-content.mjs';
 import {themes} from './themes.mjs?v=hero-d20-1';
-import {portableRoll,settledDie} from './portable-d20.mjs?v=polish-1';
+import {portableRoll,settledDie} from './portable-d20.mjs?v=dice-gallery-1';
 import {rollCue,priorWarnings} from './roll-stage.mjs?v=stamp-1';
 import {shiftOverview,progressSegments,deskFocus,ticketDisposition} from './desk-status.mjs?v=queue-counts-1';
 import {currentRules,probationLimit,formattedShiftCode,readShiftCode} from './probation.mjs?v=chat-exit-2';
@@ -34,7 +34,7 @@ let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
 let testSession=null,forcedFace=null,armed=null,lastDeskAward='',testCheckpoint=null,qaLab=null,refreshLab=null;
 let desk=cleanDesk();
 let styleProgress=readStyleProgress(),deskStyle='professional',styleNotice=null;
-let diceProgress=readDiceProgress(),diceNotice=null;
+let diceProgress=readDiceProgress();
 try{
  desk=cleanDesk(JSON.parse(localStorage.getItem(deskKey)));
  diceProgress=readDiceProgress(JSON.parse(localStorage.getItem(diceProgressKey)));
@@ -64,9 +64,9 @@ function pickDeskStyle(id){
 const diceFinishes=Object.fromEntries(themes.map(t=>[t.id,{...t,texture:diceGoals[t.id]?.texture}]));
 diceFinishes.night={...diceFinishes.night,name:'Office Resin',desc:'Standard-issue terracotta',background:'#a6533e',foreground:'#fff1d7',edge:'#542b26'};
 diceFinishes.amber={...diceFinishes.amber,background:'#9c581f',foreground:'#fff6cf',edge:'#4b2313',desc:'Translucent amber with resin wisps'};
-diceFinishes.helpdesk={...diceFinishes.helpdesk,background:'#086665',foreground:'#fff5dd',name:'Teal Speckle',desc:'Teal plastic with pale flecks'};
-diceFinishes.red={...diceFinishes.red,background:'#982934',desc:'Red enamel over brushed metal'};
-diceFinishes.blueprint={...diceFinishes.blueprint,background:'#214e8f',desc:'Cobalt with a fine drafting grid'};
+diceFinishes.helpdesk={...diceFinishes.helpdesk,background:'#086665',foreground:'#fff5dd',name:'Teal Speckle',desc:'Speckled teal recycled plastic'};
+diceFinishes.red={...diceFinishes.red,background:'#982934',desc:'Scuffed red enamel on metal'};
+diceFinishes.blueprint={...diceFinishes.blueprint,background:'#214e8f',desc:'Matte cobalt drafting stock'};
 diceFinishes.galaxy={id:'galaxy',name:'Galaxy',desc:'Midnight resin, violet nebula and silver stars',background:'#39316d',foreground:'#fff4e2',edge:'#1e1738',texture:'galaxy',swatch:'#623d9f'};
 const liveDieTheme=()=>theme;
 const setDiceProgress=next=>{
@@ -79,40 +79,66 @@ const debtLine=id=>items[id]?.callback??'The desk favor you owe has come back ar
 let theme=diceFinishes.night,lightweight=false,skipMotion=false;
 try{lightweight=localStorage.getItem('roll-for-init.lightweight.v1')==='true';}catch{}
 try{const prior=localStorage.getItem(diceChoiceKey);if(availableDice(diceProgress).includes(prior))theme=diceFinishes[prior];skipMotion=localStorage.getItem('roll-for-init.skip-roll.v1')==='true';}catch{}
+const dieColors=t=>({'front':t.background,'side':'color-mix(in srgb,'+t.background+' '+(t.texture==='grid'?89:77)+'%,#000)','top':'color-mix(in srgb,'+t.background+' '+(t.texture==='grid'?92:t.texture==='resin'?68:82)+'%,#fff)','edge':t.edge,'text':t.foreground});
+const diePalette=t=>Object.entries(dieColors(t)).map(([name,value])=>'--die-'+name+':'+value).join(';');
 function paintTheme(){
  document.documentElement.dataset.theme='night';
- for(const [k,v] of Object.entries({'front':theme.background,'side':'color-mix(in srgb,'+theme.background+' 77%,#000)','top':'color-mix(in srgb,'+theme.background+' 73%,#fff)','edge':theme.edge,'text':theme.foreground}))document.documentElement.style.setProperty('--die-'+k,v);
+ for(const [k,v] of Object.entries(dieColors(theme)))document.documentElement.style.setProperty('--die-'+k,v);
  document.querySelector('meta[name=theme-color]')?.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
  $('theme').setAttribute('aria-label','Preferences: '+theme.name);
 }
+function equipDie(id){
+ if(testSession||!availableDice(diceProgress).includes(id))return false;
+ theme=diceFinishes[id];
+ try{localStorage.setItem(diceChoiceKey,id);}catch{}
+ paintTheme();
+ $('announcement').textContent=theme.name+' die equipped.';
+ return true;
+}
+function updateDiceGallery(face=16){
+ const select=$('diceFinish'),t=diceFinishes[select.value],stage=$('diceGalleryStage');
+ stage.style.cssText=diePalette(t);
+ // The gallery owns its own tray. These throws never enter the game engine or save.
+ stage.innerHTML='<div class="throw-track"></div>'+die(face,true,false,false,t);
+ const status=diceGalleryStatus(diceProgress,t.id,theme.id);
+ $('diceFinishDetails').textContent=t.desc+'. '+status.text;
+ const equip=$('equipGalleryDie');
+ equip.hidden=!status.canEquip;
+ equip.textContent='Equip '+t.name;
+}
 paintTheme();
 $('theme').onclick=()=>{
- show('Appearance',styleChoices()+'<h3>Dice finishes</h3><div class="theme-list">'+availableDice(diceProgress).map(id=>diceFinishes[id]).map(t=>'<button class="theme-card" data-dice-id="'+t.id+'" aria-pressed="'+(t.id===theme.id)+'" style="--swatch:'+t.swatch+';--mini-die:'+t.background+';--mini-ink:'+t.foreground+'"><span class="theme-mini" aria-hidden="true">20</span><span><strong>'+t.name+'</strong><small>'+t.desc+'</small></span></button>').join('')+'</div><div class="dice-preview-controls"><button type="button" data-preview-die>Preview equipped die</button><div class="dice-preview-stage" hidden></div></div><details class="face-detail"><summary>How to earn dice finishes</summary>'+Object.keys(diceGoals).filter(id=>!diceProgress.revealed.includes(id)&&id!=='galaxy').map(id=>'<p>'+esc(diceFinishes[id].name)+': '+esc(diceGoals[id].hint)+'.</p>').join('')+'</details><label class="roll-preference"><input type="checkbox" id="lightRoll" '+(lightweight?'checked':'')+'> Use simpler dice graphics</label><label class="roll-preference"><input type="checkbox" id="skipRoll" '+(skipMotion?'checked':'')+'> Skip roll animation</label>');
+ if(testSession)return;
+ show('Appearance',styleChoices()+'<section class="dice-gallery" aria-labelledby="diceGalleryTitle"><h3 id="diceGalleryTitle">Dice finishes</h3><p>Try any finish here. Test rolls don’t count toward your shift.</p><label for="diceFinish">Choose a finish</label><select id="diceFinish" aria-describedby="diceFinishDetails">'+Object.values(diceFinishes).map(t=>'<option value="'+t.id+'" '+(t.id===theme.id?'selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select><p id="diceFinishDetails" aria-live="polite"></p><div id="diceGalleryStage" class="throw-stage dice-gallery-stage" data-kind="standard" aria-hidden="true"></div><div class="dice-gallery-actions"><button type="button" data-preview-die>Test roll</button><button type="button" id="equipGalleryDie" hidden></button><span id="diceGalleryResult" role="status"></span></div></section><label class="roll-preference"><input type="checkbox" id="lightRoll" '+(lightweight?'checked':'')+'> Use simpler dice graphics</label><label class="roll-preference"><input type="checkbox" id="skipRoll" '+(skipMotion?'checked':'')+'> Skip roll animation</label>');
+ updateDiceGallery();
 };
 $('modalBody').addEventListener('change',e=>{
+ if(e.target.id==='diceFinish'){$('diceGalleryResult').textContent='';updateDiceGallery();return;}
  if(e.target.id==='lightRoll'){lightweight=e.target.checked;try{localStorage.setItem('roll-for-init.lightweight.v1',String(lightweight));}catch{}}
  if(e.target.id==='skipRoll'){skipMotion=e.target.checked;try{localStorage.setItem('roll-for-init.skip-roll.v1',String(skipMotion));}catch{}}
+ if($('diceGalleryStage')){$('diceGalleryResult').textContent='';updateDiceGallery();}
 });
 $('modalBody').addEventListener('click',e=>{
  if(e.target.closest('[data-preview-die]')){
-  const stage=$('modalBody').querySelector('.dice-preview-stage');
-  stage.hidden=false;stage.innerHTML=die(16);
-  const slot=stage.querySelector('.dice-viewport');
+  const t=diceFinishes[$('diceFinish').value],face=1+Math.floor(Math.random()*20);
+  updateDiceGallery(face);
+  const slot=$('diceGalleryStage').querySelector('.dice-viewport'),status=$('diceGalleryResult');
+  status.textContent='Rolling…';
+  const land=()=>{if(slot.isConnected&&modal.open)status.textContent=t.name+' rolled '+face+'.';};
   const staticOnly=skipMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!staticOnly)try{portableRoll(slot,16,liveDieTheme(),{duration:700,kind:'plain',simple:lightweight});}catch{}
+  try{if(!staticOnly&&portableRoll(slot,face,t,{duration:700,kind:'standard',simple:lightweight,onLand:land}))return;}catch{}
+  land();
+  return;
+ }
+ if(e.target.closest('#equipGalleryDie')){
+  const select=$('diceFinish');
+  if(equipDie(select.value)){updateDiceGallery();render();select.focus();}
   return;
  }
  const appearance=e.target.closest('[data-desk-style-choice]');
  if(appearance&&pickDeskStyle(appearance.dataset.deskStyleChoice)){
   $('modalBody').querySelectorAll('[data-desk-style-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b===appearance)));
-  return;
  }
- const option=e.target.closest('[data-dice-id]');
- if(!option||!availableDice(diceProgress).includes(option.dataset.diceId))return;
- theme=diceFinishes[option.dataset.diceId];
- try{localStorage.setItem(diceChoiceKey,theme.id);}catch{}
- paintTheme();render();modal.close();
- $('announcement').textContent=theme.name+' die equipped.';
 });
 let slots=new Map(),office=emptyCallbackQueue();
 try{
@@ -380,7 +406,7 @@ async function openQA(){
   const root=$('qaLab');
   root.textContent='Loading scenario tools…';
   try{
-   const {mountLab}=await import('./qa-lab-ui.mjs?v=chat-exit-2');
+   const {mountLab}=await import('./qa-lab-ui.mjs?v=dice-gallery-1');
    if(!testSession)return;
    refreshLab??=mountLab(root,{
     state:()=>({run,phase,desk}),
@@ -553,14 +579,14 @@ $('logbook').onclick=()=>{const r=run??saved?.run,waiting=office.pending.length;
  show('Shift log',(waiting?'<p>'+waiting+' case'+(waiting===1?'':'s')+' waiting in your follow-up queue.</p>':'')+
  (r?(r.config.mode==='trial'?'':'<p>'+(r.config.carry?'Fresh-desk code ':'Shift code ')+'<code>'+formattedShiftCode(r)+'</code></p>')+log(r,deskFocus(r,saved?.phase)==='after-shift'):'<p>Clock in to start your incident record.</p>'));};
 function icon(name){return '<svg class="icon" aria-hidden="true"><use href="#i-'+name+'"/></svg>';}
-function die(face='?',framed=false,interactive=false,inline=false){
+function die(face='?',framed=false,interactive=false,inline=false,finish=theme){
  const mesh=settledDie(face==='?'?20:face,60,60,56);
  const polygons=mesh.map(f=>{
   const main=f.normal[2]>.99;
   const facet=main?'front':f.normal[1]>0?'top':'side';
   const vertices=f.screen.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ');
   const [x,y]=f.screen.reduce(([a,b],[c,d])=>[a+c/3,b+d/3],[0,0]);
-  const texture=lightweight?'':projectedTexture(theme.texture,f.number,f.screen).map(mark=>'<line stroke="'+mark.color+'" stroke-width="'+mark.width+'" stroke-linecap="round" x1="'+mark.from[0]+'" y1="'+mark.from[1]+'" x2="'+mark.to[0]+'" y2="'+mark.to[1]+'"/>').join('');
+  const texture=lightweight?'':projectedTexture(finish.texture,f.number,f.screen).map(mark=>'<line stroke="'+mark.color+'" stroke-width="'+mark.width+'" stroke-linecap="round" x1="'+mark.from[0]+'" y1="'+mark.from[1]+'" x2="'+mark.to[0]+'" y2="'+mark.to[1]+'"/>').join('');
   return '<polygon points="'+vertices+'" class="die-'+facet+'"/>'+texture+(main?'<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central">'+face+'</text>':'');
  }).join('');
  const tag=interactive||inline?'span':'div';
@@ -625,13 +651,15 @@ function performanceReview(){
  if(personal){
   const earned=pendingStyles(styleProgress);
   if(earned.length){styleNotice={seed:run.seed,earned};setStyleProgress(revealStyles(styleProgress));}
-  const newDice=pendingDice(diceProgress);
-  if(newDice.length){diceNotice={seed:run.seed,earned:newDice};setDiceProgress(revealDice(diceProgress));}
+  if(pendingDice(diceProgress).length)setDiceProgress(revealDice(diceProgress));
  }
  const newStyles=personal&&styleNotice?.seed===run.seed?styleNotice.earned:[];
  const milestoneHtml=personal?'<details class="face-detail review-drawer"><summary>Desk milestones</summary><p>Non-IT tickets closed: '+styleProgress.closed.cartoon.length+'/'+unlockTarget+' · Callbacks closed: '+styleProgress.closed.pencil.length+'/'+unlockTarget+'</p></details>':'';
- const newDice=personal&&diceNotice?.seed===run.seed?diceNotice.earned:[];
- const dieNews=newDice.length?'<div class="result good" role="status"><strong>Dice unlocked: '+esc(newDice.map(id=>diceFinishes[id].name).join(', '))+'</strong><p>Equip a finish in Preferences.</p></div>':'';
+ const awards=personal?diceReviewAwards(diceProgress,run):[];
+ const dieNews=awards.length?'<section class="dice-awards" aria-labelledby="diceAwardsTitle"><h3 id="diceAwardsTitle">Dice unlocked</h3>'+awards.map(({id,reason,entry})=>{
+  const t=diceFinishes[id],equipped=t.id===theme.id;
+  return '<div class="dice-award"><span class="dice-award-art" style="'+diePalette(t)+'">'+die(20,true,false,true,t)+'</span><div><strong>'+esc(t.name)+'</strong><p>'+esc(reason)+'</p><small>'+esc(entry.title)+'</small></div><button type="button" data-equip-review="'+id+'" aria-label="'+esc((equipped?'Equipped: ':'Equip ')+t.name)+'" aria-disabled="'+equipped+'">'+(equipped?'Equipped':'Equip')+'</button></div>';
+ }).join('')+'</section>':'';
  const styleNews=newStyles.length?'<div class="result good" role="status"><div><strong>Desk style unlocked: '+esc(newStyles.map(id=>deskStyleNames[id]).join(' and '))+'</strong><p>Change your desk whenever you like in Preferences or from the Desk button on your next ticket.</p></div></div>':'';
 
  const hired=run.deck.length===10&&v.grade==='PASS',count=run.entries.length;
@@ -738,7 +766,7 @@ function render(){
   const cue=rollCue(e,{filed,ended:run.ended,priorStrikes:priorWarnings(run.entries)});
   const label=sentence(e.label.replace(/^NATURAL (?:1|20) · /,''));
   const itemNote=e.deskAward?'<p class="desk-note"><strong>Desk:</strong> '+esc(desk.held.includes(e.deskAward)?items[e.deskAward].earned:'Your desk is full. Open Desk to make room for '+items[e.deskAward].name+'.')+'</p>':'';
-  const galaxyNote=e.id===galaxyTicketId&&countsFor(run)&&(!testSession||qaLab?.dice?.earned.galaxy.length)?'<p class="desk-note"><strong>Galaxy die earned'+(testSession?' · QA only':'')+'.</strong> Nora filed a souvenir from the booth.'+(testSession?' This award is not saved.':' Equip it in Preferences.')+'</p>':'';
+  const galaxyNote=e.id===galaxyTicketId&&countsFor(run)&&(!testSession||qaLab?.dice?.earned.galaxy.length)?'<p class="desk-note"><strong>Galaxy die earned'+(testSession?' · QA only':'')+'.</strong> Nora filed a souvenir from the booth.'+(testSession?' This award is not saved.':' See it in your performance review.')+'</p>':'';
   const returnedBadge=badgeReturnMatches(qaLab?.badge??visitorBadge,run,{testing:!!testSession&&!qaLab?.badge});
   const badgeNote=returnedBadge?'<aside class="desk-note badge-return" aria-labelledby="badgeReturnTitle"><h3 id="badgeReturnTitle">Visitor Badge returned</h3><p>'+returnStory+'</p></aside>':'';
   const spentNote=e.deskPlay?.spent?'<p class="desk-note"><strong>'+(e.deskPlay.spent===visitorBadgeItem?'Badge used: +2.':'Spent:')+'</strong> '+esc(items[e.deskPlay.spent].name)+'. '+esc(items[e.deskPlay.spent].spent)+(items[e.deskPlay.spent].catch?' '+esc(items[e.deskPlay.spent].catch):'')+'</p>':'';
@@ -766,6 +794,13 @@ function render(){
 }
 box.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.equipReview){
+  const id=b.dataset.equipReview;
+  if(b.getAttribute('aria-disabled')==='false'&&shown&&run&&phase!=='result'&&done(run)&&diceReviewAwards(diceProgress,run).some(award=>award.id===id)&&equipDie(id)){
+   render();box.querySelector('[data-equip-review="'+id+'"]')?.focus();
+  }
+  return;
+ }
  if(b.dataset.deskItem)return openKeepsakes(b.dataset.deskItem);
  if(b.dataset.move){move=b.dataset.move;save();
   box.querySelectorAll('[data-move]').forEach(choice=>choice.setAttribute('aria-pressed',String(choice===b)));

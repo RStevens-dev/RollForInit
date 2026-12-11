@@ -1,9 +1,9 @@
 // Loaded only after the local desk-code prompt is accepted.
-import {tickets} from './content-library/data.mjs?v=chat-exit-2';
+import {tickets} from './content-library/data.mjs?v=dice-gallery-1';
 import {approaches,createVariant,resolveTestRoll} from './engine.mjs?v=chat-exit-2';
 import {currentRules} from './probation.mjs?v=chat-exit-2';
 import {playable} from './viral-runs.mjs?v=chat-exit-2';
-import {galaxyAt,readDiceProgress} from './dice-unlocks.mjs?v=chat-exit-2';
+import {galaxyAt,readDiceProgress} from './dice-unlocks.mjs?v=dice-gallery-1';
 import {badgeTicketLimit} from './visitor-badge.mjs?v=chat-exit-2';
 import {acceptItem,cleanDesk,deskLimit,deskModifiers,items,moveForItem,visitorBadgeItem} from './keepsakes.mjs?v=active-badge-1';
 

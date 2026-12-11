@@ -6,7 +6,7 @@ import {wildTickets} from '../wild-tickets.mjs?v=chat-exit-2';
 import {galaxyTicket} from '../galaxy-ticket.mjs';
 import {items,deskStyles,deskStyleNames,deskLimit} from '../keepsakes.mjs?v=active-badge-1';
 import {badgeTicketLimit,returnStory} from '../visitor-badge.mjs?v=chat-exit-2';
-import {diceGoals} from '../dice-unlocks.mjs?v=chat-exit-2';
+import {diceGoals} from '../dice-unlocks.mjs?v=dice-gallery-1';
 import {unlockTarget} from '../desk-unlocks.mjs?v=chat-exit-2';
 import {currentRules} from '../probation.mjs?v=chat-exit-2';
 import {ticketBrief,ticketOptions} from '../ticket-options.mjs?v=chat-exit-2';

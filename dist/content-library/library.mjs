@@ -1,4 +1,4 @@
-import {records,groupNames,findRecords,outcomes,deskStyles,deskStyleNames} from './data.mjs?v=chat-exit-2';
+import {records,groupNames,findRecords,outcomes,deskStyles,deskStyleNames} from './data.mjs?v=dice-gallery-1';
 import {keepsakeIllustration} from '../keepsake-illustrations.mjs?v=studio-1';
 
 const $=id=>document.getElementById(id);

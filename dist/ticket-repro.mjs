@@ -6,7 +6,7 @@ import {cleanDesk,deskStyles,items,normalizePlay} from './keepsakes.mjs?v=active
 import {currentRules} from './probation.mjs?v=chat-exit-2';
 import {validSetting} from './office-clock.mjs?v=office-story-1';
 import {isTrialIntro} from './trial-callbacks.mjs?v=office-story-1';
-import {readDiceProgress} from './dice-unlocks.mjs?v=chat-exit-2';
+import {readDiceProgress} from './dice-unlocks.mjs?v=dice-gallery-1';
 import {badgeReturnMatches,badgeTicketLimit} from './visitor-badge.mjs?v=chat-exit-2';
 
 const prefix='RFI-REPRO-1.';
