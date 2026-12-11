@@ -35,7 +35,7 @@ Try `P4-00000000007D` for the reply-all case. The separate wild-ticket callback 
 
 ## Deploy to Cloudflare
 
-Create or select the **no-experience-preferred** Worker and connect this repository in **Workers & Pages → Settings → Builds**. Authorize only this repository. The Worker name in the dashboard must match `name` in `wrangler.json`; if yours already has a different name, change that one field before deploying.
+Select the **rollforinit** Worker and connect this repository in **Workers & Pages → Settings → Builds**. Authorize only this repository. The Worker name in the dashboard must match `name` in `wrangler.json`; if yours already has a different name, change that one field before deploying.
 
 | Workers Builds setting | Value |
 | --- | --- |
