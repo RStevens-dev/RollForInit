@@ -1,4 +1,4 @@
-import {deskStyles,deskStyleNames,deskLimit,deskKey,items,cleanDesk,enabled,offerFor,effects,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=desk-1';
+import {deskStyles,deskStyleNames,deskLimit,deskKey,items,cleanDesk,enabled,offerFor,effects,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=desk-4';
 import {emptyCallbackQueue,rememberCallbacks} from './callback-queue.mjs?v=p5-1';
 import {linkedChoices,linkedUpdate} from './ticket-chains.mjs?v=p5-1';
 import {officeContext,localSetting,timeAwareBrief} from './office-clock.mjs?v=office-story-1';
@@ -41,7 +41,7 @@ const deskDiePalettes={
  pencil:{background:'#b95045',foreground:'#fff4dc',edge:'#5a332e'}
 };
 const liveDieTheme=()=>theme.id==='night'?deskDiePalettes[deskStyle]:theme;
-const deskImage=id=>'<img alt="" width="152" height="152" src="'+new URL('./desk-art/'+deskStyle+'-'+id+'.webp',import.meta.url).href+'">';
+const deskImage=id=>'<img alt="" width="152" height="152" src="'+new URL('./desk-art/'+deskStyle+'-'+id+'-relic.webp',import.meta.url).href+'">';
 const styleChoices=()=>'<div class="desk-style-options" aria-label="Desk style">'+deskStyles.map(id=>'<button type="button" data-desk-style="'+id+'" aria-pressed="'+(id===deskStyle)+'">'+deskStyleNames[id]+'</button>').join('')+'</div>';
 const debtLine=id=>id==='key'?'Compliance wants your override note. Attach it before making another shortcut.':'Dev is calling in that mug favor. Their paperwork is attached to this ticket.';
 const stakesFor=t=>({
@@ -377,7 +377,7 @@ function performanceReview(){
   '<button data-act="reviewShare">'+(hired?'Share my badge':'Share my review')+'</button></div>')+
   '<details class="face-detail review-drawer"><summary>Score breakdown</summary>'+stats()+
   '<p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to Dev · '+naturals+' natural 20'+(naturals===1?'':'s')+'</p>'+
-  '<p><strong>'+esc(v.sub)+'</strong> · '+esc(award(run))+'</p><p>'+esc(v.note)+'</p>'+run.entries.filter(e=>e.deskPlay?.spent).map(e=>'<p><strong>Desk note:</strong> You gave up '+esc(items[e.deskPlay.spent].name)+' on “'+esc(e.title)+'.”</p>').join('')+
+  '<p><strong>'+esc(v.sub)+'</strong> · '+esc(award(run))+'</p><p>'+esc(v.note)+'</p>'+run.entries.filter(e=>e.deskPlay?.spent).map(e=>'<p><strong>Desk note:</strong> You gave up '+esc(items[e.deskPlay.spent].name)+' on “'+esc(e.title)+'.” '+esc(items[e.deskPlay.spent].filed)+'</p>').join('')+
   (finale?'<p class="lead-callback"><strong>Dev’s note:</strong> '+esc(finale.review)+'</p>':'')+'</details>'+
   '<details class="face-detail review-drawer"><summary>Ticket record</summary>'+log(run,true)+'</details>'+
   (testSession?'':'<details class="face-detail review-drawer"><summary>Challenge or replay</summary><div class="action-bar"><button data-act="challenge">Create Same Shift challenge</button><button data-act="compare">Compare results</button>'+shareControl+'<span id="copyStatus" role="status"></span></div></details>')+'</article>';
@@ -386,14 +386,14 @@ function openKeepsakes(id){
  if(id&&!Object.hasOwn(items,id))return;
  const playing=enabled(run)&&phase==='ticket'&&!done(run);
  const item=items[id],canArm=playing&&item&&desk.held.includes(id)&&!run.entries.some(e=>e.deskPlay?.spent);
- const about=item?'<div class="desk-inspect">'+deskImage(id)+'<p>'+esc(item.perk)+' <strong>Sacrifice:</strong> '+esc(item.use)+'</p>'+
+ const about=item?'<div class="desk-inspect">'+deskImage(id)+'<p class="relic-story">'+esc(item.story)+'</p><p class="relic-rules">'+esc(item.perk)+' <strong>Sacrifice:</strong> '+esc(item.use)+'</p>'+
  (item.catch?'<p class="desk-catch"><strong>The catch:</strong> '+esc(item.catch)+'</p>':'')+
  (canArm?'<button type="button" data-arm-item="'+id+'">'+(armed===id?'Cancel sacrifice':'Choose for the next roll')+'</button>':'')+'</div>':'';
  const held=(enabled(run)?desk.held:[]).map(id=>'<button type="button" data-desk-item="'+id+'">'+deskImage(id)+'<span>'+esc(items[id].name)+(desk.perk?.id===id?' · perk ready':'')+(armed===id?' · selected':'')+'</span></button>').join('');
  const earned=phase==='result'&&run.entries.at(-1)?.deskAward;
  const swap=earned&&desk.held.length===deskLimit&&!desk.held.includes(earned)&&(!desk.seen.includes(earned)||lastDeskAward===earned)?'<h3>Make room for '+esc(items[earned].name)+'</h3><p>Retiring an item never triggers its sacrifice.</p>'+desk.held.map(id=>'<button data-retire-item="'+id+'">Retire '+esc(items[id].name)+'</button>').join(''):'';
- const log=(enabled(run)?desk.seen:[]).filter(id=>!desk.held.includes(id)).map(id=>esc(items[id].name)).join(', ');
- show(item?.name??'Your desk',about+'<div class="desk-item-list">'+held+'</div>'+(held?'':'<p>Close tickets to earn keepsakes. Your first opportunity comes early in a new Full Shift.</p>')+swap+(log?'<details><summary>Desk log</summary><p>'+log+'</p></details>':'')+'<h3>Desk style</h3>'+styleChoices(),true);
+ const log=(enabled(run)?desk.seen:[]).filter(id=>!desk.held.includes(id)).map(id=>'<button type="button" data-desk-item="'+id+'">'+esc(items[id].name)+'</button>').join('');
+ show(item?.name??'Your desk',about+'<div class="desk-item-list">'+held+'</div>'+(held?'':'<p>Close tickets to earn keepsakes. Your first opportunity comes early in a new Full Shift.</p>')+swap+(log?'<details><summary>Desk log</summary><div class="desk-style-options">'+log+'</div></details>':'')+'<h3>Desk style</h3>'+styleChoices(),true);
  for(const b of $('modalBody').querySelectorAll('[data-desk-item]'))b.onclick=()=>openKeepsakes(b.getAttribute('data-desk-item'));
  for(const b of $('modalBody').querySelectorAll('[data-arm-item]'))b.onclick=()=>{
   const pick=b.getAttribute('data-arm-item');armed=armed===pick?null:pick;
@@ -442,7 +442,7 @@ function render(){
   const cue=rollCue(e,{filed,ended:run.ended,priorStrikes:priorWarnings(run.entries)});
   const label=sentence(e.label.replace(/^NATURAL (?:1|20) · /,''));
   const itemNote=e.deskAward?'<p class="desk-note"><strong>Desk:</strong> '+esc(desk.held.includes(e.deskAward)?items[e.deskAward].earned:'Your desk is full. Open Desk to make room for '+items[e.deskAward].name+'.')+'</p>':'';
-  const spentNote=e.deskPlay?.spent?'<p class="desk-note"><strong>Spent:</strong> '+esc(items[e.deskPlay.spent].name)+'.'+(items[e.deskPlay.spent].catch?' '+esc(items[e.deskPlay.spent].catch):'')+'</p>':'';
+  const spentNote=e.deskPlay?.spent?'<p class="desk-note"><strong>Spent:</strong> '+esc(items[e.deskPlay.spent].name)+'. '+esc(items[e.deskPlay.spent].spent)+(items[e.deskPlay.spent].catch?' '+esc(items[e.deskPlay.spent].catch):'')+'</p>':'';
   box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p>'+itemNote+spentNote+'<p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong>'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.config.mode==='trial'&&!testSession?'See Dev’s offer':'Read performance review'):'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';styleScene();return;
  }
  if(done(run)){

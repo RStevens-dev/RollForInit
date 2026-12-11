@@ -43,3 +43,16 @@ test('sacrifices do not change natural faces or probation, and saved results rec
  assert.deepEqual(restoreRun({seed:entry.seed,config:entry.config,moves:movesOf(entry)}),entry);
  assert.equal(effects(cleanDesk({held:['clip']}),entry,'careful','clip'),null);
 });
+
+test('every existing keepsake has its own art in each style and story beats',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const {items,deskStyles}=await import('../dist/keepsakes.mjs');
+ assert.deepEqual(Object.keys(items),['mug','clip','key']);
+ for(const [id,item] of Object.entries(items)){
+  for(const field of ['earned','story','spent','filed'])assert.ok(item[field].length>30);
+  for(const style of deskStyles){
+   const image=await readFile(new URL('../dist/desk-art/'+style+'-'+id+'-relic.webp',import.meta.url));
+   assert.equal(image.subarray(8,12).toString(),'WEBP');
+  }
+ }
+});

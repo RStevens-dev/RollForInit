@@ -239,3 +239,16 @@
 @media(min-width:970px) and (max-height:710px){
  #run .crt-workstation {--monitor-h:clamp(200px,48dvh,340px)}
 }
+
+.desk-inspect {grid-template-columns:minmax(65px,92px) minmax(0,1fr)}
+.desk-inspect>img {width:100%;height:auto;max-height:92px}
+.desk-inspect .relic-story {font-style:italic}
+.desk-inspect .relic-rules {grid-column:1/-1;margin:0}
+@media(min-width:970px){
+ #run .desk-props {inset:0}
+ #run .desk-prop {position:absolute;bottom:calc(var(--desk-front) + .5rem)}
+ #run .desk-prop[data-desk-item=mug] {left:clamp(5.5rem,13%,15rem)}
+ #run .desk-prop[data-desk-item=clip] {right:clamp(5.8rem,17%,19rem);bottom:calc(var(--desk-front) + .1rem)}
+ #run .desk-prop[data-desk-item=key] {right:clamp(1.6rem,5%,8rem)}
+ #run .desk-prop img {width:clamp(68px,8vw,124px);height:clamp(68px,8vw,124px)}
+}

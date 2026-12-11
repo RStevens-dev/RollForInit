@@ -3,9 +3,23 @@ export const deskStyleNames={professional:'Professional',cartoon:'Cartoon',penci
 export const deskLimit=6;
 export const deskKey='roll-for-init.keepsakes.v1';
 export const items=Object.freeze({
- mug:{name:'Dev’s Spare Mug',earned:'Dev leaves their spare mug by your monitor.',perk:'Softens your next ordinary setback.',use:'Dev takes the heat for one ordinary setback.',catch:'You owe Dev a favor. Their paperwork can come back in a later ticket.'},
- clip:{name:'Bent Golden Paperclip',earned:'Someone from the copy room leaves you a bent golden paperclip.',perk:'Helps your next careful fix.',use:'Gives one careful fix a much better shot.'},
- key:{name:'Supervisor’s Override Key',earned:'The supervisor leaves you the override key. “Don’t make me ask.”',perk:'Helps your next bold fix.',use:'Gives one bold fix a much better shot.',catch:'The override goes on your record, even if the fix fails. Expect a later audit.'}
+ mug:{name:'Dev’s NOT IT Mug',earned:'Dev slides over the NOT IT mug, chipped side facing you. “You’re on the rota now.”',
+  story:'Dev flips this mug to NOT IT when a ticket has no owner. The handle cracked the one time they flipped it too fast.',
+  perk:'Softens your next ordinary setback.',use:'Dev takes the heat for one ordinary setback.',
+  catch:'You owe Dev a favor. Their paperwork can come back in a later ticket.',
+  spent:'You slide the mug back. Dev turns NOT IT toward the wall.',
+  filed:'Dev wrote “I was there” on the ticket. On this desk, that counts as a sworn statement.'},
+ clip:{name:'The FINAL v7 Paperclip',earned:'A bent gold clip arrives on a sticky marked FINAL v7. Someone circled “FINAL” hard enough to tear it.',
+  story:'It held the seventh final version of a contract that only needed one signature. The printer bent it into a lightning bolt.',
+  perk:'Helps your next careful fix.',use:'Gives one careful fix a much better shot.',
+  spent:'You straighten the lightning bolt into a service tool. It’s not going back on a memo.',
+  filed:'Procurement would like to know why a paperclip appears under field repairs.'},
+ key:{name:'The Key That Doesn’t Exist',earned:'The supervisor leaves an orange-tagged key on your desk. “You didn’t get that from me.”',
+  story:'Three people told you this key didn’t exist. Two drew you a map to where it was kept.',
+  perk:'Helps your next bold fix.',use:'Gives one bold fix a much better shot.',
+  catch:'The override goes on your record, even if the fix fails. Expect a later audit.',
+  spent:'You surrender the key. The orange tag sticks out of the return box, right next to your name on the sign-out sheet.',
+  filed:'Compliance found an entry for a key that officially does not exist. They’ve opened a folder.'}
 });
 const valid=id=>typeof id==='string'&&Object.hasOwn(items,id);
 const unique=xs=>[...new Set(Array.isArray(xs)?xs.filter(valid):[])];
