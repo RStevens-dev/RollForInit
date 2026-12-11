@@ -3,13 +3,13 @@ import {officeContext,localSetting,fridaySetting,timeAwareBrief} from './office-
 import {wildTicket,wildcardChoice} from './wild-tickets.mjs?v=office-story-1';
 import {classicTrialId,dealTrial,trialCard} from './trial-bank.mjs?v=one-trial-1';
 import {currentRules,formattedShiftCode} from './probation.mjs?v=p5-1';
-import {slotState} from './shift-saves.mjs?v=p5-1';
+import {slotState} from './shift-saves.mjs?v=interview-1';
 import {deskFocus} from './desk-status.mjs?v=next-shift-1';
 import {printerBrief,printerChoice} from './printer-trial.mjs?v=office-story-1';
 import {allTickets,bank,approaches,makeSeed} from './engine.mjs?v=p5-1';
 import {award,packs} from './viral-content.mjs';
 import {compareRuns,dailySeed,decodeChallenge,encodeChallenge,fridaySeed,rankRuns} from './challenge.mjs?v=dice-1';
-import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=polish-1';
+import {done,modeName,movesOf,playable,restoreRun,resultFor} from './viral-runs.mjs?v=interview-1';
 import {canMakeClip,makeCard,makeClip,saveBlob,shareLink} from './share-media.mjs?v=hiring-desk-1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -24,7 +24,7 @@ const urlFor=c=>new URL('./challenge/',import.meta.url).href+encodeChallenge(c);
 const receiptRun=(c,moves)=>restoreRun({seed:c.seed,config:c,moves});
 const short=c=>c.title??(c.mode==='pack'?packs.find(x=>x.id===c.pack)?.title:modeName(c.mode));
 const signed=n=>(n>0?'+':'')+n;
-export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>'ticket',isTesting=()=>false,getTheme}){
+export function initVirality({show,start,getRun,findSaved,getTrial,hasVisitorBadge=()=>false,getPhase=()=>'ticket',isTesting=()=>false,getTheme}){
  let actor='You', ranking='points';
  const sessions=new WeakMap();
  function session(run){
@@ -71,7 +71,8 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
   $('manualShare').value=urlFor(c);
   $('shareNow').onclick=()=>send({text:msg,url:urlFor(c)});
  }
- function intro(c,{direct=false,previewCopy}={}){
+ function intro(c,{direct=false,previewCopy,interview=false}={}){
+  if(c.mode==='trial'&&!interview)c={...c,trialReplay:true};
   let run;try{run=playable(c);}catch{show('Challenge unavailable','<p>This link names tickets that are not in this version of the game.</p>');return;}
   const t=findTicket(run.deck[0]);
   let hasReceipt=false;
@@ -202,9 +203,10 @@ export function initVirality({show,start,getRun,findSaved,getTrial,getPhase=()=>
   if(slotState(prior)==='resume'){start(prior.run);return;}
   // The generic entry points are onboarding, not a new-trial queue.
   // Explicit challenge and replay links are handled separately.
-  if(prior||getRun())return;
+  const active=getRun();
+  if(prior||hasVisitorBadge()||(active&&!active.config?.trialReplay))return;
   const config=freshTrial();
-  if(preview)intro(config,{previewCopy:'One ticket, one decision, one roll. Consider it your interview.'});
+  if(preview)intro(config,{interview:true,previewCopy:'One ticket, one decision, one roll. Consider it your interview.'});
   else begin(config);
  }
  $('trial').onclick=()=>offerFirstTrial();

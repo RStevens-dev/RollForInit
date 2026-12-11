@@ -354,3 +354,16 @@
  #run .ticket-actions .shift-choice::before {display:none}
  .modal-head {gap:.3rem}
 }
+
+.visitor-badge-button {justify-self:start}
+.visitor-badge-panel {
+ display:grid;grid-template-columns:auto minmax(0,1fr);gap:.75rem;align-items:center;
+ padding:.8rem;color:var(--text);background:var(--panel);border:1px solid var(--control);
+ border-radius:var(--radius);overflow-wrap:anywhere;
+}
+.visitor-badge-panel img {width:clamp(45px,19vw,88px);height:auto}
+.visitor-badge-panel small {display:block;color:var(--muted);margin-top:.25rem}
+.trial-offer>.visitor-badge-panel {align-self:center}
+#modalBody>.visitor-badge-panel {margin-bottom:.75rem}
+#run .badge-return h3 {font-size:1rem;margin:0 0 .3rem}
+#run .badge-return p {color:inherit}

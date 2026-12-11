@@ -20,7 +20,7 @@ test('direct links keep the same accessible shell and allow user zoom',()=>{
 test('playing a ticket provides one labeled response group and a written result',()=>{
  const js=read('game.mjs');
  assert.match(js,/id="responseTitle"[\s\S]+role="group" aria-labelledby="responseTitle"/);
- assert.match(js,/aria-describedby="rollDisposition"[\s\S]+id="rollDisposition"/);
+ assert.match(js,/aria-describedby="rollDisposition[\s\S]+id="rollDisposition"/);
  assert.match(js,/if\(!focusHeading\(\)\)\$\('announcement'\)\.textContent/);
  assert.match(js,/class="selected-response" aria-hidden="true">Selected/);
 });

@@ -1,3 +1,4 @@
+import {visitorBadgeKey,isInterview,awardVisitorBadge,retireTrialOffer,readVisitorBadge,badgeTicketLimit,badgeReturned,recordBadgeRoll,badgeReturnMatches,returnStory} from './visitor-badge.mjs';
 import {ticketWriting,reviewDecision,returnHandoff} from './ticket-writing.mjs';
 import {keepsakeIllustration} from './keepsake-illustrations.mjs';
 import {diceProgressKey,diceChoiceKey,diceGoals,readDiceProgress,recordDiceProgress,pendingDice,availableDice,revealDice,shouldDealGalaxy} from './dice-unlocks.mjs';
@@ -13,8 +14,8 @@ import {wildcardChoice} from './wild-tickets.mjs?v=office-story-1';
 import {firstFullTrialIntro,openingBrief} from './trial-callbacks.mjs?v=office-story-1';
 import {classicTrialId} from './trial-bank.mjs?v=trial-tickets-1';
 import {printerBrief,printerLead,printerChoice,rollMath,trialOffer} from './printer-trial.mjs?v=office-story-1';
-import {initVirality} from './viral-ui.mjs?v=access-2';
-import {done,modeName,resultFor,playable,restoreRun,movesOf} from './viral-runs.mjs?v=polish-1';
+import {initVirality} from './viral-ui.mjs?v=interview-1';
+import {done,modeName,resultFor,playable,restoreRun,movesOf} from './viral-runs.mjs?v=interview-1';
 import {award} from './viral-content.mjs';
 import {themes} from './themes.mjs?v=hero-d20-1';
 import {portableRoll,settledDie} from './portable-d20.mjs?v=polish-1';
@@ -24,7 +25,7 @@ import {currentRules,probationLimit,formattedShiftCode,readShiftCode} from './pr
 import {dailySeed,fridaySeed} from './challenge.mjs?v=dice-1';
 import {approaches,beats,currentTicket,resolve,resolveTestRoll,testFaces} from './engine.mjs?v=polish-1';
 const $=id=>document.getElementById(id), box=$('run'), board=$('board'), modal=$('modal');
-import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=polish-1';
+import {readDesk,writeDesk,slotFor,slotState,sameShift} from './shift-saves.mjs?v=interview-1';
 let viral;
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
@@ -126,6 +127,23 @@ try{
  for(const row of slots.values()){setStyleProgress(recordStyleProgress(styleProgress,row.run));setDiceProgress(recordDiceProgress(diceProgress,row.run));}
  if(slotState(saved)!=='resume')saved=[...slots.values()].reverse().find(s=>slotState(s)==='resume')??saved;
 }catch{}
+let visitorBadge=awardVisitorBadge(null,slots.get('trial')?.run);
+try{visitorBadge=readVisitorBadge(localStorage,slots.get('trial'));}catch{}
+const persistBadge=()=>{if(visitorBadge)try{localStorage.setItem(visitorBadgeKey,JSON.stringify(visitorBadge));}catch{}};
+persistBadge();
+const visitorBadgeArtwork='<img src="'+new URL('./desk-art/visitor-badge.svg',import.meta.url).href+'" width="80" height="66" alt="">';
+const visitorBadgeDescription='Jules stamped this after your interview. It opens exactly zero doors.';
+function visitorBadgePanel(){
+ const returned=badgeReturned(visitorBadge);
+ const note=returned?'Returned to reception. This is your very official receipt.':
+  'On loan from reception. Due after '+badgeTicketLimit+' Full Shift tickets ('+visitorBadge.tickets.length+' attempted since the interview).';
+ return '<div class="visitor-badge-panel">'+visitorBadgeArtwork+'<div><strong>Visitor Badge'+(returned?' · Returned':'')+'</strong><p>'+
+ (returned?note:visitorBadgeDescription)+'</p>'+(returned?'':'<small>'+note+'</small>')+'</div></div>';
+}
+function showVisitorBadge(){
+ if(visitorBadge)show(badgeReturned(visitorBadge)?'Visitor Badge return receipt':'Your Visitor Badge',visitorBadgePanel());
+}
+$('visitorBadge').onclick=showVisitorBadge;
 const menu=$('menuToggle'), sidebar=$('sidebar'), narrow=matchMedia('(max-width: 820px)'), desktopDesk=matchMedia('(min-width: 970px)');
 desktopDesk.addEventListener('change',()=>{
  const screen=box.querySelector('.crt-screen-content');
@@ -167,6 +185,7 @@ function save(){
  saved={run,phase,move,help,armed};updateCount();
  const key=slotFor(run);slots.delete(key);slots.set(key,saved);
  try{writeDesk(localStorage,slots,key,office);}catch{}
+ visitorBadge=awardVisitorBadge(visitorBadge,run);persistBadge();
 }
 const sentence=s=>s.charAt(0)+s.slice(1).toLowerCase();
 const lanes={
@@ -176,7 +195,7 @@ const lanes={
 };
 function laneKey(action){return action==='full'?'full':slotFor({seed:action==='daily'?dailySeed():fridaySeed(),config:{mode:action,rules:currentRules}});}
 function recommendation(r){
- const unfinished=[...slots.values()].reverse().find(s=>s.run!==r&&slotState(s)==='resume');
+ const unfinished=[...slots.values()].reverse().find(s=>s.run!==r&&!s.run.config.trialReplay&&slotState(s)==='resume');
  if(unfinished)return {cta:'Resume '+modeName(unfinished.run.config.mode),body:'Pick up the unfinished assignment you left on your desk.',start:()=>resume(unfinished)};
  const action=nextAssignment(r,{dailyStarted:slots.has(laneKey('daily')),fridayStarted:slots.has(laneKey('friday'))});
  return {...lanes[action],start:()=>openLane(action,{newFull:true})};
@@ -210,14 +229,17 @@ function updateAssignments(fresh){
  }
 }
 function controls(){
- const r=saved?.run,focus=deskFocus(r,saved?.phase),active=focus==='resume',fresh=focus==='onboarding';
+ const r=saved?.run,retired=retireTrialOffer(saved),fresh=!visitorBadge&&(!r||(retired&&r.config.trialReplay&&!slots.get('trial')&&slots.size===1));
+ const focus=fresh?'onboarding':r?deskFocus(r,saved?.phase):'after-shift',active=focus==='resume';
  const card=$('ticketAssignment');
  card.dataset.focus=focus;board.dataset.deskView=focus;
  $('hiringVisual').hidden=!fresh;
  $('sidebarRole').textContent=fresh?'Applicant':'On the roster';
- $('overviewStatus').hidden=!r;
+ $('overviewStatus').hidden=!r||fresh;
+ $('visitorBadge').hidden=!visitorBadge;
+ $('visitorBadge').textContent=badgeReturned(visitorBadge)?'View badge return receipt':'View Visitor Badge';
  $('deskWarning').innerHTML=active?warning(r):'';
- $('trial').hidden=!fresh;$('start').hidden=!fresh;$('resume').hidden=fresh;$('suggested').hidden=focus!=='after-shift';
+ $('trial').hidden=!fresh;$('start').hidden=!fresh;$('resume').hidden=fresh||retired||!r;$('suggested').hidden=focus!=='after-shift';
  $('queueFull').hidden=fresh;
  $('resume').classList.toggle('primary',active);
  $('focusIcon').setAttribute('href',fresh?'#i-printer':active?'#i-ticket':'#i-check');
@@ -230,18 +252,27 @@ function controls(){
   $('trialTitle').textContent=atResult?entry.title:ticket.title;
   $('focusMeta').textContent=modeName(r.config?.mode)+' · Ticket '+(atResult?r.entries.length:r.entries.length+1)+' of '+r.deck.length+(ticket?' · '+ticket.desk:'');
   $('focusCopy').textContent=atResult?'Rolled '+entry.face+' · '+ticketDisposition(entry)+'.':r.config?.mode==='trial'&&ticket.id===classicTrialId?timeAwareBrief(r.config,ticket,printerBrief):ticket.brief;
-  $('resume').textContent=atResult?(end?(r.config.mode==='trial'?'See Dev’s offer':'Read shift review'):'Resume at last result'):'Resume shift';
- }else if(r){
-  const n=recommendation(r),review=resultFor(r);
+  $('resume').textContent=atResult?(end?(r.config.mode==='trial'?'Read trial result':'Read shift review'):'Resume at last result'):'Resume shift';
+ }else if(!fresh){
+  const n=recommendation(r),review=r?resultFor(r):null;
+  const interviewDone=!r||isInterview(r);
   $('deskKicker').textContent='Service desk / Off the clock';
-  $('title').textContent=r.ended?'Shift ended early.':'Shift complete.';
-  $('deskIntro').textContent='Your last review is filed. Take another assignment whenever you’re ready.';
+  $('title').textContent=interviewDone?'Interview complete.':r.ended?'Shift ended early.':'Shift complete.';
+  $('deskIntro').textContent=interviewDone?'Your interview is on file. The full queue is yours whenever you’re ready.':'Your last review is filed. Take another assignment whenever you’re ready.';
   $('focusLabel').textContent='Recommended assignment';
   $('trialTitle').textContent=n.cta.replace(/^Play |^Start /,'').replace(/^./,c=>c.toUpperCase());
-  $('focusMeta').textContent='Last review: '+review.title;
+  $('focusMeta').textContent=interviewDone?'Ready for your first full shift.':'Last review: '+review.title;
   $('focusCopy').textContent=n.body;
   $('suggested').textContent=n.cta;
-  $('resume').textContent=r.config.mode==='trial'?'View trial offer':'View last review';
+  $('resume').textContent='View last review';
+ }else{
+  $('deskKicker').textContent='NOW HIRING / IT SUPPORT';
+  $('title').textContent='No Experience Preferred';
+  $('deskIntro').textContent='Ten tickets. One d20. Try to get hired.';
+  $('focusLabel').textContent='Open role';
+  $('trialTitle').textContent='IT Support Trainee';
+  $('focusMeta').textContent='Immediate start. Your first ticket is already waiting.';
+  $('focusCopy').textContent='Your interview is one surprise support ticket. Pick a response and roll a d20. Then take the full shift to try for a permanent badge.';
  }
  updateAssignments(fresh);updateCount();
 }
@@ -426,12 +457,14 @@ function progress(){
 }
 function trialReview(){
  const e=run.entries.at(-1),resumeFull=slotState(slots.get('full'))==='resume';
- const offer=trialOffer(e,{resume:resumeFull});
+ const offer=trialOffer(e,{resume:resumeFull}),interview=isInterview(run);
  return '<article class="trial-offer"><div class="offer-copy"><span class="eyebrow">Trial shift complete</span>'+
-  '<h2 tabindex="-1">Imagine doing this ten times.</h2><p class="offer-opening">'+esc(offer.opening)+'</p>'+
-  '<p class="offer-detail">'+esc(offer.detail)+'</p><div class="action-bar"><button class="primary" data-act="trialFull">'+esc(offer.action)+'</button>'+
-  '<button class="offer-later" data-act="desk">Maybe later</button></div></div>'+
-  '<div class="offer-brochure" aria-hidden="true"><span>THE FULL SHIFT</span><b>10</b><span>TICKETS INCLUDED</span><strong>BADGE NOT GUARANTEED</strong></div></article>'+
+  '<h2 tabindex="-1">'+(interview?'Interview complete.':'Trial replay complete.')+'</h2>'+
+  (interview?'<p class="offer-opening">'+esc(offer.opening)+'</p><p class="offer-detail">'+esc(offer.detail)+'</p>':
+   '<p class="offer-opening">Your replay is filed. Replays don’t award interview keepsakes.</p>')+
+  '<div class="action-bar">'+(interview?'<button class="primary" data-act="trialFull">'+esc(offer.action)+'</button>':'')+
+  '<button class="'+(interview?'offer-later':'primary')+'" data-act="desk">'+(interview?'Maybe later':'Back to desk')+'</button></div></div>'+
+  (interview&&visitorBadge?visitorBadgePanel():'')+'</article>'+
   '<details class="trial-receipt face-detail"><summary>View trial receipt</summary>'+stats()+log(run,true)+
   '<div class="action-bar"><button data-act="reviewShare">Share my review</button><button data-act="challenge">Create Same Shift challenge</button>'+
   '<button data-act="compare">Compare results</button><button data-act="copyTrial">Copy trial replay link</button><span id="copyStatus" role="status"></span></div></details>';
@@ -491,7 +524,7 @@ function openKeepsakes(id){
  const earned=phase==='result'&&run.entries.at(-1)?.deskAward;
  const swap=earned&&desk.held.length===deskLimit&&!desk.held.includes(earned)?'<h3>Make room for '+esc(items[earned].name)+'</h3><p>Keep your current desk by taking the next ticket. Retiring an item here doesn’t trigger its sacrifice.</p>'+desk.held.map(id=>'<button data-retire-item="'+id+'">Retire '+esc(items[id].name)+'</button>').join(''):'';
  const log=(enabled(run)?desk.seen:[]).filter(id=>!desk.held.includes(id)).map(id=>'<button type="button" data-desk-item="'+id+'">'+esc(items[id].name)+'</button>').join('');
- show(item?.name??'Your desk',about+'<div class="desk-item-list">'+held+'</div>'+(held?'':'<p>Close tickets to earn keepsakes. Your first opportunity comes early in a new Full Shift.</p>')+swap+(log?'<details><summary>Desk log</summary><div class="desk-style-options">'+log+'</div></details>':'')+styleChoices(),true);
+ show(item?.name??'Your desk',(!item&&visitorBadge?visitorBadgePanel():'')+about+'<div class="desk-item-list">'+held+'</div>'+(held?'':'<p>Close tickets to earn keepsakes. Your first opportunity comes early in a new Full Shift.</p>')+swap+(log?'<details><summary>Desk log</summary><div class="desk-style-options">'+log+'</div></details>':'')+styleChoices(),true);
  for(const b of $('modalBody').querySelectorAll('[data-desk-item]'))b.onclick=()=>openKeepsakes(b.getAttribute('data-desk-item'));
  for(const b of $('modalBody').querySelectorAll('[data-arm-item]'))b.onclick=()=>{
   const pick=b.getAttribute('data-arm-item');armed=armed===pick?null:pick;
@@ -551,8 +584,10 @@ function render(){
   const label=sentence(e.label.replace(/^NATURAL (?:1|20) · /,''));
   const itemNote=e.deskAward?'<p class="desk-note"><strong>Desk:</strong> '+esc(desk.held.includes(e.deskAward)?items[e.deskAward].earned:'Your desk is full. Open Desk to make room for '+items[e.deskAward].name+'.')+'</p>':'';
   const galaxyNote=e.id===galaxyTicketId&&!testSession&&countsFor(run)?'<p class="desk-note"><strong>Galaxy die earned.</strong> Nora filed a souvenir from the booth. Equip it in Preferences.</p>':'';
+  const returnedBadge=badgeReturnMatches(visitorBadge,run,{testing:!!testSession});
+  const badgeNote=returnedBadge?'<aside class="desk-note badge-return" aria-labelledby="badgeReturnTitle"><h3 id="badgeReturnTitle">Visitor Badge returned</h3><p>'+returnStory+'</p></aside>':'';
   const spentNote=e.deskPlay?.spent?'<p class="desk-note"><strong>Spent:</strong> '+esc(items[e.deskPlay.spent].name)+'. '+esc(items[e.deskPlay.spent].spent)+(items[e.deskPlay.spent].catch?' '+esc(items[e.deskPlay.spent].catch):'')+'</p>':'';
-  box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1" aria-describedby="rollDisposition"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p>'+itemNote+galaxyNote+spentNote+'<p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong id="rollDisposition">'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.config.mode==='trial'&&!testSession?'See Dev’s offer':'Read performance review'):'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';styleScene();return;
+  box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading"><span class="tag">Ticket '+run.entries.length+' of '+run.deck.length+' · Result</span><h2 tabindex="-1" aria-describedby="rollDisposition'+(returnedBadge?' badgeReturnTitle':'')+'"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p>'+badgeNote+itemNote+galaxyNote+spentNote+'<p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong id="rollDisposition">'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.config.mode==='trial'&&!testSession?'Read trial result':'Read performance review'):'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';styleScene();return;
  }
  if(done(run)){
   if(run.config?.mode==='trial'&&!testSession){box.innerHTML=trialReview();return;}
@@ -616,6 +651,7 @@ function playRoll(){
  const override=testSession?forcedFace:null,priorStrikes=run.strikes??0;
  const t=currentTicket(run),earned=offerFor(t,run.entries.length,run,desk),deskPlay=effects(desk,run,move,armed);
  run=override===null?resolve(run,move,help,deskPlay):resolveTestRoll(run,move,help,override,deskPlay);
+ visitorBadge=recordBadgeRoll(visitorBadge,run,{testing:!!testSession});
  const filedEntry=run.entries.at(-1);
  lastDeskAward=earned&&filedEntry.closed?earned:'';
  if(lastDeskAward){filedEntry.deskAward=lastDeskAward;filedEntry.deskSource={title:t.title,lead:t.lead};}
@@ -645,4 +681,4 @@ function playRoll(){
 
 }
 
-viral=initVirality({show,start:acceptAssignment,getTrial:()=>slots.get('trial'),findSaved:next=>{const entry=slots.get(slotFor(next));return sameShift(entry?.run,next)?entry:null;},getRun:()=>testSession?null:run??saved?.run,getPhase:()=>saved?.phase,isTesting:()=>!!testSession,getTheme:()=>theme});
+viral=initVirality({show,start:acceptAssignment,getTrial:()=>slots.get('trial'),hasVisitorBadge:()=>visitorBadge,findSaved:next=>{const entry=slots.get(slotFor(next));return sameShift(entry?.run,next)?entry:null;},getRun:()=>testSession?null:run??saved?.run,getPhase:()=>saved?.phase,isTesting:()=>!!testSession,getTheme:()=>theme});

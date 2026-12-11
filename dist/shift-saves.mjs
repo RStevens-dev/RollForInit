@@ -1,16 +1,17 @@
 import {emptyCallbackQueue,readCallbackQueue} from './callback-queue.mjs?v=p5-1';
 import {deskFocus} from './desk-status.mjs';
-import {movesOf,restoreRun} from './viral-runs.mjs?v=polish-1';
+import {movesOf,restoreRun} from './viral-runs.mjs?v=interview-1';
 
 export const libraryKey='roll-for-init.desk.v1';
 export const oldShiftKey='roll-for-init.shift.v2';
 export function slotFor(run){
  const {mode,rules}=run.config;
+ if(mode==='trial'&&run.config.trialReplay===true)return 'trial-replay';
  if(mode==='daily'||mode==='friday')return mode+':'+run.seed+':'+(rules??1);
  return mode;
 }
 export function sameShift(a,b){
- return !!a&&!!b&&a.config.mode===b.config.mode&&a.seed===b.seed&&a.config.rules===b.config.rules&&a.config.wild===b.config.wild&&a.config.chains===b.config.chains&&a.config.queue===b.config.queue&&a.config.keepsakes===b.config.keepsakes&&
+ return !!a&&!!b&&a.config.mode===b.config.mode&&a.config.trialReplay===b.config.trialReplay&&a.seed===b.seed&&a.config.rules===b.config.rules&&a.config.wild===b.config.wild&&a.config.chains===b.config.chains&&a.config.queue===b.config.queue&&a.config.keepsakes===b.config.keepsakes&&
   JSON.stringify(a.config.carry??null)===JSON.stringify(b.config.carry??null)&&
   (a.config.setting===undefined||b.config.setting===undefined||a.config.setting===b.config.setting)&&
   a.deck.length===b.deck.length&&a.deck.every((id,i)=>b.deck[i]===id);
@@ -42,7 +43,7 @@ export function readDesk(storage){
 }
 export function writeDesk(storage,slots,active,office=emptyCallbackQueue()){
  // Keep all unfinished assignments and twelve recently visited completed ones.
- const complete=[...slots].filter(([key,save])=>key!==active&&slotState(save)==='review');
+ const complete=[...slots].filter(([key,save])=>key!==active&&key!=='trial'&&slotState(save)==='review');
  for(const [key] of complete.slice(0,Math.max(0,complete.length-12)))slots.delete(key);
  storage.setItem(libraryKey,JSON.stringify({active,office,shifts:[...slots.values()].map(packSave)}));
 }

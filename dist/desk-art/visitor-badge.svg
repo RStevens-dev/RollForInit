@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 132">
+ <defs>
+  <linearGradient id="plastic" x2="0" y2="1"><stop stop-color="#fff2d7"/><stop offset="1" stop-color="#d5b58d"/></linearGradient>
+ </defs>
+ <path d="M78 36C49 21 41 11 52 7c10-4 27 12 36 23 7-11 18-20 23-14s-11 17-18 22" fill="none" stroke="#b95542" stroke-width="7" stroke-linecap="round"/>
+ <g transform="rotate(-7 80 78)">
+  <rect x="25" y="28" width="111" height="94" rx="10" fill="#141a20" opacity=".55"/>
+  <rect x="23" y="24" width="111" height="94" rx="10" fill="url(#plastic)" stroke="#3b302a" stroke-width="2"/>
+  <rect x="67" y="31" width="23" height="6" rx="3" fill="#503c36"/>
+  <path d="M30 46h97v27H30z" fill="#843b34"/>
+  <text x="78" y="65" text-anchor="middle" fill="#fff1db" font-family="system-ui,sans-serif" font-size="15" font-weight="800" letter-spacing="2">VISITOR</text>
+  <path d="M35 82h22v24H35z" fill="#334348"/>
+  <circle cx="46" cy="90" r="4" fill="#ead4a9"/>
+  <path d="M39 101c1-7 13-7 14 0" fill="#ead4a9"/>
+  <path d="M64 86h49m-49 6h42m-42 6h50" stroke="#6b5645" stroke-width="2" opacity=".8"/>
+  <path d="m121 99-8 6 7 9 12-12" fill="#da9b4f" stroke="#6c3d31" stroke-width="1.4"/>
+ </g>
+</svg>

@@ -12,7 +12,7 @@ import {packs,award} from './viral-content.mjs';
 export const movesOf=r=>r.entries.map(e=>({id:e.approach,assist:e.assist,...(e.deskPlay?{deskPlay:e.deskPlay}:{}),...(e.deskAward?{deskAward:e.deskAward,deskSource:e.deskSource}:{})}));
 export const done=r=>r.ended===true||r.entries.length===r.deck.length;
 export function playable(config={}){
- const {seed=makeSeed(),mode='full',pack,tickets,title,intro,rules,setting,wild,chains,queue,carry,queueOwned,trialIntro,keepsakes,galaxyAt}=config;
+ const {seed=makeSeed(),mode='full',pack,tickets,title,intro,rules,setting,wild,chains,queue,carry,queueOwned,trialIntro,keepsakes,galaxyAt,trialReplay}=config;
  if(rules!==undefined&&rules!==currentRules)throw Error('Unknown shift rules');
  if(setting!==undefined&&!validSetting(setting))throw Error('Unknown office setting');
  if(wild!==undefined&&(wild!==true||mode!=='full'||rules!==currentRules))throw Error('Unknown shift variant');
@@ -43,7 +43,7 @@ export function playable(config={}){
  if(queue)deck=dealCallbackQueue(seed,deck,opening,galaxyAt);
  const localIntro=mode==='full'?(isTrialIntro(trialIntro)?trialIntro:isTrialIntro(intro)?intro:undefined):undefined;
  const run=deck?createVariant(seed,deck):createShift(seed);
- return {...run,config:{mode,seed:run.seed,...(rules===currentRules?{rules}:{}),...(pack?{pack}:{}),...(mode==='custom'||mode==='trial'&&tickets!==undefined?{tickets:[...deck]}:{}),...(title?{title}:{}),...(intro&&!(mode==='full'&&isTrialIntro(intro))?{intro}:{}),...(localIntro?{trialIntro:localIntro}:{}),...(setting!==undefined?{setting}:{}),...(wild?{wild:true}:{}),...(chains?{chains:true}:{}),...(queue?{queue:true}:{}),...(opening?.pending.length?{carry:opening}:{}),...(galaxyAt!==undefined?{galaxyAt}:{}),...(queueOwned===true?{queueOwned:true}:{}) ,...(keepsakes===true&&queueOwned===true&&mode==='full'?{keepsakes:true}:{})}};
+ return {...run,config:{mode,seed:run.seed,...(rules===currentRules?{rules}:{}),...(pack?{pack}:{}),...(mode==='custom'||mode==='trial'&&tickets!==undefined?{tickets:[...deck]}:{}),...(mode==='trial'&&trialReplay===true?{trialReplay:true}:{}),...(title?{title}:{}),...(intro&&!(mode==='full'&&isTrialIntro(intro))?{intro}:{}),...(localIntro?{trialIntro:localIntro}:{}),...(setting!==undefined?{setting}:{}),...(wild?{wild:true}:{}),...(chains?{chains:true}:{}),...(queue?{queue:true}:{}),...(opening?.pending.length?{carry:opening}:{}),...(galaxyAt!==undefined?{galaxyAt}:{}),...(queueOwned===true?{queueOwned:true}:{}) ,...(keepsakes===true&&queueOwned===true&&mode==='full'?{keepsakes:true}:{})}};
 }
 export function restoreRun(data){
  if(!data||!validSeed(data.seed)||!Array.isArray(data.moves)||data.config&&data.config.seed!==data.seed)throw Error('Invalid shift save');
