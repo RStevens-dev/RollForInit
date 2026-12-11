@@ -1,4 +1,4 @@
-import {deskStyles,deskStyleNames,deskLimit,deskKey,items,cleanDesk,enabled,offerFor,effects,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=desk-4';
+import {deskLimit,deskKey,items,cleanDesk,enabled,offerFor,effects,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=desk-5';
 import {emptyCallbackQueue,rememberCallbacks} from './callback-queue.mjs?v=p5-1';
 import {linkedChoices,linkedUpdate} from './ticket-chains.mjs?v=p5-1';
 import {officeContext,localSetting,timeAwareBrief} from './office-clock.mjs?v=office-story-1';
@@ -23,26 +23,19 @@ let viral;
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let run=null,saved=null,phase='ticket',move=null,help=false,shown=false;
 let testSession=null,forcedFace=null,armed=null,lastDeskAward='';
-let desk=cleanDesk(),deskStyle='professional';
-try{
- desk=cleanDesk(JSON.parse(localStorage.getItem(deskKey)));
- const preference=localStorage.getItem('roll-for-init.desk-style.v1');if(deskStyles.includes(preference))deskStyle=preference;
-}catch{}
+let desk=cleanDesk();
+// Alternate desk art is retained for future unlocks. Do not overwrite prior preferences.
+const deskStyle='professional';
+try{desk=cleanDesk(JSON.parse(localStorage.getItem(deskKey)));}catch{}
 const writeKeepsakes=()=>{if(!testSession)try{localStorage.setItem(deskKey,JSON.stringify(desk));}catch{}};
-const setDeskStyle=id=>{
- if(!deskStyles.includes(id))return;
- deskStyle=id;document.documentElement.dataset.deskStyle=id;
- try{localStorage.setItem('roll-for-init.desk-style.v1',id);}catch{}
-};
-setDeskStyle(deskStyle);
+document.documentElement.dataset.deskStyle=deskStyle;
 const deskDiePalettes={
  professional:{background:'#a6533e',foreground:'#fff1d7',edge:'#542b26'},
  cartoon:{background:'#df5838',foreground:'#fff2cc',edge:'#291d2d'},
  pencil:{background:'#b95045',foreground:'#fff4dc',edge:'#5a332e'}
 };
 const liveDieTheme=()=>theme.id==='night'?deskDiePalettes[deskStyle]:theme;
-const deskImage=id=>'<img alt="" width="152" height="152" src="'+new URL('./desk-art/'+deskStyle+'-'+id+'-relic.webp',import.meta.url).href+'">';
-const styleChoices=()=>'<div class="desk-style-options" aria-label="Desk style">'+deskStyles.map(id=>'<button type="button" data-desk-style="'+id+'" aria-pressed="'+(id===deskStyle)+'">'+deskStyleNames[id]+'</button>').join('')+'</div>';
+const deskImage=id=>'<img alt="" width="152" height="152" src="'+new URL('./desk-art/'+deskStyle+'-'+id+'-relic.webp'+(id==='mug'?'?v=mug-2':''),import.meta.url).href+'">';
 const debtLine=id=>id==='key'?'Compliance wants your override note. Attach it before making another shortcut.':'Dev is calling in that mug favor. Their paperwork is attached to this ticket.';
 const stakesFor=t=>({
  'The printer demands cyan':'Finance can’t sign off on the black-and-white packet until it’s printed.',
@@ -60,15 +53,13 @@ function paintTheme(){
 }
 paintTheme();
 $('theme').onclick=()=>{
- show('Appearance','<h3>Desk art</h3>'+styleChoices()+'<h3>Page and dice preferences</h3><div class="theme-list">'+themes.map(t=>'<button class="theme-card" data-theme-id="'+t.id+'" aria-pressed="'+(t.id===theme.id)+'" style="--swatch:'+t.swatch+';--mini-die:'+t.background+';--mini-ink:'+t.foreground+'"><span class="theme-mini" aria-hidden="true">20</span><span><strong>'+t.name+'</strong><small>'+t.desc+'</small></span></button>').join('')+'</div><label class="roll-preference"><input type="checkbox" id="lightRoll" '+(lightweight?'checked':'')+'> Use simpler dice graphics</label><label class="roll-preference"><input type="checkbox" id="skipRoll" '+(skipMotion?'checked':'')+'> Skip roll animation</label>');
+ show('Appearance','<div class="theme-list">'+themes.map(t=>'<button class="theme-card" data-theme-id="'+t.id+'" aria-pressed="'+(t.id===theme.id)+'" style="--swatch:'+t.swatch+';--mini-die:'+t.background+';--mini-ink:'+t.foreground+'"><span class="theme-mini" aria-hidden="true">20</span><span><strong>'+t.name+'</strong><small>'+t.desc+'</small></span></button>').join('')+'</div><label class="roll-preference"><input type="checkbox" id="lightRoll" '+(lightweight?'checked':'')+'> Use simpler dice graphics</label><label class="roll-preference"><input type="checkbox" id="skipRoll" '+(skipMotion?'checked':'')+'> Skip roll animation</label>');
 };
 $('modalBody').addEventListener('change',e=>{
  if(e.target.id==='lightRoll'){lightweight=e.target.checked;try{localStorage.setItem('roll-for-init.lightweight.v1',String(lightweight));}catch{}}
  if(e.target.id==='skipRoll'){skipMotion=e.target.checked;try{localStorage.setItem('roll-for-init.skip-roll.v1',String(skipMotion));}catch{}}
 });
 $('modalBody').addEventListener('click',e=>{
- const appearance=e.target.closest('[data-desk-style]');
- if(appearance){setDeskStyle(appearance.dataset.deskStyle);render();$('modalBody').querySelectorAll('[data-desk-style]').forEach(b=>b.setAttribute('aria-pressed',String(b===appearance)));return;}
  const option=e.target.closest('[data-theme-id]');
  if(!option)return;
  theme=getTheme(option.dataset.themeId);
@@ -393,7 +384,7 @@ function openKeepsakes(id){
  const earned=phase==='result'&&run.entries.at(-1)?.deskAward;
  const swap=earned&&desk.held.length===deskLimit&&!desk.held.includes(earned)&&(!desk.seen.includes(earned)||lastDeskAward===earned)?'<h3>Make room for '+esc(items[earned].name)+'</h3><p>Retiring an item never triggers its sacrifice.</p>'+desk.held.map(id=>'<button data-retire-item="'+id+'">Retire '+esc(items[id].name)+'</button>').join(''):'';
  const log=(enabled(run)?desk.seen:[]).filter(id=>!desk.held.includes(id)).map(id=>'<button type="button" data-desk-item="'+id+'">'+esc(items[id].name)+'</button>').join('');
- show(item?.name??'Your desk',about+'<div class="desk-item-list">'+held+'</div>'+(held?'':'<p>Close tickets to earn keepsakes. Your first opportunity comes early in a new Full Shift.</p>')+swap+(log?'<details><summary>Desk log</summary><div class="desk-style-options">'+log+'</div></details>':'')+'<h3>Desk style</h3>'+styleChoices(),true);
+ show(item?.name??'Your desk',about+'<div class="desk-item-list">'+held+'</div>'+(held?'':'<p>Close tickets to earn keepsakes. Your first opportunity comes early in a new Full Shift.</p>')+swap+(log?'<details><summary>Desk log</summary><div class="desk-style-options">'+log+'</div></details>':''),true);
  for(const b of $('modalBody').querySelectorAll('[data-desk-item]'))b.onclick=()=>openKeepsakes(b.getAttribute('data-desk-item'));
  for(const b of $('modalBody').querySelectorAll('[data-arm-item]'))b.onclick=()=>{
   const pick=b.getAttribute('data-arm-item');armed=armed===pick?null:pick;

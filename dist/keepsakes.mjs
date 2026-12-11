@@ -3,8 +3,8 @@ export const deskStyleNames={professional:'Professional',cartoon:'Cartoon',penci
 export const deskLimit=6;
 export const deskKey='roll-for-init.keepsakes.v1';
 export const items=Object.freeze({
- mug:{name:'Dev’s NOT IT Mug',earned:'Dev slides over the NOT IT mug, chipped side facing you. “You’re on the rota now.”',
-  story:'Dev flips this mug to NOT IT when a ticket has no owner. The handle cracked the one time they flipped it too fast.',
+ mug:{name:'Dev’s NOT IT Mug',earned:'Dev slides over the NOT IT mug, turning the lettering toward you. “You’re on the rota now.”',
+  story:'Dev flips this mug to NOT IT when a ticket has no owner. That tiny chip on the handle is from a run-in with the filing cabinet.',
   perk:'Softens your next ordinary setback.',use:'Dev takes the heat for one ordinary setback.',
   catch:'You owe Dev a favor. Their paperwork can come back in a later ticket.',
   spent:'You slide the mug back. Dev turns NOT IT toward the wall.',
