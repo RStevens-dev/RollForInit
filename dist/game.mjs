@@ -1,8 +1,9 @@
+import {trialRollExplanation,firstBadgeHint,reviewDebrief} from './first-shift-copy.mjs?v=first-shift-1';
 import {makeTicketRepro,readTicketRepro} from './ticket-repro.mjs?v=dice-gallery-1';
 import {acceptsDeskCode,libraryTicketHash,qaReport} from './qa-mode.mjs';
 import {ticketBrief,ticketOptions} from './ticket-options.mjs?v=chat-exit-2';
 import {visitorBadgeKey,isInterview,awardVisitorBadge,retireTrialOffer,readVisitorBadge,badgeTicketLimit,badgeReturned,recordBadgeRoll,badgeReturnMatches,returnStory,syncBadgeDesk} from './visitor-badge.mjs?v=chat-exit-2';
-import {ticketWriting,reviewDecision,returnHandoff} from './ticket-writing.mjs';
+import {ticketWriting,returnHandoff} from './ticket-writing.mjs';
 import {keepsakeIllustration} from './keepsake-illustrations.mjs?v=studio-1';
 import {diceProgressKey,diceChoiceKey,diceGoals,readDiceProgress,recordDiceProgress,pendingDice,availableDice,revealDice,diceGalleryStatus,diceReviewAwards,shouldDealGalaxy} from './dice-unlocks.mjs?v=dice-gallery-1';
 import {galaxyTicketId,galaxyTicket} from './galaxy-ticket.mjs';
@@ -10,7 +11,7 @@ import {projectedTexture} from './die-textures.mjs?v=dice-gallery-1';
 import {styleProgressKey,styleChoiceKey,unlockTarget,countsFor,readStyleProgress,recordStyleProgress,pendingStyles,revealStyles,availableStyles} from './desk-unlocks.mjs?v=chat-exit-2';
 import {deskStyleNames,deskLimit,deskKey,visitorBadgeItem,items,cleanDesk,enabled,offerFor,effects,moveForItem,settleDesk,acceptItem,dueDebt} from './keepsakes.mjs?v=active-badge-1';
 import {emptyCallbackQueue,rememberCallbacks} from './callback-queue.mjs?v=chat-exit-2';
-import {linkedUpdate} from './ticket-chains.mjs?v=chat-exit-2';
+import {linkedUpdate,linkedTicket,nextLinkedTicket} from './ticket-chains.mjs?v=chat-exit-2';
 import {officeContext,localSetting,timeAwareBrief} from './office-clock.mjs?v=office-story-1';
 import {lastTicketPayoff,sceneFollowUp} from './shift-finale.mjs?v=chat-exit-2';
 import {firstFullTrialIntro,openingBrief} from './trial-callbacks.mjs?v=office-story-1';
@@ -161,7 +162,7 @@ const badgeStatus=badge=>badgeReturned(badge)?'Returned to reception.':Math.max(
 function visitorBadgePanel(badge=currentVisitorBadge()){
  const returned=badgeReturned(badge);
  return '<div class="visitor-badge-panel">'+deskImage(visitorBadgeItem)+'<div><strong>'+badgeLabel(badge)+'</strong><p>'+
- esc(returned?returnStory:items[visitorBadgeItem].story)+'</p><small>'+esc(badgeStatus(badge))+'</small></div></div>';
+ esc(returned?returnStory:items[visitorBadgeItem].story)+'</p>'+(!returned?'<p class="badge-perk">'+(badge.used?'Bonus already used.':'<strong>One-time perk:</strong> +2 on one ordinary Full Shift roll.')+'</p>':'')+'<small>'+esc(badgeStatus(badge))+'</small></div></div>';
 }
 function showVisitorBadge(){
  const badge=currentVisitorBadge();
@@ -643,7 +644,12 @@ const reviewTip={
 function performanceReview(){
  const v=resultFor(run),finale=lastTicketPayoff(run);
  const nextFull=slots.get('full'),resumeFull=slotState(nextFull)==='resume';
- const decisionLine=reviewDecision(run);
+ const debrief=reviewDebrief(run,{
+  caseKey:e=>linkedTicket(e.id)?.rootId??e.id,
+  queued:e=>!testSession&&countsFor(run)&&office.pending.some(row=>row.id===nextLinkedTicket(e.id))
+ });
+ const devNote=debrief.win||debrief.next?'<section class="review-debrief" aria-labelledby="devDebriefTitle"><h3 id="devDebriefTitle">Dev’s handover</h3>'+
+  [debrief.win,debrief.next].filter(Boolean).map(line=>'<p>'+esc(line)+'</p>').join('')+'</section>':'';
  const unresolved=run.entries.filter(e=>!e.closed);
  const handoffHtml=unresolved.length?'<details class="face-detail review-drawer"><summary>Tickets left open</summary><ul>'+unresolved.map(e=>'<li><strong>'+esc(e.title)+'</strong> · '+esc(ticketDisposition(e))+'</li>').join('')+'</ul></details>':'';
 
@@ -669,14 +675,14 @@ function performanceReview(){
  return '<div class="shift-head review-toolbar"><span class="shift-mode">'+esc(modeName(run.config.mode))+'</span><button data-act="desk">'+(testSession?'Exit test mode':'Back to desk')+'</button></div>'+
   '<article class="card performance-review"><div class="review-label"><span class="review-stamp '+tone+'">'+esc(v.grade)+'</span><span class="eyebrow">Performance review</span></div>'+
   '<h2 tabindex="-1">'+esc(v.title)+'</h2><p class="review-summary">'+esc(hired?'Permanent badge approved.':reviewTip[v.grade]??v.sub)+'</p>'+
-  '<p class="review-count"><strong>'+v.closed+' of '+count+'</strong> '+(count===1?'ticket':'tickets')+' closed</p>'+
+  '<p class="review-count"><strong>'+v.closed+' of '+count+'</strong> '+(count===1?'ticket':'tickets')+' closed</p>'+devNote+
   (testSession?'<div class="action-bar review-actions"><button class="primary" data-act="resetTest">Start a fresh test shift</button></div>':
   '<div class="action-bar review-actions"><button type="button" class="primary next-shift-roll" data-act="rollNextShift">'+
   nextShiftDie()+'<span><strong>'+(
    resumeFull?'Resume Full Shift':'Roll into the next shift')+'</strong><small>'+(
    resumeFull?'Pick up where you left off.':'Start a new 10-ticket Full Shift.')+'</small></span></button>'+
   '<button data-act="reviewShare">'+(hired?'Share my badge':'Share my review')+'</button></div>')+
-  (decisionLine?'<p class="decision-note"><strong>On the record:</strong> '+esc(decisionLine)+'</p>':'')+styleNews+dieNews+milestoneHtml+handoffHtml+'<details class="face-detail review-drawer"><summary>Score breakdown</summary>'+stats()+
+  styleNews+dieNews+milestoneHtml+handoffHtml+'<details class="face-detail review-drawer"><summary>Score breakdown</summary>'+stats()+
   '<p>'+handoffs+' handoff'+(handoffs===1?'':'s')+' · '+calls+' call'+(calls===1?'':'s')+' to Dev · '+naturals+' natural 20'+(naturals===1?'':'s')+'</p>'+
   '<p><strong>'+esc(v.sub)+'</strong> · '+esc(award(run))+'</p><p>'+esc(v.note)+'</p>'+run.entries.filter(e=>e.deskPlay?.spent).map(e=>'<p><strong>Desk note:</strong> You '+(e.deskPlay.spent===visitorBadgeItem?'used the ':'gave up ')+esc(items[e.deskPlay.spent].name)+' on “'+esc(e.title)+'.” '+esc(items[e.deskPlay.spent].filed)+'</p>').join('')+
   (finale?'<p class="lead-callback"><strong>Dev’s note:</strong> '+esc(finale.review)+'</p>':'')+'</details>'+
@@ -762,6 +768,7 @@ function render(){
  if(phase==='result'){
   const top=progress();
   const e=run.entries.at(-1),[tone,marker]=outcomeStyle(e),note=effectText(e);
+  const rollLesson=isInterview(run)&&!testSession?trialRollExplanation(e):'';
   const filed=run.config?.rules===currentRules,reward=filed&&e.face===20;
   const cue=rollCue(e,{filed,ended:run.ended,priorStrikes:priorWarnings(run.entries)});
   const label=sentence(e.label.replace(/^NATURAL (?:1|20) · /,''));
@@ -770,7 +777,7 @@ function render(){
   const returnedBadge=badgeReturnMatches(qaLab?.badge??visitorBadge,run,{testing:!!testSession&&!qaLab?.badge});
   const badgeNote=returnedBadge?'<aside class="desk-note badge-return" aria-labelledby="badgeReturnTitle"><h3 id="badgeReturnTitle">Visitor Badge returned</h3><p>'+returnStory+'</p></aside>':'';
   const spentNote=e.deskPlay?.spent?'<p class="desk-note"><strong>'+(e.deskPlay.spent===visitorBadgeItem?'Badge used: +2.':'Spent:')+'</strong> '+esc(items[e.deskPlay.spent].name)+'. '+esc(items[e.deskPlay.spent].spent)+(items[e.deskPlay.spent].catch?' '+esc(items[e.deskPlay.spent].catch):'')+'</p>':'';
-  box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading">'+ticketRef('Ticket '+run.entries.length+' of '+run.deck.length+' · Result')+'<h2 tabindex="-1" aria-describedby="rollDisposition'+(returnedBadge?' badgeReturnTitle':'')+'"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p>'+badgeNote+itemNote+galaxyNote+spentNote+'<p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong id="rollDisposition">'+esc(ticketDisposition(e))+'</strong>'+(note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.config.mode==='trial'&&!testSession?'Read trial result':'Read performance review'):'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';styleScene();return;
+  box.innerHTML=top+'<article class="card roll-result"><div class="stage verdict"><div class="verdict-heading">'+ticketRef('Ticket '+run.entries.length+' of '+run.deck.length+' · Result')+'<h2 tabindex="-1" aria-describedby="rollDisposition'+(returnedBadge?' badgeReturnTitle':'')+(rollLesson?' trialRollLesson':'')+'"><span class="result-heading-dice">Rolled '+e.face+'</span> · '+esc(label)+'</h2></div>'+rollStage(e,cue)+'<div class="verdict-detail"><p><strong>'+esc(e.title)+'</strong></p><p>'+esc(e.summary)+'</p>'+badgeNote+itemNote+galaxyNote+spentNote+'<p class="score-note">You chose: '+esc(e.action)+'</p>'+'<div class="result '+tone+'">'+icon(marker)+'<div><strong id="rollDisposition">'+esc(ticketDisposition(e))+'</strong>'+(rollLesson?'<p id="trialRollLesson">'+esc(rollLesson)+'</p>':note?'<p>'+esc(note)+'</p>':'')+'</div></div>'+(reward?'<div class="result good natural-reward">'+icon('check')+'<div><strong>Natural 20 · Dev owes you a call</strong><p>Your probation record is clear. '+(done(run)?'Dev will note the natural 20 in your review.':'You can use the extra call before any remaining roll.')+'</p></div></div>':'')+'<div class="action-bar"><button data-act="next" class="primary">'+(done(run)?(run.config.mode==='trial'&&!testSession?'Read trial result':'Read performance review'):'Take the next ticket')+'</button>'+(testSession?'':'<button data-act="ticketShare">Share this ticket</button>')+'</div></div></div></article>';styleScene();return;
  }
  if(done(run)){
   if(run.config?.mode==='trial'&&!testSession){box.innerHTML=trialReview();return;}
@@ -782,12 +789,14 @@ function render(){
  const edited=ticketWriting(t,run);
  const printer=run.config?.mode==='trial'&&t.id===classicTrialId;
  const callback=openingBrief(run),context=officeContext(run.config,t,index),followUp=sceneFollowUp(run),linked=linkedUpdate(run,t);
+ const badgeTip=firstBadgeHint(run,visitorBadge,{held:desk.held.includes(visitorBadgeItem),armed:armed===visitorBadgeItem,testing:!!testSession});
+ const badgeCoach=badgeTip?'<p class="badge-coach"><button type="button" data-act="visitorBadge">Inspect Visitor Badge</button><span>'+esc(badgeTip)+'</span></p>':'';
  const lead=printer?printerLead:run.config?.mode==='trial'?'Dev: Read the ticket, pick one response, then roll. If you need me, call before you roll.':!callback&&run.config?.intro&&index===0?run.config.intro:line;
  box.innerHTML=top+'<div class="card ticket-card"><div class="stage briefing"><div class="brief-heading">'+ticketRef('Ticket '+(index+1)+' of '+run.deck.length+' / '+(t.id===galaxyTicketId?'Career ticket 37 · ':'')+t.desk)+'<h2 tabindex="-1">'+esc(t.title)+'</h2></div><div class="brief-copy"><p class="ticket-description">'+esc(timeAwareBrief(run.config,t,ticketBrief(t,run.config)))+'</p>'+
  (debt?'<p class="desk-note"><strong>Follow-up:</strong> '+esc(debtLine(debt))+' A bold fix brings extra scrutiny.</p>':'')+
  (context?'<details class="ticket-context"><summary>'+esc(context.label)+'<span class="sr-only"> office context</span></summary><p>'+esc(context.line)+'</p></details>':'')+
  (linked?'<div class="lead-callback linked-ticket"><strong>'+esc(linked.label)+': '+esc(linked.previousTitle)+'</strong><p>'+esc(edited?.callback??linked.line)+'</p><details><summary>Your earlier choice</summary><p>'+esc(linked.previousAction)+'</p></details></div>':'')+
- (followUp?'<p class="lead-callback"><strong>'+esc(followUp.label)+':</strong> '+esc(followUp.line)+'</p>':'')+(callback?'<p class="lead-callback"><strong>Dev:</strong> '+esc(callback)+'</p>':'')+'</div><div class="ticket-actions"><h3 id="responseTitle" class="choice-title">What do you do?</h3><div class="shift-choices" role="group" aria-labelledby="responseTitle">'+ticketOptions(t,run.config).map(a=>{
+ (followUp?'<p class="lead-callback"><strong>'+esc(followUp.label)+':</strong> '+esc(followUp.line)+'</p>':'')+(callback?'<p class="lead-callback"><strong>Dev:</strong> '+esc(callback)+'</p>':'')+badgeCoach+'</div><div class="ticket-actions"><h3 id="responseTitle" class="choice-title">What do you do?</h3><div class="shift-choices" role="group" aria-labelledby="responseTitle">'+ticketOptions(t,run.config).map(a=>{
  return '<button class="shift-choice" data-move="'+a.id+'" aria-pressed="'+(move===a.id)+'">'+
   '<strong>'+esc(a.action)+'</strong><small class="selected-response" aria-hidden="true">Selected</small><small>'+esc(a.hint)+'</small></button>';
  }).join('')+'</div></div></div><div class="dev-notes"><details class="lead-note" open><summary>Note from Dev</summary><p>'+esc(lead)+'</p></details><button type="button" class="call-note" data-act="help" aria-pressed="'+help+'" '+(run.help<1?'disabled':'')+'><strong>Call Dev</strong><span class="call-state">'+callStatus()+'</span></button></div>'+die('?',false,true)+'</div>';styleScene();

@@ -425,3 +425,11 @@
  #run .crt-workstation .roll-die .die3 {position:static;width:66px;height:66px;transform:none}
 }
 @media(prefers-reduced-motion:reduce){#run .crt-workstation .roll-die .die3 {transition:none}}
+
+.review-debrief {margin:.65rem 0;padding:.55rem .8rem;border-inline-start:3px solid var(--accent);background:var(--panel);border-radius:.2rem}
+.review-debrief h3 {margin:0 0 .24rem;font-size:.9rem}
+.review-debrief p {margin:0}
+.review-debrief p+p {margin-top:.25rem}
+#run .badge-coach {display:flex;align-items:center;flex-wrap:wrap;gap:.15rem .5rem;margin:.36rem 0 0;color:var(--desk-ink);font-size:.88rem}
+.badge-coach button {min-height:44px;padding:.25rem .5rem}
+.visitor-badge-panel .badge-perk {margin:.3rem 0 0}
